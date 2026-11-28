@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 28/11 08h55</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 28/11 11h40</div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
   <button onclick="sairPainel()" style="margin-top:8px;background:#0b5394;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Sair</button>
@@ -1612,6 +1612,49 @@ function promoverDoOutros(itens, pred) {
   pool.forEach(i => { if (pred(i)) { if (!principal.some(p => p.nome === i.nome && p.tela === i.tela)) principal.push(i); } else resto.push(i); });
   return [principal, resto];
 }
+// 28/11: os 4 digitadores de SS – Igor e Oséias (ETA São Desidério), Alan e Murilo (ETA Mozondó)
+const DIGITADORES_SS = ["igor", "oseias", "alan", "murilo"];
+function ehDigitadorSS() { return DIGITADORES_SS.some(n => identidadeAtual().includes(n)); }
+function digitadorETA() { return ["alan", "murilo"].some(n => identidadeAtual().includes(n)) ? "Mozondó" : "São Desidério"; }
+// Painel fixo dos digitadores: principal (Demandas urgentes de SS, ETA, Mapa completo) e Outros
+function menuDigitadorSS(itens) {
+  const pool = []; itens.forEach(i => { if (i.sub) i.sub.forEach(j => pool.push(j)); else pool.push(i); });
+  const pega = (pred, padrao) => pool.find(pred) || padrao || null;
+  const mozondo = digitadorETA() === "Mozondó";
+  const eta = { nome: "ETA", sub: [
+    { nome: "Produto químico", sub: [
+      { nome: "Alimentar o sistema", tela: "quimicoAlimentar" },
+      { nome: "Histórico de uso e recebimento", tela: "quimicoHistorico" },
+      { nome: "Consultar estoque", tela: "quimicoEstoque" },
+      { nome: "Gerar texto para o grupo", tela: "consumoQuimico" }] },
+    { nome: "Níveis dos reservatórios", sub: mozondo ? [
+      { nome: "Alimentar planilha de níveis", tela: "nivelMozondo" },
+      { nome: "Alimentar planilha dos macros", tela: "macrosMozondo" },
+      { nome: "Consultar histórico", tela: "nivelHistMozondo" }] : [
+      { nome: "Alimentar planilha de níveis", tela: "nivelSD" },
+      { nome: "Alimentar planilha dos macros", tela: "macrosSD" },
+      { nome: "Consultar histórico", tela: "nivelHistSD" }] },
+    pega(i => /ocorr[êe]ncia operacional/i.test(i.nome || "") || ["ocorAbrir", "ocorPedidos"].includes(i.tela), { nome: "Ocorrência operacional", tela: "ocorPedidos" }),
+    pega(i => i.tela === "coelba", { nome: "Reclamação Coelba", tela: "coelba" }),
+    { nome: "Escalas", sub: mozondo
+      ? [{ nome: "Escala da ETA Mozondó", tela: "escalaMozondo" }]
+      : [{ nome: "Escala da ETA São Desidério", tela: "escalaTurno" },
+         { nome: "Escala do escritório – sobreaviso", tela: "escalaSobreaviso" }] }
+  ].filter(Boolean) };
+  const principal = [
+    { nome: "Demandas urgentes de SS", tela: "demandasSS" },
+    eta,
+    { nome: "Mapa completo por localidade", tela: "mapaCompleto" },
+    { nome: "Pedido de abertura de SS de vazamento", tela: "vazPedido" }
+  ];
+  const outros = [
+    pega(i => i.tela === "epi", { nome: "EPI", tela: "epi" }),
+    pega(i => /almoxarifado/i.test(i.nome || ""), { nome: "Almoxarifado", tela: "almoxarifado" })
+  ];
+  if (!mozondo) outros.push({ nome: "Abastecimento (cartões)", tela: "abastecimento" }, { nome: "Telemetria", tela: "telemetria" });
+  return [...principal, { nome: "Outros", sub: outros.filter(Boolean) }];
+}
+
 function mostrarMenu(itens, titulo) {
   if (!pilha.length) itens = [{nome: "Demandas urgentes", tela: "servicosUrgentes", urgente: true}, ...itens];
   // Demandas Agersa aparece para todos; cada um vê só a(s) localidade(s) que atende
@@ -1797,7 +1840,8 @@ function mostrarMenu(itens, titulo) {
   if (!pilha.length) itens = menuEnxuto(itens);
   if (!pilha.length) itens = menuComServicosETA(itens);
   // 21/11: Matrículas sem localização – o campo informa o ponto no mapa (Igor, Oséias, Francisco, Carlito, Joaquim, Luzenildo + gerência)
-  if (!pilha.length && window.MODO_GERENTE && !itens.some(i => i.tela === "mapaCompleto")) {
+  // 28/11: Mapa completo por localidade aparece para todos os usuários
+  if (!pilha.length && !itens.some(i => i.tela === "mapaCompleto")) {
     const kMC = itens.findIndex(i => i.nome === "Outros"); const bMC = { nome: "Mapa completo por localidade", tela: "mapaCompleto" };
     itens = kMC >= 0 ? [...itens.slice(0, kMC), bMC, ...itens.slice(kMC)] : [...itens, bMC];
   }
@@ -1805,6 +1849,15 @@ function mostrarMenu(itens, titulo) {
     const kSL = itens.findIndex(i => i.nome === "Outros"); const bSL = { nome: "Matrículas sem localização", tela: "semLocal" };
     itens = kSL >= 0 ? [...itens.slice(0, kSL), bSL, ...itens.slice(kSL)] : [...itens, bSL];
   }
+  // 28/11: Excel IA de demandas urgentes dos digitadores – só a gerência
+  if (!pilha.length && window.MODO_GERENTE && !emPrevia() && !itens.some(i => i.tela === "excelDemandas")) {
+    const kED = itens.findIndex(i => i.nome === "Outros"); const bED = { nome: "Excel IA de demandas urgentes dos digitadores", tela: "excelDemandas" };
+    itens = kED >= 0 ? [...itens.slice(0, kED), bED, ...itens.slice(kED)] : [...itens, bED];
+  }
+  // 28/11: pedido de abertura de SS de vazamento – primeira tela de todos os funcionários
+  if (!pilha.length && !itens.some(i => i.tela === "vazPedido")) itens = [{ nome: "Pedido de abertura de SS de vazamento", tela: "vazPedido" }, ...itens];
+  // 28/11: painel fixo dos 4 digitadores (Igor, Oséias, Alan, Murilo), combinado com a gerente
+  if (!pilha.length && ehDigitadorSS() && !(window.MODO_GERENTE && !emPrevia())) itens = menuDigitadorSS(itens);
   window.menuNaTela = itens; // a lista exatamente como aparece na tela (abrir(i) usa esta lista)
   const app = document.getElementById("app");
   let html = "";
@@ -2074,6 +2127,8 @@ function abrir(i) {
     if (it.tela === "pendenciasEstado") carregarEstadoSS();
     if (it.tela === "ocorMinhas") carregarOcorMinhas();
     if (it.tela === "servicosUrgentes") carregarServicosUrgentes();
+    if (it.tela === "demandasSS") carregarDemandasSS();
+    if (it.tela === "excelDemandas") exdAtualizar();
     if (it.tela === "ssAbertoLocal") carregarSSAbertoLocal();
     if (it.tela === "metasAdmin") carregarMetasAdmin();
     if (it.tela === "encerrarEscritorio") carregarEncerrarEscritorio();
@@ -4356,6 +4411,228 @@ const MC_LOCS = [["São Desidério", "SAO_DESIDERIO"], ["Catolândia", "CATOLAND
   ["Mozondó", "MOZONDO"], ["Buriti Cortado", "BURITI_CORTADO"], ["Angico", "ANGICO"]];
 const MC_RESUMO = {"SAO_DESIDERIO": {"quadras": 316, "semlote": 43, "lotes": 6718, "consumidores": 4308, "foto": 232, "semponto": 159}, "CATOLANDIA": {"quadras": 153, "semlote": 46, "lotes": 1879, "consumidores": 920, "foto": 50, "semponto": 107}, "BAIANOPOLIS": {"quadras": 135, "semlote": 12, "lotes": 2340, "consumidores": 1716, "foto": 1, "semponto": 34}, "MOZONDO": {"quadras": 17, "semlote": 1, "lotes": 348, "consumidores": 144, "foto": 7, "semponto": 19}, "BURITI_CORTADO": {"quadras": 5, "semlote": 1, "lotes": 154, "consumidores": 104, "foto": 0, "semponto": 2}, "ANGICO": {"quadras": 7, "semlote": 0, "lotes": 124, "consumidores": 97, "foto": 2, "semponto": 20}};
 let mcDados = {}, mcMapa = null, mcCamadas = {};
+// ===== 28/11: PEDIDO DE ABERTURA DE SS DE VAZAMENTO (todos os funcionários) =====
+// Vai para "Demandas urgentes de SS" dos 4 digitadores, com prazo de 5 minutos.
+const VAZ_TIPOS = { rede: "VAZAMENTO NA REDE", ramal: "VAZAMENTO NO RAMAL", hidrometro: "VAZAMENTO NO HIDROMETRO" };
+const VAZ_LOCAIS = ["São Desidério", "Povoado Angico", "Catolândia sede", "Catolândia – setor 2", "Catolândia – outros setores",
+  "São Marcos", "Passagem de Pedra", "Mozondó", "Buriti Cortado", "Baianópolis"];
+// Regras de destino combinadas com a gerente em 28/11
+function vazDestino(local, tipo) {
+  if (local === "São Desidério") return tipo === "hidrometro" ? "Joaquim ou Luzenildo" : "Francisco (equipe Francisco e Carlito)";
+  if (local === "Povoado Angico") return "Ramon ou Renato";
+  if (local === "Catolândia sede" || local === "Catolândia – setor 2") return "Isaac";
+  if (local === "Catolândia – outros setores" || local === "Mozondó" || local === "Buriti Cortado") return "Genildo";
+  return "Ivo ou Jânio Gualberto"; // São Marcos, Passagem de Pedra e Baianópolis
+}
+function vazTela() {
+  window.fotosEnc = [];
+  return `<h2>Pedido de abertura de SS de vazamento</h2>
+    <div class="nota">O pedido vai na hora para os digitadores, que abrem a SS e mandam para o Digiteam de quem vai executar. Prazo deles: 5 minutos.</div>
+    <select id="vaz_tipo" class="campo" style="font-size:18px" onchange="vazCampos()">
+      <option value="">O que está vazando…</option>
+      <option value="rede">Vazamento de rede</option>
+      <option value="ramal">Vazamento de ramal</option>
+      <option value="hidrometro">Vazamento de hidrômetro</option></select>
+    <div id="vaz_corpo"></div>`;
+}
+function vazCampos() {
+  const t = (document.getElementById("vaz_tipo") || {}).value, box = document.getElementById("vaz_corpo");
+  if (!box) return;
+  if (!t) { box.innerHTML = ""; return; }
+  const hdRotulo = t === "hidrometro" ? "Nº do hidrômetro que está vazando" : "Nº do hidrômetro mais próximo";
+  const fotosTexto = t === "rede" ? "Duas fotos: o vazamento e a fachada da casa mais próxima" : "Foto da fachada do imóvel";
+  const ramal = t === "ramal" ? `
+    <select id="vaz_calcada" class="campo"><option value="">A calçada é de…</option><option>Cimento</option><option>Areia</option></select>
+    <select id="vaz_onde" class="campo"><option value="">O vazamento está…</option><option>Na parede do imóvel</option><option>Na calçada</option></select>` : "";
+  box.innerHTML = `
+    <select id="vaz_local" class="campo"><option value="">Onde fica…</option>${VAZ_LOCAIS.map(l => `<option>${sspEsc(l)}</option>`).join("")}</select>
+    <input id="vaz_log" class="campo" placeholder="Rua / ponto de referência">
+    <input id="vaz_hd" class="campo" inputmode="numeric" placeholder="${hdRotulo} (obrigatório)">
+    ${ramal}
+    <div class="card"><b>Localização</b><br>
+      <button class="acao" style="background:#0b5394" onclick="window.open('https://www.google.com/maps','_blank')">Abrir o Google Maps</button>
+      <div class="nota">Marque o ponto no Google Maps, toque em Compartilhar, copie o link e cole abaixo.</div>
+      <input id="vaz_link" class="campo" placeholder="https://maps.app.goo.gl/..."></div>
+    <div class="card"><b>${fotosTexto}</b><br>
+      <button class="acao" onclick="document.getElementById('enc_cam').click()">Tirar foto agora</button>
+      <button class="acao" style="background:#555" onclick="document.getElementById('enc_gal').click()">Anexar foto do celular</button>
+      <input type="file" id="enc_cam" accept="image/*" capture="environment" style="display:none" onchange="addFotoEnc(this)">
+      <input type="file" id="enc_gal" accept="image/*" multiple style="display:none" onchange="addFotoEnc(this)">
+      <div id="enc_fotos_lista" class="nota">Nenhuma foto ainda (0 de 10)</div></div>
+    <textarea id="vaz_obs" class="campo" rows="3" placeholder="Observação (opcional)"></textarea>
+    <button class="acao" onclick="vazEnviar(this)">Enviar pedido de SS de vazamento</button>`;
+}
+async function vazEnviar(btn) {
+  const v = id => String((document.getElementById(id) || {}).value || "").trim();
+  const tipo = v("vaz_tipo"), local = v("vaz_local"), hd = v("vaz_hd"), link = v("vaz_link");
+  if (!tipo || !local) { alert("Escolha o tipo de vazamento e o local."); return; }
+  if (!hd) { alert("O número do hidrômetro é obrigatório: o que está vazando, ou o mais próximo do local."); return; }
+  if (!/^https?:\/\//i.test(link)) { alert("Cole o link da localização do Google Maps."); return; }
+  if (tipo === "ramal" && (!v("vaz_calcada") || !v("vaz_onde"))) { alert("Informe se a calçada é de cimento ou areia e onde está o vazamento."); return; }
+  const fotos = window.fotosEnc || [];
+  const minimo = tipo === "rede" ? 2 : 1;
+  if (fotos.length < minimo) { alert(tipo === "rede" ? "Mande as duas fotos: o vazamento e a fachada da casa mais próxima." : "Mande a foto da fachada do imóvel."); return; }
+  sspTravar(btn);
+  let urls = "";
+  try {
+    const links = [];
+    for (const arq of fotos) {
+      const pos = (await obterPosicao()) || window.ssGps;
+      const base64 = await carimbarFoto(arq, pos);
+      const r = await chamarApi({ acao: "salvarFoto", usuario: window.credenciais.usuario, senha: window.credenciais.senha, base64: base64, tipo: "image/jpeg", nome: arq.name });
+      if (r.erro) { alert(r.erro); sspDestravar(btn); return; }
+      links.push(r.url);
+    }
+    urls = links.join(" ");
+  } catch (e) { alert("Não consegui enviar as fotos. Verifique a internet."); sspDestravar(btn); return; }
+  const partes = ["[VAZAMENTO] " + VAZ_TIPOS[tipo], "Local: " + local];
+  if (v("vaz_log")) partes.push("Referência: " + v("vaz_log"));
+  if (tipo === "ramal") partes.push("Calçada: " + v("vaz_calcada"), "Vazamento: " + v("vaz_onde"));
+  partes.push("Localização: " + link, "Destino: " + vazDestino(local, tipo));
+  if (v("vaz_obs")) partes.push("Obs.: " + v("vaz_obs"));
+  const linha = [new Date().toISOString(), window.credenciais.usuario, "VAZAMENTO DE AGUA (43)", VAZ_TIPOS[tipo],
+    local, "", v("vaz_log"), "", hd, partes.join(" | "), "pendente", "", "", "", "", urls];
+  try {
+    const res = await chamarApi({ acao: "gravarVarias", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "PedidoSS", linhas: [linha] });
+    if (res.erro) { alert(res.erro); sspDestravar(btn); return; }
+    alert("Pedido enviado. Os digitadores têm 5 minutos para abrir a SS. O número aparece em Meus pedidos.");
+    renderAtual();
+  } catch (e) { alert("Não consegui enviar. Verifique a internet."); sspDestravar(btn); }
+}
+Object.assign(TELAS, { vazPedido: () => vazTela() });
+
+// ===== 28/11: DEMANDAS URGENTES DE SS (os 4 digitadores) =====
+// Junta: SS com Estado preenchido para encerrar (prazo 1 hora, vem do Excel IA da gerência)
+// e pedidos de abertura de SS feitos pelo campo (vazamento: prazo 5 minutos).
+const DSS_PRAZO_ESTADO = 60 * 60 * 1000, DSS_PRAZO_VAZ = 5 * 60 * 1000;
+function dssPrazo(quando, limite) {
+  const falta = new Date(quando).getTime() + limite - Date.now();
+  if (isNaN(falta)) return "";
+  const min = Math.round(Math.abs(falta) / 60000);
+  const texto = min >= 60 ? Math.floor(min / 60) + "h" + String(min % 60).padStart(2, "0") : min + " min";
+  return falta >= 0
+    ? `<span style="color:#15803d;font-weight:bold">faltam ${texto}</span>`
+    : `<span style="color:#b00020;font-weight:bold">ATRASADA há ${texto}</span>`;
+}
+function telaDemandasSS() {
+  return `<h2>Demandas urgentes de SS</h2>
+    <div class="nota">SS com Estado preenchido: encerrar em até 1 hora. Pedido de SS de vazamento do campo: abrir em até 5 minutos.</div>
+    <div id="dss_lista">Carregando…</div>`;
+}
+async function carregarDemandasSS() {
+  const box = document.getElementById("dss_lista"); if (!box) return;
+  const cred = { usuario: window.credenciais.usuario, senha: window.credenciais.senha };
+  let urg = [], ped = [];
+  try {
+    const [u, p] = await Promise.all([
+      chamarApi({ acao: "listar", ...cred, aba: "ServicosUrgentes" }).catch(() => ({ dados: [] })),
+      chamarApi({ acao: "listar", ...cred, aba: "PedidoSS" }).catch(() => ({ dados: [] }))
+    ]);
+    urg = urgItens(u.dados || []).filter(x => urgAberta(x) && servicoParaMim(x.para) && /^\[SS ESTADO\]/.test(String(x.desc || "")));
+    ped = ((p.dados || []).slice(1)).map((l, i) => ({ linha: i + 2, quando: l[0], quem: l[1], tipo: l[2], esp: l[3], loc: l[4], log: l[6], hd: l[8], obs: l[9], situacao: l[10] || "pendente", ss: l[11] || "", fotos: l[15] || "" }))
+      .filter(x => x.situacao === "pendente" && sspDepoisDoZero(x.quando));
+  } catch (e) { box.textContent = "Não consegui carregar. Verifique a internet."; return; }
+  window.dssPedidos = {}; ped.forEach(p => { window.dssPedidos[p.linha] = p; });
+  const vaz = ped.filter(p => /^\[VAZAMENTO\]/.test(String(p.obs || "")));
+  const outros = ped.filter(p => !/^\[VAZAMENTO\]/.test(String(p.obs || "")));
+  const cardPed = (p, limite) => `<div class="card" style="margin-bottom:10px;border-left:6px solid ${limite === DSS_PRAZO_VAZ ? "#b00020" : "#4a90d9"}">
+    <b>${sspEsc(p.esp || p.tipo)}</b> · ${sspEsc(p.loc || "")}<br>
+    <span style="font-size:14px">Pedido por ${sspEsc(sspNome(p.quem))} em ${formatarQuando(p.quando)} — ${dssPrazo(p.quando, limite)}</span>
+    <div style="font-size:14px;margin:4px 0">${sspEsc(String(p.obs || "").replace(/^\[VAZAMENTO\]\s*/, ""))}</div>
+    ${p.hd ? `<div style="font-size:14px">Hidrômetro: <b>${sspEsc(p.hd)}</b></div>` : ""}
+    ${String(p.fotos || "").trim() ? String(p.fotos).split(/\s+/).filter(Boolean).map((u, k) => `<a href="${u}" target="_blank">Foto ${k + 1}</a>`).join(" · ") : '<span class="nota">Sem foto</span>'}
+    <input id="dss_n${p.linha}" class="campo" inputmode="numeric" placeholder="Número da SS aberta">
+    <label style="display:block;font-size:14px"><input type="checkbox" id="dss_f${p.linha}"> Anexei as fotos à SS</label>
+    <button class="acao" onclick="dssAbertura(${p.linha}, this)">Abertura feita</button></div>`;
+  const cardEstado = x => `<div class="card" style="margin-bottom:10px;border-left:6px solid #b00020">
+    <b>${sspEsc(String(x.desc).replace(/^\[SS ESTADO\]\s*/, ""))}</b><br>
+    <span style="font-size:14px">Recebida em ${formatarQuando(x.quando)} — ${dssPrazo(x.quando, DSS_PRAZO_ESTADO)}</span>
+    <button class="acao" onclick="concluirServicoUrgente(${x.linha})">Encerrada no SCI</button></div>`;
+  box.innerHTML =
+    `<h3>SS com Estado preenchido – encerrar (${urg.length})</h3>` + (urg.length ? urg.map(cardEstado).join("") : `<div class="nota">Nada pendente agora.</div>`) +
+    `<h3>Pedido de SS de vazamento do campo (${vaz.length})</h3>` + (vaz.length ? vaz.map(p => cardPed(p, DSS_PRAZO_VAZ)).join("") : `<div class="nota">Nada pendente agora.</div>`) +
+    (outros.length ? `<h3>Outros pedidos de SS do campo (${outros.length})</h3>` + outros.map(p => cardPed(p, DSS_PRAZO_ESTADO)).join("") : "");
+}
+async function dssAbertura(linha, btn) {
+  const n = String((document.getElementById("dss_n" + linha) || {}).value || "").replace(/\D/g, "");
+  const foto = (document.getElementById("dss_f" + linha) || {}).checked;
+  const p = (window.dssPedidos || {})[linha] || {};
+  if (!n) { alert("Informe o número da SS que você abriu."); return; }
+  if (String(p.fotos || "").trim() && !foto) { alert("Marque que anexou as fotos à SS antes de concluir."); return; }
+  sspTravar(btn);
+  try {
+    const res = await chamarApi({ acao: "responderSS", usuario: window.credenciais.usuario, senha: window.credenciais.senha,
+      linha: linha, numero: n, digiteam: "", concluida: "", foto: "", fotoAnexada: foto ? "Sim" : "" });
+    if (res.erro) { alert(res.erro); sspDestravar(btn); return; }
+    carregarDemandasSS();
+  } catch (e) { alert("Não consegui registrar. Verifique a internet."); sspDestravar(btn); }
+}
+Object.assign(TELAS, { demandasSS: () => telaDemandasSS() });
+
+// ===== 28/11: EXCEL IA DE DEMANDAS URGENTES DOS DIGITADORES (só a gerência) =====
+// Excel com: matrícula ou nº da SS, tipo de serviço, status e data. Cada linha vira uma demanda
+// "[SS ESTADO]" para a dupla de digitadores escolhida, com prazo de 1 hora.
+const EXD_DUPLAS = { "São Desidério": "Igor, Oséias", "Mozondó": "Alan, Murilo", "Os quatro": "Igor, Oséias, Alan, Murilo" };
+function telaExcelDemandas() {
+  return `<h2>Excel IA de demandas urgentes dos digitadores</h2>
+    <div class="nota">Colunas aceitas: <b>SS</b> ou <b>Matrícula</b>, <b>Tipo de serviço</b>, <b>Status</b> e <b>Data</b>. Cada linha vira uma demanda com prazo de 1 hora no painel da dupla escolhida.</div>
+    <select id="exd_dupla" class="campo" style="font-size:18px">${Object.keys(EXD_DUPLAS).map(d => `<option>${d}</option>`).join("")}</select>
+    <button class="acao" onclick="document.getElementById('exd_arq').click()">Escolher o Excel e enviar</button>
+    <input type="file" id="exd_arq" accept=".xls,.xlsx,.csv,.txt,.htm,.html" style="display:none" onchange="exdEnviar(this)">
+    <div id="exd_status" class="nota"></div>
+    <div id="exd_texto"></div>`;
+}
+function exdAtualizar() {}
+async function exdEnviar(input) {
+  const arq = input.files && input.files[0]; input.value = ""; if (!arq) return;
+  const dupla = (document.getElementById("exd_dupla") || {}).value || "São Desidério";
+  const st = document.getElementById("exd_status"); if (st) st.textContent = "Lendo o arquivo…";
+  let rows;
+  try {
+    const buf = await arq.arrayBuffer(), b = new Uint8Array(buf, 0, 4);
+    if ((b[0] === 0x50 && b[1] === 0x4B) || (b[0] === 0xD0 && b[1] === 0xCF)) {
+      if (!window.XLSX) await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+      const wb = XLSX.read(buf, { type: "array" }); rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "", raw: false });
+    } else {
+      let t = new TextDecoder("utf-8").decode(buf); if (/�/.test(t)) t = new TextDecoder("latin1").decode(buf);
+      if (/<table/i.test(t)) { const doc = new DOMParser().parseFromString(t, "text/html"); rows = [...doc.querySelectorAll("tr")].map(tr => [...tr.children].map(td => td.textContent.trim())); }
+      else rows = t.split(/\r?\n/).map(l => l.split(/\t|;/).length > 1 ? l.split(/\t|;/) : l.split(","));
+    }
+  } catch (e) { alert("Não consegui ler o arquivo."); if (st) st.textContent = ""; return; }
+  const h = (rows || []).findIndex(r => r.some(c => /^(ss|solicita|matr)/i.test(normalizarNome(String(c)))));
+  if (h < 0) { alert("Não achei a coluna SS nem Matrícula no Excel."); if (st) st.textContent = ""; return; }
+  const cab = rows[h].map(c => normalizarNome(String(c)));
+  const ach = re => cab.findIndex(c => re.test(c));
+  const iSS = ach(/^(ss|solicitacao|numerodass)/), iMat = ach(/^matric/), iTipo = ach(/^(tipo|servico|tipodeservico)/), iSt = ach(/^(status|estado|situacao)/), iData = ach(/^data/);
+  const linhas = rows.slice(h + 1).map(r => {
+    const ss = iSS >= 0 ? String(r[iSS] || "").replace(/\D/g, "") : "";
+    const mat = iMat >= 0 ? String(r[iMat] || "").replace(/\D/g, "") : "";
+    if (!ss && !mat) return null;
+    const partes = [ss ? "SS " + ss : "Matrícula " + mat];
+    if (iTipo >= 0 && String(r[iTipo] || "").trim()) partes.push(String(r[iTipo]).trim());
+    if (iSt >= 0 && String(r[iSt] || "").trim()) partes.push("Estado: " + String(r[iSt]).trim());
+    if (iData >= 0 && String(r[iData] || "").trim()) partes.push(String(r[iData]).trim());
+    return [new Date().toISOString(), window.credenciais.usuario, EXD_DUPLAS[dupla], "[SS ESTADO] " + partes.join(" · "), "pendente", "", ""];
+  }).filter(Boolean);
+  if (!linhas.length) { alert("Nenhuma linha com SS ou matrícula."); if (st) st.textContent = ""; return; }
+  if (!confirm("Mandar " + linhas.length + " SS para o painel de " + EXD_DUPLAS[dupla] + "?")) { if (st) st.textContent = ""; return; }
+  try {
+    for (let i = 0; i < linhas.length; i += 300) {
+      if (st) st.textContent = "Enviando… " + Math.min(i + 300, linhas.length) + " de " + linhas.length;
+      const r = await chamarApi({ acao: "gravarVarias", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "ServicosUrgentes", linhas: linhas.slice(i, i + 300) });
+      if (r.erro) { alert(r.erro); if (st) st.textContent = ""; return; }
+    }
+  } catch (e) { alert("Não consegui enviar. Verifique a internet."); if (st) st.textContent = ""; return; }
+  if (st) st.textContent = linhas.length + " SS enviadas para " + EXD_DUPLAS[dupla] + ".";
+  const texto = "Prezado funcionário, foram adicionadas ao seu painel, em Demandas urgentes de SS, " + linhas.length +
+    " SS com estado preenchido, já executadas em campo pelo Digitinho, aguardando o seu comando de encerramento. Favor executar com urgência.";
+  const alvo = document.getElementById("exd_texto");
+  if (alvo) alvo.innerHTML = `<div class="card" style="border-left:6px solid #15803d"><b>Texto para mandar no WhatsApp de ${sspEsc(EXD_DUPLAS[dupla])}</b>
+    <div style="font-size:15px;margin:6px 0">${sspEsc(texto)}</div>
+    <button class="acao" onclick="navigator.clipboard.writeText(${JSON.stringify(texto).replace(/"/g, "&quot;")});this.textContent='Copiado'">Copiar texto</button></div>`;
+}
+Object.assign(TELAS, { excelDemandas: () => telaExcelDemandas() });
+
 Object.assign(TELAS, { mapaCompleto: () => `<h2>Mapa completo por localidade</h2>
   <div class="nota">Quadras em vermelho são as que ainda não têm nenhum lote desenhado. Use para ver o que falta desenhar antes de mandar a equipe a campo.</div>
   <select id="mc_loc" class="campo" style="font-size:18px" onchange="mcAbrir(this.value)">
@@ -9930,7 +10207,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "28/11 08h55";
+const VERSAO_PAINEL = "28/11 11h40";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
