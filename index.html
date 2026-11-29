@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 29/11 20h55</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 29/11 21h10</div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
   <button onclick="sairPainel()" style="margin-top:8px;background:#0b5394;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Sair</button>
@@ -4694,6 +4694,7 @@ Object.assign(TELAS, { mapaCompleto: () => `<h2>Mapa completo por localidade</h2
     <input id="mc_mat" class="campo" inputmode="numeric" placeholder="Procurar matrícula no mapa" style="margin:0"
       onkeydown="if(event.key==='Enter')mcProcurar()">
     <button class="acao" style="width:auto;margin:0;padding:10px 14px" onclick="mcProcurar()">Procurar</button></div>
+  <select id="mc_rota" class="campo" style="display:none" onchange="mcMostrarRota()"></select>
   <div id="mc_aviso" class="nota" style="display:none;background:#fff3cd;border:1px solid #f0c36d;padding:8px;border-radius:6px"></div>
   <div id="mc_resumo"></div>
   <div id="mc_mapa" style="height:62vh;min-height:330px;border:2px solid #0C447C;border-radius:10px;margin:6px 0;background:#eee;display:none"></div>
@@ -4741,6 +4742,35 @@ function mcFicha(p, origem, ll) {
     <tr><td colspan="2" style="padding-top:4px;color:#777">Origem: ${sspEsc(String(origem || ""))}</td></tr></table>
     ${p.fot ? `<a href="${p.fot}" target="_blank" class="acao" style="width:auto;margin:6px 0 0;padding:8px 12px;background:#555;text-decoration:none;display:inline-block">Ver foto da fachada</a>` : ""}
     ${mcBotoesMapa(ll)}${mcBotoesConferir(p.m)}`;
+}
+// 29/11: rotas de leitura no mapa (camada de ordem de leitura do cadastro)
+let mcRotas = null, mcCamadaRota = null;
+function mcOrdemRota(a, b) {
+  const n = s => (String(s).match(/S(\d+)-R(\d+)/) || []).slice(1).map(Number);
+  const [sa, ra] = n(a), [sb, rb] = n(b);
+  return (sa - sb) || (ra - rb);
+}
+function mcMostrarRota() {
+  const alvo = (document.getElementById("mc_rota") || {}).value || "";
+  if (mcCamadaRota) { mcMapa.removeLayer(mcCamadaRota); mcCamadaRota = null; }
+  if (!alvo || !mcRotas) return;
+  const f = (mcRotas.features || []).find(x => x.properties.rotulo === alvo);
+  if (!f) return;
+  const g = L.geoJSON(f, { style: { color: "#e10600", weight: 4, opacity: 0.9 } });
+  const linhas = f.geometry.coordinates;
+  const prim = linhas[0][0], ult = linhas[linhas.length - 1][linhas[linhas.length - 1].length - 1];
+  const bolinha = (c, cor, texto) => L.circleMarker([c[1], c[0]], { radius: 9, color: "#fff", weight: 2, fillColor: cor, fillOpacity: 1 }).bindTooltip(texto, { permanent: true, direction: "right" });
+  mcCamadaRota = L.layerGroup([g, bolinha(prim, "#15803d", "INÍCIO"), bolinha(ult, "#b00020", "FIM")]).addTo(mcMapa);
+  // setas de sentido ao longo do caminho
+  linhas.forEach(ln => { for (let i = 0; i < ln.length - 1; i += Math.max(1, Math.floor(ln.length / 12))) {
+    const a = ln[i], b = ln[i + 1];
+    const ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+    mcCamadaRota.addLayer(L.marker([a[1], a[0]], { icon: L.divIcon({ className: "", iconSize: [16, 16],
+      html: `<div style="transform:rotate(${-ang}deg);color:#e10600;font-size:16px;line-height:16px">➤</div>` }) }));
+  } });
+  mcMapa.fitBounds(g.getBounds(), { padding: [20, 20] });
+  const aviso = document.getElementById("mc_aviso");
+  if (aviso) { aviso.style.display = "block"; aviso.innerHTML = `Rota <b>${sspEsc(alvo)}</b> — ${f.properties.pontos || 0} pontos de leitura. Verde é o início, vermelho é o fim, as setas mostram o sentido.`; }
 }
 // 29/11: conferência em campo – confirmar o ponto ou puxar a matrícula para o lote certo.
 // Tudo que o funcionário manda cai em LocalizacaoMatricula e aparece na tela de validação da gerência.
@@ -4836,6 +4866,13 @@ async function mcAbrir(loc) {
     mcPuxarCancelar();
     await mcGravarLoc(mat, ll, "puxada para o lote certo (a validar)", null);
   });
+  mcRotas = d.rotas || null; mcCamadaRota = null;
+  const selR = document.getElementById("mc_rota");
+  if (selR) {
+    const lista = ((mcRotas || {}).features || []).map(f => f.properties.rotulo).filter(Boolean).sort(mcOrdemRota);
+    selR.style.display = lista.length ? "block" : "none";
+    selR.innerHTML = `<option value="">Rota de leitura: escolher…</option>` + lista.map(r => `<option>${sspEsc(r)}</option>`).join("");
+  }
   mcPontos = {};
   const guardar = (f, l) => { const m = sspLimpo(String((f.properties || {}).m || "")); if (m) mcPontos[m] = l; };
   const pontoCons = d.cons || d.consumidores;
@@ -10321,7 +10358,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "29/11 20h55";
+const VERSAO_PAINEL = "29/11 21h10";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
