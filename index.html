@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 29/11 20h40</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 29/11 20h45</div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
   <button onclick="sairPainel()" style="margin-top:8px;background:#0b5394;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Sair</button>
@@ -4632,6 +4632,60 @@ async function exdEnviar(input) {
 }
 Object.assign(TELAS, { excelDemandas: () => telaExcelDemandas() });
 
+// ===== 29/11: ATUALIZAR A BASE DE MATRÍCULAS (só a gerência) =====
+// Lê a "Consulta Avançada de Matrículas" do SCI e grava na aba BaseMatriculas,
+// que é de onde a ficha do mapa tira nome, endereço, bairro, hidrômetro e situação.
+function telaBaseMat() {
+  return `<h2>Atualizar base de matrículas</h2>
+    <div class="nota">Use a exportação <b>Consulta Avançada de Matrículas</b> do SCI. A ficha do mapa passa a mostrar cliente, endereço, bairro e hidrômetro de cada matrícula. Os dados ficam só na planilha, que pede login.</div>
+    <button class="acao" onclick="document.getElementById('bm_arq').click()">Escolher o Excel e atualizar</button>
+    <input type="file" id="bm_arq" accept=".xls,.xlsx,.csv,.txt,.htm,.html" style="display:none" onchange="bmEnviar(this)">
+    <div id="bm_status" class="nota"></div>`;
+}
+async function bmEnviar(input) {
+  const arq = input.files && input.files[0]; input.value = ""; if (!arq) return;
+  const st = document.getElementById("bm_status"); const diz = t => { if (st) st.textContent = t; };
+  diz("Lendo o arquivo…");
+  let rows;
+  try {
+    const buf = await arq.arrayBuffer(), b = new Uint8Array(buf, 0, 4);
+    if ((b[0] === 0x50 && b[1] === 0x4B) || (b[0] === 0xD0 && b[1] === 0xCF)) {
+      if (!window.XLSX) await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+      const wb = XLSX.read(buf, { type: "array" }); rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "", raw: false });
+    } else {
+      let t = new TextDecoder("utf-8").decode(buf); if (/�/.test(t)) t = new TextDecoder("latin1").decode(buf);
+      if (/<table/i.test(t)) { const doc = new DOMParser().parseFromString(t, "text/html");
+        let melhor = []; doc.querySelectorAll("table").forEach(tb => { const l = [...tb.querySelectorAll("tr")].map(tr => [...tr.children].map(td => td.textContent.trim())); if (l.length > melhor.length) melhor = l; }); rows = melhor; }
+      else rows = t.split(/\r?\n/).map(l => l.split(/\t|;/).length > 1 ? l.split(/\t|;/) : l.split(","));
+    }
+  } catch (e) { alert("Não consegui ler o arquivo."); diz(""); return; }
+  const h = (rows || []).findIndex(r => r.some(c => /^matric/.test(normalizarNome(String(c)))));
+  if (h < 0) { alert("Não achei a coluna Matrícula no arquivo."); diz(""); return; }
+  const cab = rows[h].map(c => normalizarNome(String(c || "")));
+  const ach = re => cab.findIndex(c => re.test(c));
+  const iM = ach(/^matric/), iN = ach(/^nome/), iB = ach(/^bairro/), iL = ach(/^logradouro/),
+    iH = ach(/hidrometro/), iSA = ach(/^sitagua/), iLoc = ach(/^localidade/), iSet = ach(/^setorfaturamento/);
+  const limpo = (r, i) => i >= 0 ? String(r[i] || "").trim() : "";
+  const linhas = rows.slice(h + 1).map(r => {
+    const m = sspLimpo(limpo(r, iM)); if (!m) return null;
+    return [m, limpo(r, iN), limpo(r, iB), limpo(r, iL), limpo(r, iH), limpo(r, iSA), limpo(r, iLoc), limpo(r, iSet), new Date().toISOString()];
+  }).filter(Boolean);
+  if (!linhas.length) { alert("Nenhuma matrícula encontrada no arquivo."); diz(""); return; }
+  if (!confirm("Atualizar a base com " + linhas.length + " matrículas?")) { diz(""); return; }
+  const cab2 = ["matricula", "nome", "bairro", "logradouro", "hidrometro", "sitagua", "localidade", "setor", "atualizado_em"];
+  try {
+    const envio = [cab2, ...linhas];
+    for (let i = 0; i < envio.length; i += 500) {
+      diz("Enviando… " + Math.min(i + 500, envio.length) + " de " + envio.length);
+      const r = await chamarApi({ acao: "gravarVarias", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "BaseMatriculas", linhas: envio.slice(i, i + 500) });
+      if (r.erro) { alert(r.erro); diz(""); return; }
+    }
+  } catch (e) { alert("Não consegui enviar. Verifique a internet."); diz(""); return; }
+  mcBase = null; // força recarregar a base na próxima ficha
+  diz(linhas.length + " matrículas atualizadas. Abra o mapa e clique num ponto para conferir.");
+}
+Object.assign(TELAS, { baseMatriculas: () => telaBaseMat() });
+
 Object.assign(TELAS, { mapaCompleto: () => `<h2>Mapa completo por localidade</h2>
   <div class="nota">Quadras em vermelho são as que ainda não têm nenhum lote desenhado. Use para ver o que falta desenhar antes de mandar a equipe a campo.</div>
   <select id="mc_loc" class="campo" style="font-size:18px" onchange="mcAbrir(this.value)">
@@ -4653,7 +4707,10 @@ async function mcCarregarBase() {
   try {
     const r = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "BaseMatriculas" });
     if (r.erro || !r.dados || r.dados.length < 2) return (mcBase = {});
-    const cab = r.dados[0].map(c => normalizarNome(String(c || "")));
+    // o cabeçalho é a última linha de títulos gravada (a base é atualizada por acréscimo)
+    let iCab = 0;
+    r.dados.forEach((l, k) => { if (normalizarNome(String(l[0] || "")) === "matricula") iCab = k; });
+    const cab = r.dados[iCab].map(c => normalizarNome(String(c || "")));
     const ach = re => cab.findIndex(c => re.test(c));
     const iM = ach(/^matric/), iN = ach(/^(nome|cliente|razaosocial)/), iH = ach(/hidrom|^hd$/),
       iL = ach(/^(logradouro|endereco|rua)/), iNum = ach(/^(numerodoimovel|numero|num|porta)$/),
@@ -5922,6 +5979,7 @@ function menuDoPerfil() {
     const outros = [...resto, {nome: "Pendências de abrir e encerrar SS", tela: "pendAbrirEncerrar"}];
     if ((window.MODO_GERENTE && !emPrevia()) || n.includes("thiago")) outros.push({nome: "Matrículas sem localização", tela: "semLocalizacao"});
     if (window.MODO_GERENTE && !emPrevia()) outros.push({nome: "Importar base de localizações", tela: "baseLocImport"});
+    if (window.MODO_GERENTE && !emPrevia()) outros.push({nome: "Atualizar base de matrículas", tela: "baseMatriculas"});
     const principal = [{nome: "Pendências de SS a digitar", tela: "encerrarEscritorio"}];
     // Comunicado diário: só a gerente vê
     if ((window.MODO_GERENTE && !emPrevia()) || n.includes("deyse")) principal.push({nome: "Comunicado diário", tela: "comunicadoDiario"});
@@ -10217,7 +10275,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "29/11 20h40";
+const VERSAO_PAINEL = "29/11 20h45";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
