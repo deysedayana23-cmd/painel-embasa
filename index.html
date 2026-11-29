@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 29/11 20h45</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 29/11 20h55</div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
   <button onclick="sairPainel()" style="margin-top:8px;background:#0b5394;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Sair</button>
@@ -4225,7 +4225,7 @@ function ilCopiarPendentes(btn) {
 function ilRecebidas(dados) {
   const box = document.getElementById("il_recebidas"); if (!box) return;
   const nomes = {}; IL_LISTA.forEach(x => nomes[lmNorm(x[0])] = x);
-  const rec = dados.slice(1).filter(l => /informado no painel|link do google/i.test(String(l[4] || "")))
+  const rec = dados.slice(1).filter(l => /informado no painel|link do google|a validar/i.test(String(l[4] || "")))
     .map(l => ({ m: String(l[0]).replace(/\D/g, ""), ll: String(l[1] || ""), q: String(l[2] || ""), quem: String(l[3] || ""), loc: String(l[5] || "") }))
     .reverse();
   if (!rec.length) { box.innerHTML = `<div class="nota">A equipe ainda não marcou nenhuma localização por aqui.</div>`; return; }
@@ -4694,6 +4694,7 @@ Object.assign(TELAS, { mapaCompleto: () => `<h2>Mapa completo por localidade</h2
     <input id="mc_mat" class="campo" inputmode="numeric" placeholder="Procurar matrícula no mapa" style="margin:0"
       onkeydown="if(event.key==='Enter')mcProcurar()">
     <button class="acao" style="width:auto;margin:0;padding:10px 14px" onclick="mcProcurar()">Procurar</button></div>
+  <div id="mc_aviso" class="nota" style="display:none;background:#fff3cd;border:1px solid #f0c36d;padding:8px;border-radius:6px"></div>
   <div id="mc_resumo"></div>
   <div id="mc_mapa" style="height:62vh;min-height:330px;border:2px solid #0C447C;border-radius:10px;margin:6px 0;background:#eee;display:none"></div>
   <div id="mc_leg" class="nota" style="display:none">
@@ -4737,7 +4738,44 @@ function mcFicha(p, origem, ll) {
   const corpo = li("Cliente", c.n) + li("Endereço", c.e) + li("Bairro", c.b) + li("Hidrômetro", c.h) + li("Sit. água", c.sa) + li("Sit. imóvel", c.si);
   return `<table style="font-size:13px;line-height:1.35">${li("Matrícula", p.m)}${corpo}
     ${corpo ? "" : `<tr><td colspan="2" class="nota" style="margin:0">Dados do cliente não encontrados na aba BaseMatriculas.</td></tr>`}
-    <tr><td colspan="2" style="padding-top:4px;color:#777">Origem: ${sspEsc(String(origem || ""))}</td></tr></table>${mcBotoesMapa(ll)}`;
+    <tr><td colspan="2" style="padding-top:4px;color:#777">Origem: ${sspEsc(String(origem || ""))}</td></tr></table>
+    ${p.fot ? `<a href="${p.fot}" target="_blank" class="acao" style="width:auto;margin:6px 0 0;padding:8px 12px;background:#555;text-decoration:none;display:inline-block">Ver foto da fachada</a>` : ""}
+    ${mcBotoesMapa(ll)}${mcBotoesConferir(p.m)}`;
+}
+// 29/11: conferência em campo – confirmar o ponto ou puxar a matrícula para o lote certo.
+// Tudo que o funcionário manda cai em LocalizacaoMatricula e aparece na tela de validação da gerência.
+function mcBotoesConferir(mat) {
+  if (!mat) return "";
+  return `<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
+    <button class="acao" style="width:auto;margin:0;padding:8px 12px;background:#15803d" onclick="mcConferir('${mat}', this)">Está no lote certo</button>
+    <button class="acao" style="width:auto;margin:0;padding:8px 12px;background:#b00020" onclick="mcPuxar('${mat}')">Puxar para o lote certo</button></div>`;
+}
+async function mcConferir(mat, btn) {
+  if (!confirm("Confirmar que a matrícula " + mat + " está no lote certo?")) return;
+  await mcGravarLoc(mat, "", "conferida em campo (a validar)", btn);
+}
+// o funcionário toca no lote certo dentro do mapa; o ponto novo vai para a gerência validar
+function mcPuxar(mat) {
+  if (!mcMapa) return;
+  mcMapa.closePopup();
+  window.mcArrastando = mat;
+  const aviso = document.getElementById("mc_aviso");
+  if (aviso) { aviso.style.display = "block"; aviso.innerHTML = `Toque no mapa, em cima do lote certo da matrícula <b>${sspEsc(mat)}</b>. <button class="acao" style="width:auto;margin:0 0 0 8px;padding:4px 10px;background:#555" onclick="mcPuxarCancelar()">Cancelar</button>`; }
+}
+function mcPuxarCancelar() {
+  window.mcArrastando = null;
+  const aviso = document.getElementById("mc_aviso"); if (aviso) { aviso.style.display = "none"; aviso.innerHTML = ""; }
+}
+async function mcGravarLoc(mat, ll, origem, btn) {
+  if (btn) sspTravar(btn);
+  try {
+    const loc = (window.mcLocAberta || "").replace(/_/g, " ");
+    const linha = [["'" + mat, ll, new Date().toISOString(), window.credenciais.usuario, origem, loc]];
+    const r = await chamarApi({ acao: "gravarVarias", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "LocalizacaoMatricula", linhas: linha });
+    if (r.erro) { alert(r.erro); if (btn) sspDestravar(btn); return false; }
+    alert(origem.indexOf("conferida") === 0 ? "Confirmação registrada. Obrigado." : "Posição nova registrada. A gerência vai validar antes de entrar no mapa.");
+    return true;
+  } catch (e) { alert("Não consegui enviar. Verifique a internet."); if (btn) sspDestravar(btn); return false; }
 }
 // botões de ir até o local, no rodapé da ficha
 function mcBotoesMapa(ll) {
@@ -4790,6 +4828,14 @@ async function mcAbrir(loc) {
   const quadras = L.geoJSON(d.quadra, { style: f => ({ color: f.properties.semlote ? "#b00020" : "#ffd400", weight: f.properties.semlote ? 3 : 1.5, fillOpacity: f.properties.semlote ? 0.25 : 0, fill: !!f.properties.semlote }),
     onEachFeature: (f, l) => l.bindPopup("Quadra " + (f.properties.rot || "?") + (f.properties.semlote ? " – <b>sem lote desenhado</b>" : "")) }).addTo(mcMapa);
   if (d.lotes) L.geoJSON(d.lotes, { style: { color: "#7cf", weight: 1 } }).addTo(mcMapa);
+  window.mcLocAberta = loc;
+  mcMapa.on("click", async e => {
+    if (!window.mcArrastando) return;
+    const mat = window.mcArrastando, ll = e.latlng.lat.toFixed(6) + "," + e.latlng.lng.toFixed(6);
+    if (!confirm("Puxar a matrícula " + mat + " para este ponto?\n\n" + ll)) return;
+    mcPuxarCancelar();
+    await mcGravarLoc(mat, ll, "puxada para o lote certo (a validar)", null);
+  });
   mcPontos = {};
   const guardar = (f, l) => { const m = sspLimpo(String((f.properties || {}).m || "")); if (m) mcPontos[m] = l; };
   const pontoCons = d.cons || d.consumidores;
@@ -10275,7 +10321,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "29/11 20h45";
+const VERSAO_PAINEL = "29/11 20h55";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
