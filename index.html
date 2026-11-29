@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 29/11 20h35</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 29/11 20h40</div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
   <button onclick="sairPainel()" style="margin-top:8px;background:#0b5394;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Sair</button>
@@ -4672,7 +4672,7 @@ async function mcCarregarBase() {
   } catch (e) { return (mcBase = {}); }
 }
 // ficha que aparece ao clicar num ponto do mapa completo
-function mcFicha(p, origem) {
+function mcFicha(p, origem, ll) {
   p = p || {};
   if (!p.m) return "Ponto sem matrícula no cadastro";
   const c = (mcBase || {})[sspLimpo(String(p.m))] || {};
@@ -4680,7 +4680,17 @@ function mcFicha(p, origem) {
   const corpo = li("Cliente", c.n) + li("Endereço", c.e) + li("Bairro", c.b) + li("Hidrômetro", c.h) + li("Sit. água", c.sa) + li("Sit. imóvel", c.si);
   return `<table style="font-size:13px;line-height:1.35">${li("Matrícula", p.m)}${corpo}
     ${corpo ? "" : `<tr><td colspan="2" class="nota" style="margin:0">Dados do cliente não encontrados na aba BaseMatriculas.</td></tr>`}
-    <tr><td colspan="2" style="padding-top:4px;color:#777">Origem: ${sspEsc(String(origem || ""))}</td></tr></table>`;
+    <tr><td colspan="2" style="padding-top:4px;color:#777">Origem: ${sspEsc(String(origem || ""))}</td></tr></table>${mcBotoesMapa(ll)}`;
+}
+// botões de ir até o local, no rodapé da ficha
+function mcBotoesMapa(ll) {
+  if (!ll || !isFinite(ll.lat) || !isFinite(ll.lng)) return "";
+  const c = ll.lat.toFixed(6) + "," + ll.lng.toFixed(6);
+  return `<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
+    <a class="acao" style="width:auto;margin:0;padding:8px 12px;text-decoration:none;display:inline-block" target="_blank"
+       href="https://www.google.com/maps/search/?api=1&query=${c}">Ver no Google Maps</a>
+    <a class="acao" style="width:auto;margin:0;padding:8px 12px;background:#0b5394;text-decoration:none;display:inline-block" target="_blank"
+       href="https://www.google.com/maps/dir/?api=1&destination=${c}&travelmode=driving">Como chegar</a></div>`;
 }
 // procurar uma matrícula no mapa aberto
 function mcProcurar() {
@@ -4728,9 +4738,9 @@ async function mcAbrir(loc) {
   const pontoCons = d.cons || d.consumidores;
   // raio maior e bringToFront: no celular o dedo precisa acertar o ponto, não a quadra
   if (pontoCons) L.geoJSON(pontoCons, { pointToLayer: (f, ll) => L.circleMarker(ll, { radius: 6, color: "#fff", weight: 1, fillOpacity: 0.9, bubblingMouseEvents: false }),
-    onEachFeature: (f, l) => { l.bindPopup(() => mcFicha(f.properties, "manuscrito")); guardar(f, l); } }).addTo(mcMapa).bringToFront();
+    onEachFeature: (f, l) => { l.bindPopup(() => mcFicha(f.properties, "manuscrito", l.getLatLng())); guardar(f, l); } }).addTo(mcMapa).bringToFront();
   if (d.foto) L.geoJSON(d.foto, { pointToLayer: (f, ll) => L.circleMarker(ll, { radius: 7, color: "#0f0", weight: 2, fillOpacity: 0.9, bubblingMouseEvents: false }),
-    onEachFeature: (f, l) => { l.bindPopup(() => mcFicha(f.properties, f.properties.org || "foto/link")); guardar(f, l); } }).addTo(mcMapa).bringToFront();
+    onEachFeature: (f, l) => { l.bindPopup(() => mcFicha(f.properties, f.properties.org || "foto/link", l.getLatLng())); guardar(f, l); } }).addTo(mcMapa).bringToFront();
   mcCarregarBase();
   try { mcMapa.fitBounds(quadras.getBounds(), { padding: [10, 10] }); } catch (e) { mcMapa.setView([-12.3625, -44.9755], 14); }
   setTimeout(() => { try { mcMapa.invalidateSize(); } catch (e) {} }, 300);
@@ -10207,7 +10217,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "29/11 20h35";
+const VERSAO_PAINEL = "29/11 20h40";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
