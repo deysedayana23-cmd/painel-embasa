@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 29/11 22h32</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 29/11 22h35</div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
   <button onclick="sairPainel()" style="margin-top:8px;background:#0b5394;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Sair</button>
@@ -4220,7 +4220,8 @@ const IL_LISTA=[["188123709","SD",17,"FAZ FAZENDA ALTO ALEGRE","1","JOSE DIAS DE
 // a matrícula some da lista de todos. A gerência confere depois.
 // Colunas de IL_LISTA: 0 matrícula, 1 região, 2 grupo, 3 logradouro, 4 número, 5 nome,
 // 6 hidrômetro, 7 data da ligação, 8 situação da água, 9 situação do imóvel, 10 localidade.
-const IL_USUARIOS_SD = ["igor", "oseias", "francisco", "carlito", "joaquim", "luzenildo"];
+// 29/11: Luzenildo, Francisco e Joaquim saíram desta lista (vão pelas SS do dia no Digiteam)
+const IL_USUARIOS_SD = ["igor", "oseias", "carlito"];
 const IL_USUARIOS_CAT = ["isaac", "isaque", "genildo", "murilo", "alan", "juvenson", "valdesandro"];
 const IL_USUARIOS_BAI = ["ivo", "janiogualberto", "janio gualberto"];
 const IL_USUARIOS_ANG = ["ramon", "renato"];
@@ -10468,7 +10469,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "29/11 22h32";
+const VERSAO_PAINEL = "29/11 22h35";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
