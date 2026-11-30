@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 29/11 23h25</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 29/11 23h35</div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
   <button onclick="sairPainel()" style="margin-top:8px;background:#0b5394;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Sair</button>
@@ -4436,7 +4436,7 @@ async function ilConfirmar(btn) {
 // o que ainda falta desenhar. Os desenhos ficam em arquivos na pasta /mapa do painel.
 const MC_LOCS = [["São Desidério", "SAO_DESIDERIO"], ["Catolândia", "CATOLANDIA"], ["Baianópolis", "BAIANOPOLIS"],
   ["Mozondó", "MOZONDO"], ["Buriti Cortado", "BURITI_CORTADO"], ["Angico", "ANGICO"]];
-const MC_RESUMO = {"SAO_DESIDERIO": {"quadras": 316, "semlote": 43, "lotes": 6718, "consumidores": 4308, "foto": 232, "semponto": 159}, "CATOLANDIA": {"quadras": 153, "semlote": 46, "lotes": 1879, "consumidores": 920, "foto": 50, "semponto": 107}, "BAIANOPOLIS": {"quadras": 135, "semlote": 12, "lotes": 2340, "consumidores": 1716, "foto": 1, "semponto": 34}, "MOZONDO": {"quadras": 17, "semlote": 1, "lotes": 348, "consumidores": 144, "foto": 7, "semponto": 19}, "BURITI_CORTADO": {"quadras": 5, "semlote": 1, "lotes": 154, "consumidores": 104, "foto": 0, "semponto": 2}, "ANGICO": {"quadras": 7, "semlote": 0, "lotes": 124, "consumidores": 97, "foto": 2, "semponto": 20}};
+const MC_RESUMO = {"SAO_DESIDERIO": {"quadras": 316, "semlote": 43, "lotes": 6718, "consumidores": 4308, "foto": 233, "semponto": 163}, "CATOLANDIA": {"quadras": 153, "semlote": 46, "lotes": 1879, "consumidores": 920, "foto": 153, "semponto": 6}, "BAIANOPOLIS": {"quadras": 135, "semlote": 12, "lotes": 2340, "consumidores": 1716, "foto": 33, "semponto": 6}, "MOZONDO": {"quadras": 17, "semlote": 1, "lotes": 348, "consumidores": 144, "foto": 26, "semponto": 0}, "BURITI_CORTADO": {"quadras": 5, "semlote": 1, "lotes": 154, "consumidores": 104, "foto": 2, "semponto": 0}, "ANGICO": {"quadras": 7, "semlote": 0, "lotes": 124, "consumidores": 97, "foto": 2, "semponto": 18}};
 let mcDados = {}, mcMapa = null, mcCamadas = {};
 // ===== 28/11: PEDIDO DE ABERTURA DE SS DE VAZAMENTO (todos os funcionários) =====
 // Vai para "Demandas urgentes de SS" dos 4 digitadores, com prazo de 5 minutos.
@@ -10385,7 +10385,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "29/11 23h25";
+const VERSAO_PAINEL = "29/11 23h35";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
