@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 29/11 21h55</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 29/11 22h05</div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
   <button onclick="sairPainel()" style="margin-top:8px;background:#0b5394;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Sair</button>
@@ -4051,9 +4051,34 @@ window.addEventListener("online", () => setTimeout(ddEnviarFila, 3000));
 Object.assign(TELAS, { locConfirmadas: () => { setTimeout(lcCarregar, 0); return `<h2>Localizações confirmadas em campo</h2>
   <div class="nota">Matrículas validadas em campo: localização confirmada ou enviada pelo funcionário COM a foto da fachada. As mais recentes primeiro.</div>
   <div id="lc_box">Carregando…</div>`; } });
+// 29/11: a gerente marca que já copiou e mandou ao Claude; essas somem da lista
+async function lcMarcarEnviadas(btn) {
+  const lin = window.lcLinhas || [];
+  if (!lin.length) { alert("Nada para marcar."); return; }
+  if (!confirm("Tirar da lista as " + lin.length + " localizações já mandadas ao Claude?\n\nElas continuam guardadas na planilha; só deixam de aparecer aqui.")) return;
+  sspTravar(btn);
+  const agora = new Date().toISOString();
+  const linhas = lin.map(l => ["'" + String(l[0]).replace(/^'/, ""), "", agora, window.credenciais.usuario,
+    "enviado:" + String(l[0]).replace(/^'/, "") + ":" + agora, "", ""]);
+  try {
+    for (let i = 0; i < linhas.length; i += 300) {
+      const r = await chamarApi({ acao: "gravarVarias", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "LocalizacaoMatricula", linhas: linhas.slice(i, i + 300) });
+      if (r.erro) { alert(r.erro); sspDestravar(btn); return; }
+    }
+  } catch (e) { alert("Não consegui registrar. Verifique a internet."); sspDestravar(btn); return; }
+  lcCarregar();
+}
 // 23/11: contagem no painel da gerente – localizações novas (com foto) desde a última vez que ela abriu a tela
 const LC_VISTO = "lcVistoAte";
-const lcValidadas = dados => (dados || []).slice(1).filter(l => String(l[6] || "").trim() && /painel|campo/i.test(String(l[4] || "")));
+// 29/11: linha de controle "enviado:<matrícula>:<data>" tira a matrícula da lista (já foi mandada ao Claude)
+function lcJaEnviadas(dados) {
+  const env = {};
+  (dados || []).slice(1).forEach(l => { const m = String(l[4] || "").match(/^enviado:(\d+):(.*)$/); if (m) env[m[1]] = m[2] > (env[m[1]] || "") ? m[2] : env[m[1]]; });
+  return env;
+}
+const lcValidadas = dados => { const env = lcJaEnviadas(dados);
+  return (dados || []).slice(1).filter(l => String(l[6] || "").trim() && /painel|campo/i.test(String(l[4] || ""))
+    && !(env[String(l[0]).replace(/^'/, "")] && String(l[2] || "") <= env[String(l[0]).replace(/^'/, "")])); };
 async function lcContarNovas() {
   try {
     const r = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "LocalizacaoMatricula" });
@@ -4076,12 +4101,14 @@ async function lcCarregar() {
     const lin = lcValidadas(r.dados).reverse(); // validada = com foto da fachada
     const novas = lin.filter(l => String(l[2] || "") > visto);
     const lcLinha = l => ["Matrícula " + String(l[0]).replace(/^'/, ""), String(l[5] || ""), String(l[1]), "foto: " + String(l[6]), "por " + String(l[3]) + " em " + formatarQuando(l[2]), String(l[4] || "")].join(" | ");
+    window.lcLinhas = lin;
     window.lcTodas = lin.map(lcLinha).join("\n");
     window.lcTexto = novas.map(l => ["Matrícula " + String(l[0]).replace(/^'/, ""), String(l[5] || ""), String(l[1]), "foto: " + String(l[6]), "por " + String(l[3]) + " em " + formatarQuando(l[2]), String(l[4] || "")].join(" | ")).join("\n");
     box.innerHTML = (novas.length ? `<div class="card" style="background:#e8f1fb;border-left:6px solid #0b5394;margin-bottom:8px"><b>${novas.length} nova(s) desde a última vez que você abriu esta tela.</b>
         <textarea id="lc_txt" class="campo" rows="4" readonly>${sspEsc(window.lcTexto)}</textarea>
         <button class="acao" style="background:#0b5394" onclick="const t=document.getElementById('lc_txt');t.select();try{document.execCommand('copy')}catch(e){};if(navigator.clipboard)navigator.clipboard.writeText(window.lcTexto).catch(()=>{});alert('Copiado. Cole na conversa com o Claude.')">📋 Copiar as novas para mandar ao Claude</button></div>` : "")
       + (lin.length ? `<button class="acao" style="background:#15803d" onclick="window.lcTexto=window.lcTodas;const t=document.getElementById('lc_txt');if(t)t.value=window.lcTodas;try{navigator.clipboard.writeText(window.lcTodas)}catch(e){};alert('Copiadas todas as ${lin.length}. Cole na conversa com o Claude.')">📋 Copiar TODAS as validadas para mandar ao Claude</button>
+      <button class="acao" style="background:#b00020" onclick="lcMarcarEnviadas(this)">✅ Já mandei ao Claude — tirar estas da lista</button>
       <div class="nota">${lin.length} localização(ões) validada(s) com foto</div>` + lin.map(l => `<div class="card" style="margin-bottom:6px;border-left:6px solid ${String(l[2] || "") > visto ? "#0b5394" : "#15803d"}">
       ${String(l[2] || "") > visto ? `<span style="background:#0b5394;color:#fff;border-radius:6px;padding:2px 6px;font-size:12px;font-weight:bold">NOVA</span> ` : ""}Matrícula <b>${sspEsc(String(l[0]).replace(/^'/, ""))}</b> · ${sspEsc(l[5] || "")}<br>
       <span style="font-size:14px">Por <b>${sspEsc(sspNome(l[3]))}</b> em ${formatarQuando(l[2])} · ${sspEsc(String(l[4]).replace(/^.*?– /, ""))}</span>
@@ -10358,7 +10385,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "29/11 21h55";
+const VERSAO_PAINEL = "29/11 22h05";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
