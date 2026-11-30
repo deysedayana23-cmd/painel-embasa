@@ -4091,7 +4091,7 @@ const LC_VISTO = "lcVistoAte";
 // 29/11: linha de controle "enviado:<matrícula>:<data>" tira a matrícula da lista (já foi mandada ao Claude)
 function lcJaEnviadas(dados) {
   const env = {};
-  (dados || []).slice(1).forEach(l => { const m = String(l[4] || "").match(/^enviado:(\d+):(.*)$/); if (m) env[m[1]] = m[2] > (env[m[1]] || "") ? m[2] : env[m[1]]; });
+  (dados || []).slice(1).forEach(l => { const m = String(l[4] || "").match(/^enviado:(.+?):(\d{4}-\d\d-\d\dT.*)$/); // 30/11: aceita também "SS 1059…-1" (antes só números) if (m) env[m[1]] = m[2] > (env[m[1]] || "") ? m[2] : env[m[1]]; });
   return env;
 }
 const lcValidadas = dados => { const env = lcJaEnviadas(dados);
