@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 30/11 08h28</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 30/11 09h30</div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
   <button onclick="sairPainel()" style="margin-top:8px;background:#0b5394;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Sair</button>
@@ -1871,6 +1871,8 @@ function mostrarMenu(itens, titulo) {
     itens = [{ nome: "SS pendentes e atrasadas", tela: "ssPendIG" }, ...itens];
   if (!pilha.length && cfhPodeVer() && cfhPendentes().length && !itens.some(i => i.tela === "confHoje"))
     itens = [{ nome: "Confirmar localização – serviço do dia (" + cfhPendentes().length + ")", tela: "confHoje" }, ...itens];
+  if (!pilha.length && vfPodeVer() && !itens.some(i => i.tela === "vazFeito"))
+    itens = [{ nome: "Abrir e encerrar SS de vazamento", tela: "vazFeito" }, ...itens];
   if (!pilha.length && !itens.some(i => i.tela === "vazPedido")) itens = [{ nome: "Pedido de abertura de SS de vazamento", tela: "vazPedido" }, ...itens];
   // 28/11: painel fixo dos 4 digitadores (Igor, Oséias, Alan, Murilo), combinado com a gerente
   if (!pilha.length && ehDigitadorSS() && !(window.MODO_GERENTE && !emPrevia())) itens = menuDigitadorSS(itens);
@@ -4793,6 +4795,81 @@ async function vazEnviar(btn) {
 }
 Object.assign(TELAS, { vazPedido: () => vazTela() });
 
+// ===== 30/11: Genildo e Isaac – abrir E encerrar SS de vazamento (serviço já executado) =====
+// Eles acham o vazamento e já executam. Mandam o hidrômetro mais próximo, a localização, a foto da
+// fachada e a foto do serviço; o pedido cai em Demandas urgentes dos digitadores para ABRIR E
+// ENCERRAR a SS (marca "[VAZAMENTO EXECUTADO]" na observação, para separar do pedido comum).
+const VF_USUARIOS = ["genildo", "isaac", "isaque"];
+function vfPodeVer() { const id = identidadeAtual(); return VF_USUARIOS.some(n => id.includes(n)) || (window.MODO_GERENTE && !emPrevia()); }
+function vfTela() {
+  window.fotosEnc = [];
+  return `<h2>Abrir e encerrar SS de vazamento</h2>
+    <div class="nota">Para o vazamento que você <b>já executou</b>. Os digitadores abrem e encerram a SS na hora, com as suas fotos. Se o serviço ainda não foi feito, use "Pedido de abertura de SS de vazamento".</div>
+    <select id="vf_tipo" class="campo" style="font-size:18px" onchange="vfCampos()">
+      <option value="">O que estava vazando…</option>
+      <option value="rede">Vazamento de rede</option>
+      <option value="ramal">Vazamento de ramal</option>
+      <option value="hidrometro">Vazamento de hidrômetro</option></select>
+    <div id="vf_corpo"></div>`;
+}
+function vfCampos() {
+  const t = (document.getElementById("vf_tipo") || {}).value, box = document.getElementById("vf_corpo");
+  if (!box) return;
+  if (!t) { box.innerHTML = ""; return; }
+  const hdRotulo = t === "hidrometro" ? "Nº do hidrômetro que estava vazando" : "Nº do hidrômetro mais próximo";
+  box.innerHTML = `
+    <select id="vf_local" class="campo"><option value="">Onde fica…</option>${VAZ_LOCAIS.map(l => `<option>${sspEsc(l)}</option>`).join("")}</select>
+    <input id="vf_log" class="campo" placeholder="Rua / ponto de referência">
+    <input id="vf_hd" class="campo" inputmode="numeric" placeholder="${hdRotulo} (obrigatório)">
+    <div class="card"><b>Localização</b><br>
+      <button class="acao" style="background:#0b5394" onclick="window.open('https://www.google.com/maps','_blank')">Abrir o Google Maps</button>
+      <div class="nota">Marque o ponto no Google Maps, toque em Compartilhar, copie o link e cole abaixo.</div>
+      <input id="vf_link" class="campo" placeholder="https://maps.app.goo.gl/..."></div>
+    <div class="card"><b>Fotos (obrigatórias): a fachada do imóvel e o serviço executado</b><br>
+      <button class="acao" onclick="document.getElementById('enc_cam').click()">Tirar foto agora</button>
+      <button class="acao" style="background:#555" onclick="document.getElementById('enc_gal').click()">Anexar foto do celular</button>
+      <input type="file" id="enc_cam" accept="image/*" capture="environment" style="display:none" onchange="addFotoEnc(this)">
+      <input type="file" id="enc_gal" accept="image/*" multiple style="display:none" onchange="addFotoEnc(this)">
+      <div id="enc_fotos_lista" class="nota">Nenhuma foto ainda (0 de 10)</div></div>
+    <textarea id="vf_obs" class="campo" rows="3" placeholder="Observação (o que foi feito, material usado…)"></textarea>
+    <button class="acao" onclick="vfEnviar(this)">Enviar para abrir e encerrar</button>`;
+}
+async function vfEnviar(btn) {
+  const v = id => String((document.getElementById(id) || {}).value || "").trim();
+  const tipo = v("vf_tipo"), local = v("vf_local"), hd = v("vf_hd"), link = v("vf_link");
+  if (!tipo || !local) { alert("Escolha o tipo de vazamento e o local."); return; }
+  if (!hd) { alert("O número do hidrômetro é obrigatório: o que estava vazando, ou o mais próximo do local."); return; }
+  if (!/^https?:\/\//i.test(link)) { alert("Cole o link da localização do Google Maps."); return; }
+  const fotos = window.fotosEnc || [];
+  if (fotos.length < 2) { alert("Mande as duas fotos: a fachada do imóvel e o serviço executado."); return; }
+  sspTravar(btn);
+  let urls = "";
+  try {
+    const links = [];
+    for (const arq of fotos) {
+      const pos = (await obterPosicao()) || window.ssGps;
+      const base64 = await carimbarFoto(arq, pos);
+      const r = await chamarApi({ acao: "salvarFoto", usuario: window.credenciais.usuario, senha: window.credenciais.senha, base64: base64, tipo: "image/jpeg", nome: arq.name });
+      if (r.erro) { alert(r.erro); sspDestravar(btn); return; }
+      links.push(r.url);
+    }
+    urls = links.join(" ");
+  } catch (e) { alert("Não consegui enviar as fotos. Verifique a internet."); sspDestravar(btn); return; }
+  const partes = ["[VAZAMENTO EXECUTADO] " + VAZ_TIPOS[tipo], "Local: " + local];
+  if (v("vf_log")) partes.push("Referência: " + v("vf_log"));
+  partes.push("Localização: " + link, "Serviço já executado por " + sspNome(window.credenciais.usuario));
+  if (v("vf_obs")) partes.push("Obs.: " + v("vf_obs"));
+  const linha = [new Date().toISOString(), window.credenciais.usuario, "VAZAMENTO DE AGUA (43)", VAZ_TIPOS[tipo],
+    local, "", v("vf_log"), "", hd, partes.join(" | "), "pendente", "", "", "", "", urls];
+  try {
+    const res = await chamarApi({ acao: "gravarVarias", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "PedidoSS", linhas: [linha] });
+    if (res.erro) { alert(res.erro); sspDestravar(btn); return; }
+    alert("Enviado. Os digitadores vão abrir e encerrar a SS com as suas fotos.");
+    renderAtual();
+  } catch (e) { alert("Não consegui enviar. Verifique a internet."); sspDestravar(btn); }
+}
+Object.assign(TELAS, { vazFeito: () => vfTela() });
+
 // ===== 28/11: DEMANDAS URGENTES DE SS (os 4 digitadores) =====
 // Junta: SS com Estado preenchido para encerrar (prazo 1 hora, vem do Excel IA da gerência)
 // e pedidos de abertura de SS feitos pelo campo (vazamento: prazo 5 minutos).
@@ -4826,7 +4903,8 @@ async function carregarDemandasSS() {
   } catch (e) { box.textContent = "Não consegui carregar. Verifique a internet."; return; }
   window.dssPedidos = {}; ped.forEach(p => { window.dssPedidos[p.linha] = p; });
   const vaz = ped.filter(p => /^\[VAZAMENTO\]/.test(String(p.obs || "")));
-  const outros = ped.filter(p => !/^\[VAZAMENTO\]/.test(String(p.obs || "")));
+  const feitos = ped.filter(p => /^\[VAZAMENTO EXECUTADO\]/.test(String(p.obs || "")));
+  const outros = ped.filter(p => !/^\[VAZAMENTO/.test(String(p.obs || "")));
   const cardPed = (p, limite) => `<div class="card" style="margin-bottom:10px;border-left:6px solid ${limite === DSS_PRAZO_VAZ ? "#b00020" : "#4a90d9"}">
     <b>${sspEsc(p.esp || p.tipo)}</b> · ${sspEsc(p.loc || "")}<br>
     <span style="font-size:14px">Pedido por ${sspEsc(sspNome(p.quem))} em ${formatarQuando(p.quando)} — ${dssPrazo(p.quando, limite)}</span>
@@ -4835,7 +4913,7 @@ async function carregarDemandasSS() {
     ${String(p.fotos || "").trim() ? String(p.fotos).split(/\s+/).filter(Boolean).map((u, k) => `<a href="${u}" target="_blank">Foto ${k + 1}</a>`).join(" · ") : '<span class="nota">Sem foto</span>'}
     <input id="dss_n${p.linha}" class="campo" inputmode="numeric" placeholder="Número da SS aberta">
     <label style="display:block;font-size:14px"><input type="checkbox" id="dss_f${p.linha}"> Anexei as fotos à SS</label>
-    <button class="acao" onclick="dssAbertura(${p.linha}, this)">Abertura feita</button></div>`;
+    <button class="acao" onclick="dssAbertura(${p.linha}, this)">${/^\[VAZAMENTO EXECUTADO\]/.test(String(p.obs || "")) ? "Abri e encerrei a SS" : "Abertura feita"}</button></div>`;
   const cardEstado = x => `<div class="card" style="margin-bottom:10px;border-left:6px solid #b00020">
     <b>${sspEsc(String(x.desc).replace(/^\[SS ESTADO\]\s*/, ""))}</b><br>
     <span style="font-size:14px">Recebida em ${formatarQuando(x.quando)} — ${dssPrazo(x.quando, DSS_PRAZO_ESTADO)}</span>
@@ -4843,6 +4921,7 @@ async function carregarDemandasSS() {
   box.innerHTML =
     `<h3>SS com Estado preenchido – encerrar (${urg.length})</h3>` + (urg.length ? urg.map(cardEstado).join("") : `<div class="nota">Nada pendente agora.</div>`) +
     `<h3>Pedido de SS de vazamento do campo (${vaz.length})</h3>` + (vaz.length ? vaz.map(p => cardPed(p, DSS_PRAZO_VAZ)).join("") : `<div class="nota">Nada pendente agora.</div>`) +
+    (feitos.length ? `<h3>Vazamento já executado – abrir E encerrar (${feitos.length})</h3>` + feitos.map(p => cardPed(p, DSS_PRAZO_VAZ)).join("") : "") +
     (outros.length ? `<h3>Outros pedidos de SS do campo (${outros.length})</h3>` + outros.map(p => cardPed(p, DSS_PRAZO_ESTADO)).join("") : "");
 }
 async function dssAbertura(linha, btn) {
@@ -10655,7 +10734,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "30/11 08h28";
+const VERSAO_PAINEL = "30/11 09h30";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
