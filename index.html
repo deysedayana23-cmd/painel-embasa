@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 30/11 00h15</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 29/11 22h20</div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
   <button onclick="sairPainel()" style="margin-top:8px;background:#0b5394;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Sair</button>
@@ -1855,6 +1855,8 @@ function mostrarMenu(itens, titulo) {
     itens = kED >= 0 ? [...itens.slice(0, kED), bED, ...itens.slice(kED)] : [...itens, bED];
   }
   // 28/11: pedido de abertura de SS de vazamento – primeira tela de todos os funcionários
+  if (!pilha.length && cfhPodeVer() && cfhPendentes().length && !itens.some(i => i.tela === "confHoje"))
+    itens = [{ nome: "Confirmar localização – serviço do dia (" + cfhPendentes().length + ")", tela: "confHoje" }, ...itens];
   if (!pilha.length && !itens.some(i => i.tela === "vazPedido")) itens = [{ nome: "Pedido de abertura de SS de vazamento", tela: "vazPedido" }, ...itens];
   // 28/11: painel fixo dos 4 digitadores (Igor, Oséias, Alan, Murilo), combinado com a gerente
   if (!pilha.length && ehDigitadorSS() && !(window.MODO_GERENTE && !emPrevia())) itens = menuDigitadorSS(itens);
@@ -4345,7 +4347,7 @@ function ilCarregarLeaflet() {
     sc.onload = () => ok(true); sc.onerror = () => ok(false); document.head.appendChild(sc);
   });
 }
-function ilDados(m) { return IL_LISTA.find(x => x[0] === m); }
+function ilDados(m) { return IL_LISTA.find(x => x[0] === m) || (typeof cfhLinha === "function" ? cfhLinha(m) : null); }
 function ilAbrirMapa(m) {
   ilMat = m; ilPonto = null; ilLink = null;
   const x = ilDados(m); if (!x) return;
@@ -4372,8 +4374,8 @@ function ilAbrirMapa(m) {
     <div style="margin-top:14px;font-size:16px"><b>Cole aqui o link do Google:</b></div>
     <input id="il_cola" class="campo" style="font-size:17px" placeholder="https://maps.app.goo.gl/..." oninput="ilColar()">
     <div id="il_coord" class="nota" style="font-size:15px">Nada colado ainda.</div>
-    <div class="card" style="margin-top:10px"><b style="font-size:16px">Foto da fachada (não é obrigatória)</b>
-      <div class="nota">Se der, tire a foto da frente do imóvel. Ajuda a gerência a conferir depois.</div>
+    <div class="card" style="margin-top:10px"><b style="font-size:16px">Foto da fachada ${window.ilModoCfh ? "(obrigatória)" : "(não é obrigatória)"}</b>
+      <div class="nota">${window.ilModoCfh ? "Tire a foto da frente do imóvel. Sem a foto não dá para enviar." : "Se der, tire a foto da frente do imóvel. Ajuda a gerência a conferir depois."}</div>
       <button class="acao" style="background:#0b5394" onclick="document.getElementById('enc_cam').click()">📷 Tirar foto</button>
       <button class="acao" style="background:#555" onclick="document.getElementById('enc_gal').click()">Anexar do celular</button>
       <input type="file" id="enc_cam" accept="image/*" capture="environment" style="display:none" onchange="addFotoEnc(this)">
@@ -4416,17 +4418,20 @@ function ilColar() {
 }
 function ilFechar() {
   ilMat = null; ilPonto = null; ilMapaObj = null; ilMarca = null;
+  const cfh = !!window.ilModoCfh; window.ilModoCfh = false;
   const app = document.getElementById("app");
-  app.innerHTML = `<button class="voltar" onclick="renderAtual()">← Voltar</button>` + TELAS.semLocal();
+  app.innerHTML = `<button class="voltar" onclick="renderAtual()">← Voltar</button>` + (cfh ? TELAS.confHoje() : TELAS.semLocal());
   window.scrollTo(0, 0);
 }
 async function ilConfirmar(btn) {
   if ((!ilPonto && !ilLink) || !ilMat) return;
   const x = ilDados(ilMat) || [];
+  if (window.ilModoCfh && !(window.fotosEnc || []).length) { alert("Neste serviço a foto da fachada é obrigatória. Tire a foto antes de enviar."); return; }
   if (!confirm("Confirmar que a matrícula " + ilMat + " (" + (x[3] || "") + " nº " + (x[4] || "s/n") + ") fica nesse ponto?")) return;
   btn.disabled = true; btn.textContent = "Enviando…"; btn.style.background = "#999";
   const ll = ilPonto ? ilPonto[0].toFixed(6) + "," + ilPonto[1].toFixed(6) : ilLink;
-  const origem = ilPonto ? "informado no painel (a validar)" : "link do Google (a converter)";
+  let origem = ilPonto ? "informado no painel (a validar)" : "link do Google (a converter)";
+  if (window.ilModoCfh) origem = "confirmado em serviço" + (ilPonto ? " (a validar)" : " – link do Google (a converter)");
   let urlFoto = "";
   const fotos = window.fotosEnc || [];
   if (fotos.length) {
@@ -4448,10 +4453,59 @@ async function ilConfirmar(btn) {
     alert("Não consegui enviar. Veja a internet e tente de novo.");
     return;
   }
+  if (window.ilModoCfh) { const c = cfhFeitas(); if (c.indexOf(ilMat) < 0) c.push(ilMat); cfhFeitasSalvar(c); }
   const f = ilFeitasCache(); if (f.indexOf(ilMat) < 0) f.push(ilMat); ilFeitasSalvar(f);
   alert("Pronto! A matrícula " + ilMat + " saiu da lista de todos. Obrigado!");
   ilFechar();
 }
+// ===== 30/11: Confirmar localização – serviço do dia (Digiteam) =====
+// Quando o funcionário já vai ao imóvel por uma SS do Digiteam, ele aproveita e manda o link
+// do Google e a FOTO DA FACHADA (aqui a foto é obrigatória). Grava na aba LocalizacaoMatricula
+// com origem "confirmado em serviço (a validar)". A lista sai do painel conforme ele marca.
+// Aqui ficam só matrícula, bairro, número da SS e tipo de serviço: nome do cliente, endereço e
+// hidrômetro vêm da aba BaseMatriculas na hora (o repositório é público, não pode ter dado pessoal).
+const CFH_USUARIOS = ["luzenildo"];
+const CFH_CHAVE = "cfhFeitas";
+const CFH_LISTA = [["74696246", 21, "1059800222", "42.1 - CORTE POR FALTA DE PAGAMENTO"], ["74713280", 21, "1059800223", "42.1 - CORTE POR FALTA DE PAGAMENTO"], ["179133489", 26, "1059664945", "40.2 - REVISAO DE LIGACAO CORTADA"], ["178947890", 26, "1059664944", "40.2 - REVISAO DE LIGACAO CORTADA"], ["185136273", 26, "1059800226", "42.1 - CORTE POR FALTA DE PAGAMENTO"], ["185699707", 26, "1059664951", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74715437", 26, "1059800224", "42.1 - CORTE POR FALTA DE PAGAMENTO"], ["74717120", 26, "1059800225", "42.1 - CORTE POR FALTA DE PAGAMENTO"], ["187381488", 26, "1059664953", "40.2 - REVISAO DE LIGACAO CORTADA"], ["186699557", 26, "1059664952", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74720724", 26, "1059664943", "40.2 - REVISAO DE LIGACAO CORTADA"], ["183091680", 28, "1059664947", "40.2 - REVISAO DE LIGACAO CORTADA"], ["185481566", 28, "1059664950", "40.2 - REVISAO DE LIGACAO CORTADA"], ["181717948", 28, "1059664946", "40.2 - REVISAO DE LIGACAO CORTADA"], ["184175054", 26, "1059664948", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74720333", 26, "1059664942", "40.2 - REVISAO DE LIGACAO CORTADA"], ["189238283", 32, "1059735184", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74703447", 25, "1059664940", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74709747", 30, "1059664932", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74710915", 30, "1059664935", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74708929", 30, "1059664941", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74710990", 18, "1059800221", "42.1 - CORTE POR FALTA DE PAGAMENTO"], ["185260691", 18, "1059520669", "42.7 - CORTE POR SOLIC DO USUARIO PRE"], ["182981720", 23, "1059664939", "40.2 - REVISAO DE LIGACAO CORTADA"], ["187381852", 23, "1059800220", "42.1 - CORTE POR FALTA DE PAGAMENTO"], ["184683211", 30, "1059735183", "40.2 - REVISAO DE LIGACAO CORTADA"], ["182762297", 23, "1059664938", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74705210", 30, "1059664931", "40.2 - REVISAO DE LIGACAO CORTADA"], ["184380413", 30, "1059735182", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74710818", 30, "1059661643", "42.1 - CORTE POR FALTA DE PAGAMENTO"], ["74719980", 25, "1059800219", "42.1 - CORTE POR FALTA DE PAGAMENTO"], ["74710532", 30, "1059664933", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74710745", 30, "1059735180", "40.2 - REVISAO DE LIGACAO CORTADA"], ["181404389", 30, "1059664937", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74710800", 30, "1059735181", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74710656", 30, "1059664934", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74708880", 30, "1059800218", "42.1 - CORTE POR FALTA DE PAGAMENTO"], ["185191967", 27, "1059664949", "40.2 - REVISAO DE LIGACAO CORTADA"]];
+function cfhPodeVer() {
+  try {
+    const id = String(identidadeAtual() || "");
+    if (CFH_USUARIOS.some(n => id.includes(n))) return true;
+    if (window.MODO_GERENTE) return true;
+  } catch (e) {}
+  return false;
+}
+function cfhFeitas() { try { return JSON.parse(localStorage.getItem(CFH_CHAVE) || "[]"); } catch (e) { return []; } }
+function cfhFeitasSalvar(a) { try { localStorage.setItem(CFH_CHAVE, JSON.stringify(a)); } catch (e) {} }
+function cfhPendentes() { const f = cfhFeitas(); return CFH_LISTA.filter(x => f.indexOf(x[0]) < 0); }
+// monta uma linha no formato de IL_LISTA usando a base de matrículas
+function cfhLinha(m) {
+  const x = CFH_LISTA.find(y => y[0] === m); if (!x) return null;
+  const c = (mcBase || {})[sspLimpo(String(m))] || {};
+  const e = String(c.e || "").split(",");
+  return [x[0], "SD", x[1], (e[0] || "").trim(), (e[1] || "").trim() || "S N", c.n || "",
+    c.h || "", "", c.sa || "", x[3] || "", "São Desidério", x[2]];
+}
+Object.assign(TELAS, { confHoje: () => { setTimeout(cfhCarregar, 0); return `<h2>Confirmar localização – serviço do dia</h2>
+  <div class="nota">São as matrículas das SS que estão no seu Digiteam hoje. Quando você chegar no imóvel, toque na matrícula, cole o link do Google Maps e <b>tire a foto da fachada</b> (aqui a foto é obrigatória). Assim que mandar, ela sai da lista.</div>
+  <div id="cfh_box">Carregando os dados dos clientes…</div>`; } });
+async function cfhCarregar() { try { await mcCarregarBase(); } catch (e) {} cfhTela(); }
+function cfhTela() {
+  const box = document.getElementById("cfh_box"); if (!box) return;
+  const pend = cfhPendentes();
+  if (!pend.length) { box.innerHTML = `<div class="card" style="border-left:6px solid #15803d"><b>Tudo confirmado.</b><div class="nota">Você já mandou a localização e a foto de todas as matrículas desta lista. Obrigado!</div></div>`; return; }
+  const porBairro = {};
+  pend.forEach(x => { const g = IL_GRUPOS[x[1]] || "SEM BAIRRO"; (porBairro[g] = porBairro[g] || []).push(x); });
+  box.innerHTML = Object.keys(porBairro).sort().map(g => `<div style="margin-top:14px;font-size:17px;font-weight:bold;color:#0C447C">${sspEsc(g)} (${porBairro[g].length})</div>` +
+    porBairro[g].map(x => { const l = cfhLinha(x[0]) || [];
+      return `<div class="card">
+      <div style="font-size:17px;font-weight:bold">Matrícula ${sspEsc(x[0])}</div>
+      ${l[5] ? `<div style="font-size:16px">${sspEsc(l[5])}</div>` : ""}
+      ${l[3] ? `<div style="font-size:16px">${sspEsc(l[3])}${l[4] && l[4] !== "S N" ? ", nº " + sspEsc(l[4]) : ""}</div>` : ""}
+      <div class="nota">SS ${sspEsc(x[2] || "")} · ${sspEsc(x[3] || "")}${l[6] ? " · HD " + sspEsc(l[6]) : ""}</div>
+      <button class="acao" style="background:#15803d;font-size:18px" onclick="cfhAbrir('${sspEsc(x[0])}')">📍 Mandar localização e foto</button></div>`; }).join("")).join("");
+}
+function cfhAbrir(m) { window.ilModoCfh = true; ilAbrirMapa(m); }
 // ===== 21/11: Mapa completo por localidade (só gerência) =====
 // Mostra quadras, lotes e pontos das matrículas sobre a imagem de satélite, para ver
 // o que ainda falta desenhar. Os desenhos ficam em arquivos na pasta /mapa do painel.
@@ -10406,7 +10460,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "30/11 00h15";
+const VERSAO_PAINEL = "29/11 22h20";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
