@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 30/11 00h05</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 30/11 00h15</div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
   <button onclick="sairPainel()" style="margin-top:8px;background:#0b5394;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Sair</button>
@@ -4620,7 +4620,7 @@ Object.assign(TELAS, { demandasSS: () => telaDemandasSS() });
 // ===== 28/11: EXCEL IA DE DEMANDAS URGENTES DOS DIGITADORES (só a gerência) =====
 // Excel com: matrícula ou nº da SS, tipo de serviço, status e data. Cada linha vira uma demanda
 // "[SS ESTADO]" para a dupla de digitadores escolhida, com prazo de 1 hora.
-const EXD_DUPLAS = { "São Desidério": "Igor, Oséias", "Mozondó": "Alan, Murilo", "Os quatro": "Igor, Oséias, Alan, Murilo" };
+const EXD_DUPLAS = { "São Desidério": "Igor, Oséias", "Mozondó": "Alan, Murilo", "Os quatro": "Igor, Oséias, Alan, Murilo", "Tiago (ligação nova)": "Thiago" };
 function telaExcelDemandas() {
   return `<h2>Excel IA de demandas urgentes dos digitadores</h2>
     <div class="nota">Colunas usadas: <b>SS</b> (ou Matrícula) e <b>Status</b>. Pode mandar o Excel com mais colunas — o resto é ignorado. Cada linha vira uma demanda com prazo de 1 hora no painel da dupla escolhida.</div>
@@ -10406,7 +10406,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "30/11 00h05";
+const VERSAO_PAINEL = "30/11 00h15";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
