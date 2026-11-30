@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 29/11 23h35</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 29/11 23h50</div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
   <button onclick="sairPainel()" style="margin-top:8px;background:#0b5394;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Sair</button>
@@ -4353,6 +4353,7 @@ function ilAbrirMapa(m) {
   const busca = encodeURIComponent([x[3], x[4] && x[4] !== "S N" ? x[4] : "", IL_GRUPOS[x[2]], x[10], "BA"].filter(Boolean).join(", "));
   const app = document.getElementById("app");
   app.innerHTML = `<button class="voltar" onclick="ilFechar()">← Voltar para a lista</button>
+    <div style="font-size:15px;color:#0C447C;font-weight:bold">${sspEsc(x[10] || "")} · ${sspEsc(IL_GRUPOS[x[2]])}</div>
     <h2 style="margin:4px 0">Matrícula ${sspEsc(m)}</h2>
     <div style="font-size:17px;font-weight:bold">${sspEsc(x[5] || "")}</div>
     <div style="font-size:16px">${sspEsc(x[3])}${x[4] && x[4] !== "S N" ? ", nº " + sspEsc(x[4]) : ""} · ${sspEsc(IL_GRUPOS[x[2]])} · ${sspEsc(x[10])}</div>
@@ -4371,7 +4372,15 @@ function ilAbrirMapa(m) {
     <div style="margin-top:14px;font-size:16px"><b>Cole aqui o link do Google:</b></div>
     <input id="il_cola" class="campo" style="font-size:17px" placeholder="https://maps.app.goo.gl/..." oninput="ilColar()">
     <div id="il_coord" class="nota" style="font-size:15px">Nada colado ainda.</div>
+    <div class="card" style="margin-top:10px"><b style="font-size:16px">Foto da fachada (não é obrigatória)</b>
+      <div class="nota">Se der, tire a foto da frente do imóvel. Ajuda a gerência a conferir depois.</div>
+      <button class="acao" style="background:#0b5394" onclick="document.getElementById('enc_cam').click()">📷 Tirar foto</button>
+      <button class="acao" style="background:#555" onclick="document.getElementById('enc_gal').click()">Anexar do celular</button>
+      <input type="file" id="enc_cam" accept="image/*" capture="environment" style="display:none" onchange="addFotoEnc(this)">
+      <input type="file" id="enc_gal" accept="image/*" style="display:none" onchange="addFotoEnc(this)">
+      <div id="enc_fotos_lista" class="nota">Nenhuma foto ainda (0 de 10)</div></div>
     <button id="il_ok" class="acao" style="background:#999;font-size:19px" disabled onclick="ilConfirmar(this)">✅ Confirmar esta localização</button>`;
+  window.fotosEnc = [];
   window.scrollTo(0, 0);
 }
 function ilMarcar(lat, lon) { ilPonto = [lat, lon]; ilCoordTexto(); }
@@ -4418,9 +4427,21 @@ async function ilConfirmar(btn) {
   btn.disabled = true; btn.textContent = "Enviando…"; btn.style.background = "#999";
   const ll = ilPonto ? ilPonto[0].toFixed(6) + "," + ilPonto[1].toFixed(6) : ilLink;
   const origem = ilPonto ? "informado no painel (a validar)" : "link do Google (a converter)";
+  let urlFoto = "";
+  const fotos = window.fotosEnc || [];
+  if (fotos.length) {
+    btn.textContent = "Enviando a foto…";
+    try {
+      const pos = (await obterPosicao()) || window.ssGps;
+      const base64 = await carimbarFoto(fotos[0], pos);
+      const rf = await chamarApi({ acao: "salvarFoto", usuario: window.credenciais.usuario, senha: window.credenciais.senha, base64: base64, tipo: "image/jpeg", nome: "fachada_" + ilMat + "_" + Date.now() + ".jpg" });
+      if (rf && rf.url) urlFoto = rf.url;
+    } catch (e) { /* sem foto não trava o envio */ }
+  }
   try {
+    btn.textContent = "Enviando…";
     const r = await chamarApi({ acao: "gravarVarias", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "LocalizacaoMatricula",
-      linhas: [["'" + ilMat, ll, new Date().toISOString(), window.credenciais.usuario, origem, x[10] || ""]] });
+      linhas: [["'" + ilMat, ll, new Date().toISOString(), window.credenciais.usuario, origem, x[10] || "", urlFoto]] });
     if (!r || r.erro) throw new Error("erro");
   } catch (e) {
     btn.disabled = false; btn.textContent = "✅ Confirmar este ponto"; btn.style.background = "#15803d";
@@ -10385,7 +10406,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "29/11 23h35";
+const VERSAO_PAINEL = "29/11 23h50";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
