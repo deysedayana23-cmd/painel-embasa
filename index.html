@@ -1803,6 +1803,10 @@ function mostrarMenu(itens, titulo) {
   if (!pilha.length && ["thiago", "tiago", "deyse"].some(n => identidadeAtual().includes(n)) && !itens.some(i => i.tela === "ligNovaThiago")) {
     const k = itens.findIndex(i => i.tela === "ssPendTodas"); itens = itens.slice(); itens.splice(k >= 0 ? k + 1 : 0, 0, { nome: "SS exclusivas para Thiago analisar e encerrar", tela: "ligNovaThiago" });
   }
+  // 29/11: Thiago e a gerente também recebem as Demandas urgentes de SS (qualquer localidade)
+  if (!pilha.length && ["thiago", "tiago", "deyse"].some(n => identidadeAtual().includes(n)) && !itens.some(i => i.tela === "demandasSS")) {
+    const k = itens.findIndex(i => i.tela === "servicosUrgentes"); itens = itens.slice(); itens.splice(k >= 0 ? k + 1 : 0, 0, { nome: "Demandas urgentes de SS", tela: "demandasSS" });
+  }
   // 16/11: Sinval (leiturista da Gêneros) tem um painel só dele
   const ehLeit = !pilha.length && ehLeiturista() && !(window.MODO_GERENTE && !emPrevia());
   if (ehLeit) itens = menuLeiturista();
@@ -1863,6 +1867,8 @@ function mostrarMenu(itens, titulo) {
     itens = kED >= 0 ? [...itens.slice(0, kED), bED, ...itens.slice(kED)] : [...itens, bED];
   }
   // 28/11: pedido de abertura de SS de vazamento – primeira tela de todos os funcionários
+  if (!pilha.length && igPodeVer() && !itens.some(i => i.tela === "ssPendIG")) // 29/11: Isaque e Genildo
+    itens = [{ nome: "SS pendentes e atrasadas", tela: "ssPendIG" }, ...itens];
   if (!pilha.length && cfhPodeVer() && cfhPendentes().length && !itens.some(i => i.tela === "confHoje"))
     itens = [{ nome: "Confirmar localização – serviço do dia (" + cfhPendentes().length + ")", tela: "confHoje" }, ...itens];
   if (!pilha.length && !itens.some(i => i.tela === "vazPedido")) itens = [{ nome: "Pedido de abertura de SS de vazamento", tela: "vazPedido" }, ...itens];
@@ -1931,7 +1937,7 @@ const MENU_ENXUTO_CAMPO_SD = {
     ...MENU_ENXUTO_CAMPO.outros]
 };
 const MENU_ENXUTO_THIAGO = {
-  principal: [i => i.tela === "lnMatricula", i => i.tela === "ssPendTodas", i => i.tela === "ligNovaThiago", ME_URG, i => i.tela === "importarSCI",
+  principal: [i => i.tela === "lnMatricula", i => i.tela === "ssPendTodas", i => i.tela === "ligNovaThiago", ME_URG, i => i.tela === "demandasSS", i => i.tela === "importarSCI",
     i => i.tela === "telemetria", i => i.tela === "abastecimento", i => i.tela === "locMatricula"],
   outros: [i => i.tela === "usoCarro", i => i.tela === "checklistMoto", i => /Almoxarifado/i.test(i.nome || ""),
     i => i.tela === "cronograma", i => i.tela === "coelba", i => i.tela === "aquisicao" || /RILC/i.test(i.nome || ""),
@@ -4467,6 +4473,168 @@ async function ilConfirmar(btn) {
   alert("Pronto! A matrícula " + ilMat + " saiu da lista de todos. Obrigado!");
   ilFechar();
 }
+// ===== 29/11: SS pendentes e atrasadas – Isaque (Catolândia setores 1 e 2) e Genildo (demais setores, Mozondó e Buriti Cortado) =====
+// A lista vem da aba SSDirecionadas (destino "pendIG"). Toda SS pede: localização (GPS no imóvel ou link do Google),
+// foto da fachada e número do hidrômetro. Corte: executado (com leitura) ou não executado (com motivo).
+// Ligação nova: igual a São Desidério – a localização vai para o Thiago informar a matrícula.
+// A resposta grava em ExecucaoCampo ("executada"), em EncerrarSS ("[NÃO EXECUTADO]") e a localização em LocalizacaoMatricula.
+const IG_USUARIOS = ["isaque", "isaac", "genildo"];
+const igPodeVer = () => (window.MODO_GERENTE && !emPrevia()) || IG_USUARIOS.some(n => identidadeAtual().includes(n));
+const igParaMim = para => { if (window.MODO_GERENTE && !emPrevia()) return true; const id = identidadeAtual(); const p = normalizarNome(para);
+  return p === "isaque" ? (id.includes("isaque") || id.includes("isaac")) : !!p && id.includes(p); };
+const igEhLigNova = t => /LIGACAO NOVA|LIGACAO DE AGUA|LIG NOVA/i.test(String(t || "")) && !/RELIG/i.test(String(t || ""));
+function igDias(ab) { const m = String(ab || "").match(/(\d{2})\/(\d{2})\/(\d{4})/); if (!m) return null;
+  return Math.floor((Date.now() - new Date(+m[3], +m[2] - 1, +m[1]).getTime()) / 864e5); }
+window.igForm = {};
+Object.assign(TELAS, { ssPendIG: () => { setTimeout(igCarregar, 0); return `<h2>SS pendentes e atrasadas</h2>
+  <div class="nota">Em toda SS mande a <b>localização</b>, a <b>foto da fachada</b> e o <b>número do hidrômetro</b>. No corte, informe a leitura se cortou ou o motivo se não cortou.</div>
+  <div id="ig_box">Carregando…</div>`; } });
+async function igCarregar() {
+  const box = document.getElementById("ig_box"); if (!box) return;
+  const cred = { usuario: window.credenciais.usuario, senha: window.credenciais.senha };
+  let a, b, c;
+  let lm, pontos = {};
+  try { [a, b, c, lm] = await Promise.all([chamarApi({ acao: "listar", ...cred, aba: "SSDirecionadas" }), chamarApi({ acao: "listar", ...cred, aba: "ExecucaoCampo" }), chamarApi({ acao: "listar", ...cred, aba: "EncerrarSS" }),
+    chamarApi({ acao: "listar", ...cred, aba: "LocalizacaoMatricula" }).catch(() => null), mcCarregarBase().catch(() => null)]); }
+  catch (e) { box.textContent = "Não consegui carregar. Verifique a internet."; return; }
+  const feitas = new Set();
+  ((b && b.dados) || []).slice(1).forEach(l => { if (/^executada$/.test(String(l[5] || ""))) feitas.add(sspLimpo(l[1])); });
+  ((c && c.dados) || []).slice(1).forEach(l => { if (/\[NÃO EXECUTADO\]/.test(String(l[5] || ""))) feitas.add(sspLimpo(l[2])); });
+  for (const arq of ["CATOLANDIA", "MOZONDO", "BURITI_CORTADO"]) { try { const j = await (await fetch("mapa/" + arq + ".json")).json();
+    ((j.cons || {}).features || []).forEach(f => { if (f.properties && f.properties.m && f.geometry) pontos[f.properties.m] = { ll: f.geometry.coordinates[1].toFixed(6) + "," + f.geometry.coordinates[0].toFixed(6) }; }); } catch (e) {} }
+  ((lm && lm.dados) || []).slice(1).forEach(l => { const m = String(l[0] || "").replace(/^'/, ""), ll = String(l[1] || ""), ft = String(l[6] || "");
+    if (!m) return; const p = pontos[m] = pontos[m] || {}; if (/^-?\d+\.\d+,-?\d+\.\d+$/.test(ll.replace(/\s/g, ""))) p.ll = ll.replace(/\s/g, ""); if (/^https?:/.test(ft)) p.foto = ft; });
+  window.igPontos = pontos;
+  const ult = {}; ((a && a.dados) || []).slice(1).forEach(l => { const k = sspLimpo(l[4]); if (k) ult[k] = l; });
+  const lista = Object.values(ult).filter(l => String(l[3]) === "pendIG" && igParaMim(l[2]) && !feitas.has(sspLimpo(l[4])))
+    .map(l => ({ ss: sspLimpo(l[4]), para: l[2], tipo: String(l[5] || ""), loc: String(l[6] || ""), end: String(l[8] || ""), bairro: String(l[9] || ""), hd: String(l[10] || ""), obs: String(l[11] || ""), mat: sspLimpo(l[12]), ab: String(l[13] || ""), dias: igDias(l[13]) }))
+    .sort((x, y) => (y.dias || 0) - (x.dias || 0));
+  window.igLista = {}; lista.forEach(x => window.igLista[x.ss] = x);
+  if (!lista.length) { box.innerHTML = "<p>Nenhuma SS pendente. 👏</p>"; return; }
+  const grupos = {}; lista.forEach(x => { const g = x.loc + " · " + (x.obs.match(/^Setor ([^·]+)/) || [, ""])[1].trim(); (grupos[g] = grupos[g] || []).push(x); });
+  const ger = window.MODO_GERENTE && !emPrevia();
+  box.innerHTML = `<div class="nota" style="font-size:15px"><b>${lista.length}</b> SS pendentes. As mais antigas aparecem primeiro.</div>` +
+    Object.keys(grupos).sort().map(g => `<h3 style="margin:14px 0 6px">${sspEsc(g)} (${grupos[g].length})</h3>` + grupos[g].map(x => {
+      const corte = ehCorteSS(x.tipo), atras = x.dias !== null && x.dias > 7;
+      return `<div class="card" id="ig_${x.ss}" style="margin-bottom:10px;border-left:6px solid ${atras ? "#b00020" : "#0b5394"}">
+        <b>${sspEsc(x.tipo)}</b>${ger ? ` · <span class="nota">${sspEsc(sspNome(x.para))}</span>` : ""}<br>
+        SS <b>${sspEsc(x.ss)}</b> · Matrícula <b>${sspEsc(x.mat)}</b><br>
+        <span style="font-size:15px">${sspEsc(x.end)} · ${sspEsc(x.bairro)}</span><br>
+        <span style="font-size:14px">Hidrômetro no SCI: <b>${sspEsc(x.hd || "—")}</b> · Aberta em ${sspEsc(x.ab)}${x.dias !== null ? ` · <b style="color:${atras ? "#b00020" : "#15803d"}">${x.dias} dia(s)</b>` : ""}</span>
+        ${x.obs.replace(/^Setor [^·]+·?\s*/, "") ? `<div class="nota" style="font-size:14px">${sspEsc(x.obs.replace(/^Setor [^·]+·?\s*/, ""))}</div>` : ""}
+        ${igFicha(x)}
+        <button class="acao" style="background:#15803d" onclick="igAbrir('${x.ss}')">${corte ? "✂ Atender o corte" : igEhLigNova(x.tipo) ? "📍 Atender a ligação nova" : "🛠 Atender esta SS"}</button></div>`; }).join("")).join("");
+}
+// ficha igual à das SS de São Desidério: dados do cliente (BaseMatriculas), foto da fachada e Google Maps
+function igFicha(x) {
+  const c = (mcBase || {})[x.mat] || {}, p = (window.igPontos || {})[x.mat] || {};
+  const li = (r, v) => v ? `<tr><td style="padding-right:8px;color:#555">${r}</td><td><b>${sspEsc(String(v))}</b></td></tr>` : "";
+  const tab = li("Cliente", c.n) + li("Endereço", c.e) + li("Bairro", c.b) + li("Hidrômetro (base)", c.h) + li("Sit. água", c.sa);
+  return (tab ? `<table style="font-size:14px;line-height:1.35;margin:4px 0">${tab}</table>` : "") +
+    `<div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0">` +
+    (p.foto ? `<a class="acao" style="width:auto;margin:0;padding:8px 12px;background:#555;text-decoration:none" href="${sspEsc(p.foto)}" target="_blank" rel="noopener">🏠 Foto da fachada</a>` : "") +
+    (p.ll ? `<a class="acao" style="width:auto;margin:0;padding:8px 12px;text-decoration:none" href="https://www.google.com/maps/search/?api=1&query=${p.ll}" target="_blank" rel="noopener">Ver no Google Maps</a>
+      <a class="acao" style="width:auto;margin:0;padding:8px 12px;background:#0b5394;text-decoration:none" href="https://www.google.com/maps/dir/?api=1&destination=${p.ll}&travelmode=driving" target="_blank" rel="noopener">Como chegar</a>` : `<span class="nota">Sem ponto no mapa para esta matrícula.</span>`) + `</div>`;
+}
+function igAbrir(ss) {
+  const x = (window.igLista || {})[ss]; if (!x) return;
+  const corte = ehCorteSS(x.tipo), lig = igEhLigNova(x.tipo);
+  window.igForm = { ss, pos: null, link: null, res: corte ? "" : "exec" }; window.fotosEnc = [];
+  const busca = encodeURIComponent([x.end, x.bairro, x.loc, "BA"].filter(Boolean).join(", "));
+  const app = document.getElementById("app");
+  app.innerHTML = `<button class="voltar" onclick="igFechar()">← Voltar para a lista</button>
+    <div style="font-size:15px;color:#0C447C;font-weight:bold">${sspEsc(x.loc)} · ${sspEsc(x.bairro)}</div>
+    <h2 style="margin:4px 0">SS ${sspEsc(x.ss)}</h2>
+    <div style="font-size:17px;font-weight:bold">${sspEsc(x.tipo)}</div>
+    <div style="font-size:16px">Matrícula ${sspEsc(x.mat)} · ${sspEsc(x.end)}</div>
+    <div class="nota">Hidrômetro no SCI: ${sspEsc(x.hd || "—")}</div>
+    ${igFicha(x)}
+    ${lig ? `<div class="card" style="border-left:6px solid #0b5394">Ligação nova: mande a localização e a foto da fachada. O Thiago coloca o número da matrícula depois.</div>` : ""}
+    <div class="card" style="margin-top:10px"><b style="font-size:17px">1. Localização (obrigatória)</b>
+      <button class="acao" style="background:#0b5394" onclick="igGps(this)">📍 Estou no imóvel – usar o GPS</button>
+      <div class="nota">Ou abra o Google Maps, segure o dedo no imóvel, toque em Compartilhar › Copiar link e cole abaixo.</div>
+      <a class="acao" style="display:block;text-align:center;text-decoration:none;background:#555" href="https://www.google.com/maps/search/?api=1&query=${busca}" target="_blank" rel="noopener">🗺️ Abrir no Google Maps</a>
+      <input id="ig_link" class="campo" placeholder="Cole aqui o link do Google Maps" oninput="igColar()">
+      <div id="ig_loc" class="nota" style="font-size:15px">Nenhuma localização ainda.</div></div>
+    <div class="card"><b style="font-size:17px">2. Foto da fachada (obrigatória)</b>
+      <button class="acao" style="background:#0b5394" onclick="document.getElementById('enc_cam').click()">📷 Tirar foto</button>
+      <button class="acao" style="background:#555" onclick="document.getElementById('enc_gal').click()">Anexar do celular</button>
+      <input type="file" id="enc_cam" accept="image/*" capture="environment" style="display:none" onchange="addFotoEnc(this)">
+      <input type="file" id="enc_gal" accept="image/*" style="display:none" onchange="addFotoEnc(this)">
+      <div id="enc_fotos_lista" class="nota">Nenhuma foto ainda (0 de 10)</div></div>
+    <div class="card"><b style="font-size:17px">3. Número do hidrômetro (obrigatório)</b>
+      <input id="ig_hd" class="campo" style="font-size:18px;text-transform:uppercase" placeholder="Ex.: A25SG0402458" autocomplete="off"></div>
+    ${corte ? `<div class="card"><b style="font-size:17px">4. O corte foi feito?</b>
+      <label style="display:block;font-size:17px;margin:6px 0"><input type="radio" name="ig_res" value="exec" onchange="igRes(this.value)" style="transform:scale(1.4);margin-right:8px"> Sim, cortei</label>
+      <label style="display:block;font-size:17px;margin:6px 0"><input type="radio" name="ig_res" value="nao" onchange="igRes(this.value)" style="transform:scale(1.4);margin-right:8px"> Não foi executado</label>
+      <input id="ig_leit" class="campo" inputmode="numeric" placeholder="Leitura do hidrômetro no corte (obrigatória)" style="display:none;border:2px solid #0b5394">
+      <textarea id="ig_motivo" class="campo" rows="3" placeholder="Por que não foi executado? (obrigatório)" style="display:none;border:2px solid #b00020"></textarea></div>`
+      : `<div class="card"><b style="font-size:17px">4. Observação</b>
+      <input id="ig_leit" class="campo" inputmode="numeric" placeholder="Leitura do hidrômetro (opcional)">
+      <textarea id="ig_obs" class="campo" rows="2" placeholder="O que foi feito (opcional)"></textarea></div>`}
+    <button id="ig_ok" class="acao" style="background:#15803d;font-size:19px" onclick="igEnviar(this)">✅ Enviar</button>`;
+  window.scrollTo(0, 0);
+}
+function igRes(v) { window.igForm.res = v;
+  document.getElementById("ig_leit").style.display = v === "exec" ? "block" : "none";
+  document.getElementById("ig_motivo").style.display = v === "nao" ? "block" : "none"; }
+function igLocTexto() { const d = document.getElementById("ig_loc"), f = window.igForm; if (!d) return;
+  d.innerHTML = f.pos ? `✔ Localização: <b>${f.pos.lat.toFixed(6)}, ${f.pos.lon.toFixed(6)}</b>` : f.link ? "✔ Link do Google reconhecido." : "Nenhuma localização ainda."; }
+function igGps(btn) {
+  if (!navigator.geolocation) { alert("Este celular não deu acesso ao GPS. Use o link do Google Maps."); return; }
+  btn.disabled = true; const t = btn.textContent; btn.textContent = "Procurando o sinal do GPS… (até 35s)";
+  const fim = p => { btn.disabled = false; btn.textContent = t; if (p) { window.igForm.pos = p; window.igForm.gps = true; igLocTexto(); } else alert("Não consegui pegar o GPS. Ligue a localização do celular ou cole o link do Google Maps."); };
+  const tentar = (alta, ms) => new Promise(ok => navigator.geolocation.getCurrentPosition(p => ok({ lat: p.coords.latitude, lon: p.coords.longitude }), () => ok(null), { enableHighAccuracy: alta, timeout: ms, maximumAge: 60000 }));
+  tentar(true, 20000).then(p => p || tentar(false, 15000)).then(fim);
+}
+function igColar() {
+  const v = String((document.getElementById("ig_link") || {}).value || "").trim(), f = window.igForm; f.link = null;
+  let m = v.replace(/\s+/g, " ").match(/(-?\d{1,2}[.,]\d{3,})\s*[,; ]\s*(-?\d{1,3}[.,]\d{3,})/) || v.match(/[@=!]3?d?(-\d{1,2}\.\d{4,})[,!]+[34]?d?(-\d{1,3}\.\d{4,})/);
+  if (m) { const lat = parseFloat(String(m[1]).replace(",", ".")), lon = parseFloat(String(m[2]).replace(",", "."));
+    if (lat > -14 && lat < -11 && lon > -46 && lon < -43) { f.pos = { lat, lon }; f.gps = false; igLocTexto(); return; } }
+  else if (/^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?google\.[a-z.]+\/maps)/i.test(v)) f.link = v;
+  igLocTexto();
+}
+function igFechar() { const app = document.getElementById("app"); app.innerHTML = `<button class="voltar" onclick="renderAtual()">← Voltar</button>` + TELAS.ssPendIG(); window.scrollTo(0, 0); }
+async function igEnviar(btn) {
+  const f = window.igForm, x = (window.igLista || {})[f.ss]; if (!x) return;
+  const corte = ehCorteSS(x.tipo), lig = igEhLigNova(x.tipo);
+  const val = id => String((document.getElementById(id) || {}).value || "").trim();
+  const hd = val("ig_hd").toUpperCase(), leit = val("ig_leit"), motivo = val("ig_motivo"), obs = val("ig_obs");
+  if (!f.pos && !f.link) { alert("Falta a localização: use o GPS no imóvel ou cole o link do Google Maps."); return; }
+  if (!(window.fotosEnc || []).length) { alert("Falta a foto da fachada."); return; }
+  if (!hd) { alert("Falta o número do hidrômetro."); document.getElementById("ig_hd").focus(); return; }
+  if (corte && !f.res) { alert("Marque se o corte foi feito ou não."); return; }
+  if (corte && f.res === "exec" && !leit) { alert("Informe a leitura do hidrômetro no corte."); document.getElementById("ig_leit").focus(); return; }
+  if (corte && f.res === "nao" && !motivo) { alert("Escreva o motivo de não ter executado."); document.getElementById("ig_motivo").focus(); return; }
+  btn.disabled = true; btn.style.background = "#999";
+  const cred = { usuario: window.credenciais.usuario, senha: window.credenciais.senha };
+  try {
+    btn.textContent = "Enviando a foto…";
+    const base64 = await carimbarFoto(window.fotosEnc[0], f.pos);
+    const rf = await chamarApi({ acao: "salvarFoto", ...cred, base64, tipo: "image/jpeg", nome: "fachada_" + (x.mat || x.ss) + "_" + Date.now() + ".jpg" });
+    if (!rf || rf.erro || !rf.url) throw new Error((rf && rf.erro) || "foto");
+    const ll = f.pos ? f.pos.lat.toFixed(6) + "," + f.pos.lon.toFixed(6) : f.link, agora = new Date().toISOString();
+    btn.textContent = "Enviando…";
+    const hdTxt = "HD em campo: " + hd + (x.hd && hd.replace(/\W/g, "") !== String(x.hd).toUpperCase().replace(/\W/g, "") ? " (no SCI: " + x.hd + ")" : "");
+    if (corte && f.res === "nao") {
+      const r = await chamarApi({ acao: "gravarVarias", ...cred, aba: "EncerrarSS", linhas: [[agora, cred.usuario, "'" + x.ss, x.tipo, x.loc,
+        "[NÃO EXECUTADO] " + motivo + " | " + hdTxt + " | Local: " + ll + " | Fachada: " + rf.url, "pendente", "", ""]] });
+      if (!r || r.erro) throw new Error((r && r.erro) || "erro");
+    } else {
+      const info = [corte ? "Leitura do corte: " + leit : leit ? "Leitura do HD: " + leit : "", hdTxt, obs].filter(Boolean).join(" / ").replace(/[|\n\r]+/g, " / ");
+      const r = await chamarApi({ acao: "gravarVarias", ...cred, aba: "ExecucaoCampo", linhas: [[agora, "'" + x.ss, x.tipo, x.loc, nomesDoUsuario(), "executada",
+        cred.usuario + " | Info: " + info + (f.pos && f.gps ? " | GPS: " + ll : " | Local: " + ll) + " | Fotos: " + rf.url]] });
+      if (!r || r.erro) throw new Error((r && r.erro) || "erro");
+    }
+    // localização + fachada: matrícula no mapa; ligação nova vai para o Thiago informar a matrícula (igual a São Desidério)
+    const fonte = f.pos ? (f.gps ? "GPS no imóvel" : "coordenada do Google (a validar)") : "link do Google (a converter)";
+    const origem = lig ? "LIGAÇÃO NOVA – " + fonte : "SS em campo (" + fonte + ")";
+    await chamarApi({ acao: "gravarVarias", ...cred, aba: "LocalizacaoMatricula", linhas: [[lig ? "SS " + x.ss : "'" + x.mat, ll, agora, cred.usuario, origem, x.loc, rf.url]] }).catch(() => null);
+    alert("Enviado! A SS " + x.ss + " saiu da sua lista.");
+    igFechar();
+  } catch (e) { btn.disabled = false; btn.style.background = "#15803d"; btn.textContent = "✅ Enviar"; alert("Não consegui enviar. Veja a internet e tente de novo."); }
+}
 // ===== 30/11: Confirmar localização – serviço do dia (Digiteam) =====
 // Quando o funcionário já vai ao imóvel por uma SS do Digiteam, ele aproveita e manda o link
 // do Google e a FOTO DA FACHADA (aqui a foto é obrigatória). Grava na aba LocalizacaoMatricula
@@ -4683,7 +4851,7 @@ Object.assign(TELAS, { demandasSS: () => telaDemandasSS() });
 // ===== 28/11: EXCEL IA DE DEMANDAS URGENTES DOS DIGITADORES (só a gerência) =====
 // Excel com: matrícula ou nº da SS, tipo de serviço, status e data. Cada linha vira uma demanda
 // "[SS ESTADO]" para a dupla de digitadores escolhida, com prazo de 1 hora.
-const EXD_DUPLAS = { "São Desidério": "Igor, Oséias", "Mozondó": "Alan, Murilo", "Os quatro": "Igor, Oséias, Alan, Murilo", "Tiago (ligação nova)": "Thiago" };
+const EXD_DUPLAS = { "Todos (Alan, Murilo, Oséias, Thiago, Igor e Deyse)": "Igor, Oséias, Alan, Murilo, Thiago, Deyse", "São Desidério": "Igor, Oséias", "Mozondó": "Alan, Murilo", "Os quatro": "Igor, Oséias, Alan, Murilo", "Tiago (ligação nova)": "Thiago" };
 function telaExcelDemandas() {
   return `<h2>Excel IA de demandas urgentes dos digitadores</h2>
     <div class="nota">Colunas usadas: <b>SS</b> (ou Matrícula) e <b>Status</b>. Pode mandar o Excel com mais colunas — o resto é ignorado. Cada linha vira uma demanda com prazo de 1 hora no painel da dupla escolhida.</div>
@@ -4696,7 +4864,7 @@ function telaExcelDemandas() {
 function exdAtualizar() {}
 async function exdEnviar(input) {
   const arq = input.files && input.files[0]; input.value = ""; if (!arq) return;
-  const dupla = (document.getElementById("exd_dupla") || {}).value || "São Desidério";
+  const dupla = (document.getElementById("exd_dupla") || {}).value || Object.keys(EXD_DUPLAS)[0];
   const st = document.getElementById("exd_status"); if (st) st.textContent = "Lendo o arquivo…";
   let rows;
   try {
@@ -4722,7 +4890,10 @@ async function exdEnviar(input) {
     // Para o digitador só interessam o número da SS e o que está no Estado
     const partes = [ss ? "SS " + ss : "Matrícula " + mat];
     if (iSt >= 0 && String(r[iSt] || "").trim()) partes.push("Estado: " + String(r[iSt]).trim());
-    return [new Date().toISOString(), window.credenciais.usuario, EXD_DUPLAS[dupla], "[SS ESTADO] " + partes.join(" · "), "pendente", "", ""];
+    // 29/11: "Hidrômetro ... não existe" vai só para o Thiago (ele vê a foto e pega o número certo do HD)
+    const hdNaoExiste = /hidr[ôo]metro\s+\S+\s+n[ãa]o\s+existe/i.test(r.map(c => String(c || "")).join(" "));
+    if (hdNaoExiste) partes.push("ATENÇÃO: hidrômetro não existe – ver a foto e corrigir o número do HD");
+    return [new Date().toISOString(), window.credenciais.usuario, hdNaoExiste ? "Thiago" : EXD_DUPLAS[dupla], "[SS ESTADO] " + partes.join(" · "), "pendente", "", ""];
   }).filter(Boolean);
   if (!linhas.length) { alert("Nenhuma linha com SS ou matrícula."); if (st) st.textContent = ""; return; }
   if (!confirm("Mandar " + linhas.length + " SS para o painel de " + EXD_DUPLAS[dupla] + "?")) { if (st) st.textContent = ""; return; }
