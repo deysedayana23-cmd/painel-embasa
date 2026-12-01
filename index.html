@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 01/12 13h55</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 01/12 13h58</div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
   <button onclick="sairPainel()" style="margin-top:8px;background:#0b5394;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Sair</button>
@@ -10805,7 +10805,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "01/12 13h55";
+const VERSAO_PAINEL = "01/12 13h58";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
@@ -10883,7 +10883,7 @@ const LEIT_GRUPOS = {
   "114": { loc: "Catolândia (setores 3 a 8) · Buriti Cortado (setor 1)" },
   "126": { loc: "Catolândia (setores 10 a 14 e 16) · Mozondó (setor 1)" },
   "130": { loc: "Angico (setor 1)" },
-  "161": { loc: "Catolândia (setores 1 e 2)" }
+  "161": { loc: "Catolândia (setores 1 e 2) · Baianópolis (setores 1 e 3)" }
 };
 // Início da leitura combinado com a gerência (quando não houver, vale a data do roteiro gerado)
 const LEIT_INICIO = { "137|DEZ/26": "2026-11-20" };
