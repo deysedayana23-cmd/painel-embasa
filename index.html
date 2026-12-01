@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 01/12 08h40</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 01/12 08h45</div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
   <button onclick="sairPainel()" style="margin-top:8px;background:#0b5394;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Sair</button>
@@ -1869,6 +1869,9 @@ function mostrarMenu(itens, titulo) {
   // 28/11: pedido de abertura de SS de vazamento – primeira tela de todos os funcionários
   if (!pilha.length && igPodeVer() && !itens.some(i => i.tela === "ssPendIG")) // 29/11: Isaque e Genildo
     itens = [{ nome: "SS pendentes e atrasadas", tela: "ssPendIG" }, ...itens];
+  if (!pilha.length && ecPodeVer() && !itens.some(i => i.tela === "entregaContas"))
+    itens = [{ nome: "Entrega de contas (" + CFH_SINVAL.length + ")", tela: "entregaContas" }, ...itens];
+  if (!pilha.length) window.cfhEntregaContas = false;
   if (!pilha.length && cfhPodeVer() && cfhPendentes().length && !itens.some(i => i.tela === "confHoje"))
     itens = [{ nome: "Confirmar localização – serviço do dia (" + cfhPendentes().length + ")", tela: "confHoje" }, ...itens];
   if (!pilha.length && vfPodeVer() && !itens.some(i => i.tela === "vazFeito"))
@@ -4433,11 +4436,12 @@ function ilColar() {
   if (d) d.innerHTML = "<span style='color:#b00020'>Não reconheci. Cole o link do Google Maps, começando com https://</span>";
   ilCoordTexto(true);
 }
+function cfhSair() { window.cfhEntregaContas = false; }
 function ilFechar() {
   ilMat = null; ilPonto = null; ilMapaObj = null; ilMarca = null;
   const cfh = !!window.ilModoCfh; window.ilModoCfh = false;
   const app = document.getElementById("app");
-  app.innerHTML = `<button class="voltar" onclick="renderAtual()">← Voltar</button>` + (cfh ? TELAS.confHoje() : TELAS.semLocal());
+  app.innerHTML = `<button class="voltar" onclick="renderAtual()">← Voltar</button>` + (cfh ? (ecModo() ? TELAS.entregaContas() : TELAS.confHoje()) : TELAS.semLocal());
   window.scrollTo(0, 0);
 }
 async function ilConfirmar(btn) {
@@ -4645,14 +4649,15 @@ async function igEnviar(btn) {
 // com origem "confirmado em serviço (a validar)". A lista sai do painel conforme ele marca.
 // Aqui ficam só matrícula, bairro, número da SS e tipo de serviço: nome do cliente, endereço e
 // hidrômetro vêm da aba BaseMatriculas na hora (o repositório é público, não pode ter dado pessoal).
-const CFH_USUARIOS = ["luzenildo", "francisco", "joaquim", "sinval", "simval"];
+const CFH_USUARIOS = ["luzenildo", "francisco", "joaquim"]; // Sinval tem botão próprio: Entrega de contas
 // 01/12: regra do dia – a lista é montada de manhã com o que está no SCI e vale até as 9h do dia
 // seguinte. O que o funcionário não mandou até lá não será mais feito: some do painel e não vira
 // pendência. O que ele mandou (localização e foto) fica gravado e serve para atualizar o mapa.
 const CFH_DATA = "2026-11-30";
 // data da lista de cada um: cada lista vale até as 9h do dia seguinte ao dia em que foi montada
 const CFH_DATAS = { sinval: "2026-12-01" };
-function cfhDataMinha() { const id = String(identidadeAtual() || ""); const k = Object.keys(CFH_DATAS).find(n => id.includes(n)); return k ? CFH_DATAS[k] : CFH_DATA; }
+function cfhDataMinha() { if (typeof ecModo === "function" && ecModo()) return CFH_DATAS.sinval;
+  const id = String(identidadeAtual() || ""); const k = Object.keys(CFH_DATAS).find(n => id.includes(n)); return k ? CFH_DATAS[k] : CFH_DATA; }
 function cfhNoPrazo() { const l = new Date(cfhDataMinha() + "T12:00:00Z"); l.setUTCDate(l.getUTCDate() + 1); return Date.now() < l.getTime(); }
 // 01/12: Sinval – entrega de contas de hoje. A maioria já tem o ponto no mapa (vai preenchido);
 // ele só precisa tirar a foto da fachada. Onde não temos ponto, ele cola o link do Google.
@@ -4665,9 +4670,9 @@ const CFH_FRANCISCO = [["74697510", 21, "1059411420", "37.1 - RECOMPOSICAO DE PA
   ["SS 1059522806", 21, "1059522806", "21.1 - LIGACAO NOVA DE AGUA"], ["SS 1059721847", 30, "1059721847", "21.1 - LIGACAO NOVA DE AGUA"], ["SS 1059426744", 18, "1059426744", "21.1 - LIGACAO NOVA DE AGUA"],
   ["74714554", 34, "1059862227", "26.8 - TRANSFERENCIA DE HIDROMETRO"], ["183328191", 23, "1059528516", "26.8 - TRANSFERENCIA DE HIDROMETRO"], ["74715739", 30, "1059883188", "26.8 - TRANSFERENCIA DE HIDROMETRO"],
   ["74711776", 21, "1059893956", "26.8 - TRANSFERENCIA DE HIDROMETRO"], ["186948794", 28, "1059412590", "26.8 - TRANSFERENCIA DE HIDROMETRO"]]; // 30/11: lista nova (a 1059413993 saiu: não executada, a matrícula não será gerada)
-function cfhMinha() { const id = String(identidadeAtual() || "");
-  if (id.includes("sinval") || id.includes("simval")) return CFH_SINVAL;
-  if (id.includes("francisco")) return CFH_FRANCISCO; if (id.includes("joaquim")) return CFH_JOAQUIM; if (id.includes("luzenildo")) return CFH_LISTA; return CFH_LISTA.concat(CFH_FRANCISCO, CFH_JOAQUIM, CFH_SINVAL); }
+function cfhMinha() { if (ecModo()) return CFH_SINVAL;
+  const id = String(identidadeAtual() || "");
+  if (id.includes("francisco")) return CFH_FRANCISCO; if (id.includes("joaquim")) return CFH_JOAQUIM; if (id.includes("luzenildo")) return CFH_LISTA; return CFH_LISTA.concat(CFH_FRANCISCO, CFH_JOAQUIM); }
 const CFH_CHAVE = "cfhFeitas";
 const CFH_LISTA = [["74696246", 21, "1059800222", "42.1 - CORTE POR FALTA DE PAGAMENTO"], ["74713280", 21, "1059800223", "42.1 - CORTE POR FALTA DE PAGAMENTO"], ["179133489", 26, "1059664945", "40.2 - REVISAO DE LIGACAO CORTADA"], ["178947890", 26, "1059664944", "40.2 - REVISAO DE LIGACAO CORTADA"], ["185136273", 26, "1059800226", "42.1 - CORTE POR FALTA DE PAGAMENTO"], ["185699707", 26, "1059664951", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74715437", 26, "1059800224", "42.1 - CORTE POR FALTA DE PAGAMENTO"], ["74717120", 26, "1059800225", "42.1 - CORTE POR FALTA DE PAGAMENTO"], ["187381488", 26, "1059664953", "40.2 - REVISAO DE LIGACAO CORTADA"], ["186699557", 26, "1059664952", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74720724", 26, "1059664943", "40.2 - REVISAO DE LIGACAO CORTADA"], ["183091680", 28, "1059664947", "40.2 - REVISAO DE LIGACAO CORTADA"], ["185481566", 28, "1059664950", "40.2 - REVISAO DE LIGACAO CORTADA"], ["181717948", 28, "1059664946", "40.2 - REVISAO DE LIGACAO CORTADA"], ["184175054", 26, "1059664948", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74720333", 26, "1059664942", "40.2 - REVISAO DE LIGACAO CORTADA"], ["189238283", 32, "1059735184", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74703447", 25, "1059664940", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74709747", 30, "1059664932", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74710915", 30, "1059664935", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74708929", 30, "1059664941", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74710990", 18, "1059800221", "42.1 - CORTE POR FALTA DE PAGAMENTO"], ["185260691", 18, "1059520669", "42.7 - CORTE POR SOLIC DO USUARIO PRE"], ["182981720", 23, "1059664939", "40.2 - REVISAO DE LIGACAO CORTADA"], ["187381852", 23, "1059800220", "42.1 - CORTE POR FALTA DE PAGAMENTO"], ["184683211", 30, "1059735183", "40.2 - REVISAO DE LIGACAO CORTADA"], ["182762297", 23, "1059664938", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74705210", 30, "1059664931", "40.2 - REVISAO DE LIGACAO CORTADA"], ["184380413", 30, "1059735182", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74710818", 30, "1059661643", "42.1 - CORTE POR FALTA DE PAGAMENTO"], ["74719980", 25, "1059800219", "42.1 - CORTE POR FALTA DE PAGAMENTO"], ["74710532", 30, "1059664933", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74710745", 30, "1059735180", "40.2 - REVISAO DE LIGACAO CORTADA"], ["181404389", 30, "1059664937", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74710800", 30, "1059735181", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74710656", 30, "1059664934", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74708880", 30, "1059800218", "42.1 - CORTE POR FALTA DE PAGAMENTO"], ["185191967", 27, "1059664949", "40.2 - REVISAO DE LIGACAO CORTADA"]];
 function cfhPodeVer() {
@@ -4707,8 +4712,17 @@ function cfhTela() {
       ${l[5] ? `<div style="font-size:16px">${sspEsc(l[5])}</div>` : ""}
       ${l[3] ? `<div style="font-size:16px">${sspEsc(l[3])}${l[4] && l[4] !== "S N" ? ", nº " + sspEsc(l[4]) : ""}</div>` : ""}
       <div class="nota">SS ${sspEsc(x[2] || "")} · ${sspEsc(x[3] || "")}${l[6] ? " · HD " + sspEsc(l[6]) : ""}</div>
-      <button class="acao" style="background:#15803d;font-size:18px" onclick="cfhAbrir('${sspEsc(x[0])}')">📍 Mandar localização e foto</button></div>`; }).join("")).join("");
+      ${CFH_PONTOS[x[0]] ? `<div class="nota" style="color:#15803d">Já temos a localização desta matrícula — confira no mapa e confirme.</div>
+      <a class="acao" style="display:block;text-align:center;text-decoration:none;background:#0b5394" href="https://www.google.com/maps/search/?api=1&query=${CFH_PONTOS[x[0]][0]},${CFH_PONTOS[x[0]][1]}" target="_blank" rel="noopener">📍 Ver no mapa</a>
+      <a class="acao" style="display:block;text-align:center;text-decoration:none;background:#555" href="https://www.google.com/maps/dir/?api=1&destination=${CFH_PONTOS[x[0]][0]},${CFH_PONTOS[x[0]][1]}" target="_blank" rel="noopener">🧭 Como chegar</a>` : `<div class="nota" style="color:#b00020">Ainda não temos a localização desta matrícula: marque no Google Maps e cole o link.</div>`}
+      <button class="acao" style="background:#15803d;font-size:18px" onclick="cfhAbrir('${sspEsc(x[0])}')">${ecModo() ? "📷 Confirmar e mandar a foto" : "📍 Mandar localização e foto"}</button></div>`; }).join("")).join("");
 }
+// 01/12: Sinval – entrega de contas do dia. Mesma mecânica da lista do dia, em botão próprio.
+function ecPodeVer() { const id = String(identidadeAtual() || ""); return ["sinval", "simval", "cival"].some(n => id.includes(n)) || (window.MODO_GERENTE && !emPrevia()); }
+function ecModo() { return !!window.cfhEntregaContas; }
+Object.assign(TELAS, { entregaContas: () => { window.cfhEntregaContas = true; setTimeout(cfhCarregar, 0); return `<h2>Entrega de contas</h2>
+  <div class="nota">Contas para entregar hoje. Em quase todas nós já temos a localização: toque em <b>Ver no mapa</b> ou <b>Como chegar</b>, entregue a conta e <b>tire a foto da fachada</b> (obrigatória). Onde não temos o ponto, cole o link do Google. <b>A lista vale até as 9h de amanhã.</b></div>
+  <div id="cfh_box">Carregando os dados dos clientes…</div>`; } });
 function cfhAbrir(m) {
   window.ilModoCfh = true; ilAbrirMapa(m);
   const p = CFH_PONTOS[m]; // já temos a localização: basta a foto da fachada
@@ -10754,7 +10768,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "01/12 08h40";
+const VERSAO_PAINEL = "01/12 08h45";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
