@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 01/12 14h15</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 01/12 14h30</div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
   <button onclick="sairPainel()" style="margin-top:8px;background:#0b5394;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Sair</button>
@@ -1876,9 +1876,10 @@ function mostrarMenu(itens, titulo) {
   if (!pilha.length) window.cfhEntregaContas = false;
   if (!pilha.length && cfhPodeVer() && cfhPendentes().length && !itens.some(i => i.tela === "confHoje"))
     itens = [{ nome: "Confirmar localização – serviço do dia (" + cfhPendentes().length + ")", tela: "confHoje" }, ...itens];
-  if (!pilha.length && vfPodeVer() && !itens.some(i => i.tela === "vazFeito"))
-    itens = [{ nome: "Abrir e encerrar SS de vazamento", tela: "vazFeito" }, ...itens];
-  if (!pilha.length && !itens.some(i => i.tela === "vazPedido")) itens = [{ nome: "Pedido de abertura de SS de vazamento", tela: "vazPedido" }, ...itens];
+  // 01/12: um botão só para tudo, no lugar dos dois de vazamento
+  itens = itens.filter(i => i.tela !== "vazPedido" && i.tela !== "vazFeito");
+  if (!pilha.length && !itens.some(i => i.tela === "ssPedido"))
+    itens = [{ nome: "Abrir ou encerrar SS", tela: "ssPedido" }, ...itens];
   // 28/11: painel fixo dos 4 digitadores (Igor, Oséias, Alan, Murilo), combinado com a gerente
   if (!pilha.length && ehDigitadorSS() && !(window.MODO_GERENTE && !emPrevia())) itens = menuDigitadorSS(itens);
   window.menuNaTela = itens; // a lista exatamente como aparece na tela (abrir(i) usa esta lista)
@@ -4860,6 +4861,136 @@ async function riEnviar(btn) {
   await leitAvisarSinval(g, ref, obs);
   alert("Liberado. Na Rotina do mês do Sinval o grupo " + g + " passou para \"Roteiro de impressão liberado\" e o aviso foi para as demandas urgentes dele.");
   renderAtual();
+}
+
+// ===== 01/12: botão único "Abrir ou encerrar SS" (todos os funcionários) =====
+// Substitui "Pedido de abertura de SS de vazamento" (todos) e "Abrir e encerrar SS de vazamento"
+// (Genildo e Isaac). O funcionário diz logo no começo o que quer:
+//   abrir            -> não é ele quem executa (viu ou foi avisado); o Claude só abre no SCI
+//   abrir_encerrar   -> ele mesmo já executou
+//   encerrar         -> a SS já existe e ele passa o número
+// Fotos só são obrigatórias no vazamento de hidrômetro. Localização nunca é obrigatória.
+const SS2_MODOS = [["abrir", "Só abrir a SS", "Vi o vazamento ou fui avisado. Não sou eu que vou executar."],
+  ["abrir_encerrar", "Abrir e encerrar", "Eu mesmo já executei o serviço."],
+  ["encerrar", "Só encerrar", "A SS já existe; vou informar o número."]];
+// tipos com encerramento que já sabemos fazer (entram completos); os demais entram só para abrir
+const SS2_TIPOS = [
+  ["vaz_hd", "Vazamento de hidrômetro", true], ["vaz_rede", "Vazamento de rede", false],
+  ["vaz_ramal", "Vazamento de ramal", false], ["religacao", "Religação / restabelecimento", true],
+  ["corte", "Corte por falta de pagamento", true], ["tarifa", "Tarifa social", true],
+  ["segunda_via", "2ª via de conta", true], ["titularidade", "Alteração de titularidade", true],
+  ["falta_agua", "Falta de água", false], ["pressao", "Verificação de pressão", false],
+  ["troca_hd", "Manutenção / troca de hidrômetro", false], ["pavimento", "Recomposição de pavimento", false],
+  ["reaterro", "Reaterro", false], ["entulho", "Retirada de entulho / limpeza", false],
+  ["registros", "Operação de registros", false], ["vaz_nao_visivel", "Pesquisa de vazamento não visível", false],
+  ["adutora", "Verificação de adutora", false], ["cadastral", "Alteração cadastral", false],
+  ["tarifa_alt", "Alteração de tarifa", false], ["anormalidade", "Análise de anormalidade de leitura/consumo", false],
+  ["correcao", "Correção de leitura / faturamento", false], ["reclamacao", "Reclamação", false],
+  ["negociacao", "Negociação de débitos", false], ["notificacao", "Serviços de notificação de débitos", false],
+  ["suspensao", "Suspensão de abastecimento", false], ["rev_abast", "Revisão da situação do abastecimento", false],
+  ["perda_aparente", "Revisão de perda aparente", false], ["manut_predial", "Manutenção predial", false],
+  ["manut_eta", "Manutenção da ETA", false], ["cadastro_tecnico", "Cadastro técnico comercial", false],
+  ["leitura_entrega", "Serviço de leitura e entrega", false], ["viabilidade", "Viabilidade técnica", false],
+  ["juridico", "Atendimento jurídico", false], ["outro", "Outro serviço (descrever na observação)", false]];
+function ss2Tipo(k) { return (SS2_TIPOS.find(t => t[0] === k) || ["", "", false]); }
+function ss2V(id) { return String((document.getElementById(id) || {}).value || "").trim(); }
+Object.assign(TELAS, { ssPedido: () => { window.fotosEnc = []; return `<h2>Abrir ou encerrar SS</h2>
+  <div class="nota">Serve para qualquer serviço. Primeiro diga o que você precisa; os campos mudam conforme a escolha.</div>
+  ${SS2_MODOS.map(m => `<div class="card" style="padding:12px"><label style="display:block;font-size:17px;cursor:pointer">
+    <input type="radio" name="ss2_modo" value="${m[0]}" onchange="ss2Campos()"> <b>${m[1]}</b></label>
+    <div class="nota">${m[2]}</div></div>`).join("")}
+  <div id="ss2_corpo"></div>`; } });
+function ss2Modo() { const r = document.querySelector('input[name="ss2_modo"]:checked'); return r ? r.value : ""; }
+function ss2Campos() {
+  const box = document.getElementById("ss2_corpo"); if (!box) return;
+  const modo = ss2Modo(); if (!modo) { box.innerHTML = ""; return; }
+  box.innerHTML = `<select id="ss2_tipo" class="campo" style="font-size:17px" onchange="ss2Detalhe()">
+      <option value="">Qual serviço…</option>${SS2_TIPOS.map(t => `<option value="${t[0]}">${sspEsc(t[1])}</option>`).join("")}</select>
+    <div id="ss2_det"></div>`;
+}
+function ss2Detalhe() {
+  const box = document.getElementById("ss2_det"); if (!box) return;
+  const modo = ss2Modo(), t = ss2V("ss2_tipo"); if (!t) { box.innerHTML = ""; return; }
+  const fecha = modo !== "abrir", sabeFechar = ss2Tipo(t)[2];
+  const vazHd = t === "vaz_hd";
+  const hdRotulo = /^vaz_(rede|ramal)$/.test(t) ? "Nº do hidrômetro mais próximo" : "Nº do hidrômetro";
+  box.innerHTML = `
+    ${modo === "encerrar" ? `<input id="ss2_ss" class="campo" inputmode="numeric" placeholder="Número da SS que já existe">` : ""}
+    <select id="ss2_local" class="campo"><option value="">Onde fica…</option>${VAZ_LOCAIS.map(l => `<option>${sspEsc(l)}</option>`).join("")}</select>
+    <input id="ss2_mat" class="campo" inputmode="numeric" placeholder="Matrícula (se souber)">
+    <input id="ss2_hd" class="campo" placeholder="${hdRotulo}">
+    <input id="ss2_ref" class="campo" placeholder="Rua / ponto de referência">
+    <textarea id="ss2_obs" class="campo" rows="3" placeholder="Observação – conte o que está acontecendo ou o que foi feito"></textarea>
+    ${fecha ? `<div class="card"><b>Execução</b>
+      <div class="nota">Hora em que começou e em que terminou o serviço.</div>
+      <input id="ss2_ini" class="campo" type="datetime-local">
+      <input id="ss2_fim" class="campo" type="datetime-local"></div>` : ""}
+    ${fecha && vazHd ? `<div class="card"><b>Dados que o SCI exige para encerrar vazamento de hidrômetro</b>
+      <input id="ss2_leit" class="campo" inputmode="numeric" placeholder="Leitura do hidrômetro">
+      <select id="ss2_loc_hd" class="campo"><option value="">Onde fica o hidrômetro…</option><option>Caixa na parede</option><option>Caixa no chão</option><option>Mureta</option><option>Hidrômetro solto</option></select>
+      <select id="ss2_onde_vaz" class="campo"><option value="">O vazamento era…</option><option>Antes do hidrômetro</option><option>Depois do hidrômetro</option></select>
+      <select id="ss2_sit" class="campo"><option value="">Situação do imóvel…</option><option>Ocupado</option><option>Desocupado</option><option>Em construção</option><option>Terreno</option></select>
+      <select id="ss2_usuario" class="campo"><option value="">Usuário presente…</option><option>Sim</option><option>Não</option></select></div>` : ""}
+    ${fecha && t === "corte" ? `<input id="ss2_leit_corte" class="campo" inputmode="numeric" placeholder="Leitura do corte">` : ""}
+    ${fecha && t === "titularidade" ? `<input id="ss2_cpf" class="campo" placeholder="CPF ou CNPJ do novo titular">` : ""}
+    <div class="card"><b>Localização (não é obrigatória)</b>
+      <div class="nota">Mande só se você estiver no local. Marque no Google Maps, toque em Compartilhar e cole o link.</div>
+      <button class="acao" style="background:#0b5394" onclick="window.open('https://www.google.com/maps','_blank')">Abrir o Google Maps</button>
+      <input id="ss2_link" class="campo" placeholder="https://maps.app.goo.gl/..."></div>
+    <div class="card"><b>Fotos ${vazHd && fecha ? "(obrigatórias: a fachada do imóvel e o serviço)" : "(se tiver)"}</b>
+      <div class="nota">${vazHd && fecha ? "No vazamento de hidrômetro as fotos são obrigatórias." : "A foto da fachada do imóvel ajuda, mas não é obrigatória."}</div>
+      <button class="acao" onclick="document.getElementById('enc_cam').click()">Tirar foto agora</button>
+      <button class="acao" style="background:#555" onclick="document.getElementById('enc_gal').click()">Anexar foto do celular</button>
+      <input type="file" id="enc_cam" accept="image/*" capture="environment" style="display:none" onchange="addFotoEnc(this)">
+      <input type="file" id="enc_gal" accept="image/*" multiple style="display:none" onchange="addFotoEnc(this)">
+      <div id="enc_fotos_lista" class="nota">Nenhuma foto ainda (0 de 10)</div></div>
+    ${fecha && !sabeFechar ? `<div class="aviso" style="background:#fff7ed;border-left-color:#b45309">Este serviço ainda não tem as regras de encerramento cadastradas. Pode mandar assim mesmo: o escritório completa o que faltar.</div>` : ""}
+    <button class="acao" style="background:#15803d;font-size:18px" onclick="ss2Enviar(this)">${modo === "abrir" ? "Pedir abertura da SS" : modo === "encerrar" ? "Pedir encerramento da SS" : "Pedir abertura e encerramento"}</button>`;
+}
+async function ss2Enviar(btn) {
+  const modo = ss2Modo(), t = ss2V("ss2_tipo");
+  if (!modo || !t) { alert("Escolha o que você precisa e o tipo de serviço."); return; }
+  const nomeTipo = ss2Tipo(t)[1], local = ss2V("ss2_local");
+  if (!local) { alert("Escolha o local do serviço."); return; }
+  if (!ss2V("ss2_mat") && !ss2V("ss2_hd")) { alert("Informe a matrícula ou o número do hidrômetro (no vazamento de rede ou ramal, o mais próximo)."); return; }
+  if (modo === "encerrar" && !ss2V("ss2_ss")) { alert("Informe o número da SS que já existe."); return; }
+  const fecha = modo !== "abrir";
+  if (fecha && !ss2V("ss2_fim")) { alert("Informe a hora em que o serviço terminou."); return; }
+  const fotos = window.fotosEnc || [];
+  if (fecha && t === "vaz_hd" && fotos.length < 2) { alert("No vazamento de hidrômetro as duas fotos são obrigatórias: a fachada do imóvel e o serviço."); return; }
+  sspTravar(btn);
+  let urls = "";
+  try {
+    const links = [];
+    for (const arq of fotos) {
+      const pos = (await obterPosicao()) || window.ssGps;
+      const r = await chamarApi({ acao: "salvarFoto", usuario: window.credenciais.usuario, senha: window.credenciais.senha, base64: await carimbarFoto(arq, pos), tipo: "image/jpeg", nome: arq.name });
+      if (r.erro) { alert(r.erro); sspDestravar(btn); return; }
+      links.push(r.url);
+    }
+    urls = links.join(" ");
+  } catch (e) { alert("Não consegui enviar as fotos. Verifique a internet."); sspDestravar(btn); return; }
+  const rot = { abrir: "ABRIR", abrir_encerrar: "ABRIR E ENCERRAR", encerrar: "ENCERRAR" }[modo];
+  const partes = ["[SS " + rot + "] " + nomeTipo, "Local: " + local];
+  if (modo === "abrir") partes.push("Quem pediu não vai executar: só abrir no SCI e mandar ao Digiteam de quem for executar");
+  if (modo === "encerrar") partes.push("SS já existente: " + ss2V("ss2_ss"));
+  if (ss2V("ss2_ref")) partes.push("Referência: " + ss2V("ss2_ref"));
+  if (ss2V("ss2_link")) partes.push("Localização: " + ss2V("ss2_link"));
+  if (fecha) partes.push("Execução: " + (ss2V("ss2_ini") ? ss2V("ss2_ini").replace("T", " ") + " às " : "até ") + ss2V("ss2_fim").replace("T", " "));
+  [["ss2_leit", "Leitura do HD"], ["ss2_loc_hd", "Hidrômetro"], ["ss2_onde_vaz", "Vazamento"],
+   ["ss2_sit", "Situação do imóvel"], ["ss2_usuario", "Usuário presente"], ["ss2_leit_corte", "Leitura do corte"],
+   ["ss2_cpf", "CPF/CNPJ do novo titular"]].forEach(c => { if (ss2V(c[0])) partes.push(c[1] + ": " + ss2V(c[0])); });
+  partes.push("Pedido por " + sspNome(window.credenciais.usuario));
+  if (ss2V("ss2_obs")) partes.push("Obs.: " + ss2V("ss2_obs"));
+  const linha = [new Date().toISOString(), window.credenciais.usuario, nomeTipo, rot, local, ss2V("ss2_mat"),
+    ss2V("ss2_ref"), "", ss2V("ss2_hd"), partes.join(" | "), "pendente", ss2V("ss2_ss"), "", "", "", urls];
+  try {
+    const res = await chamarApi({ acao: "gravarVarias", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "PedidoSS", linhas: [linha] });
+    if (res.erro) { alert(res.erro); sspDestravar(btn); return; }
+    alert(modo === "abrir" ? "Pedido enviado. O escritório abre a SS e manda ao funcionário que vai executar."
+      : "Pedido enviado com as suas informações e fotos.");
+    renderAtual();
+  } catch (e) { alert("Não consegui enviar. Verifique a internet."); sspDestravar(btn); }
 }
 
 // ===== 30/11: Genildo e Isaac – abrir E encerrar SS de vazamento (serviço já executado) =====
@@ -10805,7 +10936,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "01/12 14h15";
+const VERSAO_PAINEL = "01/12 14h30";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
