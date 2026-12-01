@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 01/12 08h45</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 01/12 08h50</div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
   <button onclick="sairPainel()" style="margin-top:8px;background:#0b5394;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Sair</button>
@@ -1869,6 +1869,8 @@ function mostrarMenu(itens, titulo) {
   // 28/11: pedido de abertura de SS de vazamento – primeira tela de todos os funcionários
   if (!pilha.length && igPodeVer() && !itens.some(i => i.tela === "ssPendIG")) // 29/11: Isaque e Genildo
     itens = [{ nome: "SS pendentes e atrasadas", tela: "ssPendIG" }, ...itens];
+  if (!pilha.length && riPodeVer() && !itens.some(i => i.tela === "roteiroLiberado"))
+    itens = [{ nome: "Liberar roteiro de impressão", tela: "roteiroLiberado" }, ...itens];
   if (!pilha.length && ecPodeVer() && !itens.some(i => i.tela === "entregaContas"))
     itens = [{ nome: "Entrega de contas (" + CFH_SINVAL.length + ")", tela: "entregaContas" }, ...itens];
   if (!pilha.length) window.cfhEntregaContas = false;
@@ -4824,6 +4826,38 @@ async function vazEnviar(btn) {
   } catch (e) { alert("Não consegui enviar. Verifique a internet."); sspDestravar(btn); }
 }
 Object.assign(TELAS, { vazPedido: () => vazTela() });
+
+// ===== 01/12: liberar o roteiro de impressao para o leiturista (so a gerente) =====
+// Depois que a leitura e feita e a gerente analisa as contas, ela libera a impressao do roteiro.
+// Vai como demanda urgente para o Sinval, que marca como feito quando imprimir.
+const RI_GRUPOS = ["1019 Catolândia – grupo 114 (setores 3 a 8)", "1411 Buriti Cortado – grupo 114 (setor 1)",
+  "1019 Catolândia – grupo 161 (setores 1 e 2)", "204 Baianópolis – grupo 161 (setores 1 e 3)",
+  "1019 Catolândia – grupo 126 (setores 10 a 16)", "1412 Mozondó – grupo 126 (setor 1)",
+  "306 Angico – grupo 130 (setor 1)", "156 São Desidério – grupo 137 (setores 1 a 6)"];
+function riPodeVer() { return (window.MODO_GERENTE && !emPrevia()) || identidadeAtual().includes("deyse"); }
+Object.assign(TELAS, { roteiroLiberado: () => `<h2>Liberar roteiro de impressão</h2>
+  <div class="nota">Use depois de analisar as contas da leitura. O leiturista recebe o aviso na hora, em Demandas urgentes, e marca quando imprimir.</div>
+  <select id="ri_grupo" class="campo" style="font-size:17px"><option value="">Qual grupo…</option>${RI_GRUPOS.map(g => `<option>${sspEsc(g)}</option>`).join("")}</select>
+  <input id="ri_ref" class="campo" placeholder="Referência (ex.: 01/2027)">
+  <textarea id="ri_obs" class="campo" rows="2" placeholder="Observação para o leiturista (opcional)"></textarea>
+  <button class="acao" style="background:#15803d;font-size:18px" onclick="riEnviar(this)">Liberar impressão do roteiro</button>` });
+async function riEnviar(btn) {
+  const v = id => String((document.getElementById(id) || {}).value || "").trim();
+  const g = v("ri_grupo");
+  if (!g) { alert("Escolha o grupo."); return; }
+  const partes = ["[LEITURA] Roteiro de impressão LIBERADO – " + g];
+  if (v("ri_ref")) partes.push("Referência: " + v("ri_ref"));
+  partes.push("As contas já foram analisadas pela gerência; pode imprimir.");
+  if (v("ri_obs")) partes.push("Obs.: " + v("ri_obs"));
+  sspTravar(btn);
+  try {
+    const res = await chamarApi({ acao: "gravarVarias", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "ServicosUrgentes",
+      linhas: [[new Date().toISOString(), window.credenciais.usuario, "Sinval", partes.join(" | "), "pendente", "", ""]] });
+    if (res.erro) { alert(res.erro); sspDestravar(btn); return; }
+    alert("Avisado. O roteiro aparece agora nas demandas urgentes do leiturista.");
+    renderAtual();
+  } catch (e) { alert("Não consegui enviar. Verifique a internet."); sspDestravar(btn); }
+}
 
 // ===== 30/11: Genildo e Isaac – abrir E encerrar SS de vazamento (serviço já executado) =====
 // Eles acham o vazamento e já executam. Mandam o hidrômetro mais próximo, a localização, a foto da
@@ -10768,7 +10802,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "01/12 08h45";
+const VERSAO_PAINEL = "01/12 08h50";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
