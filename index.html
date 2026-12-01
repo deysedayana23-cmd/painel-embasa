@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 01/12 13h50</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 01/12 13h55</div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
   <button onclick="sairPainel()" style="margin-top:8px;background:#0b5394;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Sair</button>
@@ -4838,30 +4838,27 @@ Object.assign(TELAS, { vazPedido: () => vazTela() });
 // ===== 01/12: liberar o roteiro de impressão para o leiturista (só a gerência) =====
 // Grava o evento "impressao_liberada" na aba LeituraEventos, que é o que faz a Rotina do mês do
 // Sinval mudar de fase, e manda também o aviso nas demandas urgentes dele.
-const RI_GRUPOS = [["114", "1019 Catolândia e 1411 Buriti Cortado – grupo 114"],
-  ["126", "1019 Catolândia e 1412 Mozondó – grupo 126"],
-  ["161", "1019 Catolândia e 204 Baianópolis – grupo 161"],
-  ["130", "306 Angico – grupo 130"],
-  ["137", "156 São Desidério – grupo 137"]];
 function riPodeVer() { return (window.MODO_GERENTE && !emPrevia()) || identidadeAtual().includes("deyse"); }
+// as opções são os ciclos do cronograma (grupo + referência), para bater exatamente com a Rotina do mês
+function riOpcoes() {
+  return leitCiclos().map(c => { const g = c[0], ref = c[1];
+    return `<option value="${g}|${ref}">${sspEsc((LEIT_GRUPOS[g] ? LEIT_GRUPOS[g].loc : "Grupo " + g) + " – grupo " + g + " – " + ref)}</option>`; }).join("");
+}
 Object.assign(TELAS, { roteiroLiberado: () => `<h2>Liberar roteiro de impressão</h2>
-  <div class="nota">Use depois de analisar as contas da leitura. O grupo muda de fase na Rotina do mês do leiturista e ele recebe o aviso em Demandas urgentes.</div>
-  <select id="ri_grupo" class="campo" style="font-size:17px"><option value="">Qual grupo…</option>${RI_GRUPOS.map(g => `<option value="${g[0]}">${sspEsc(g[1])}</option>`).join("")}</select>
-  <input id="ri_ref" class="campo" placeholder="Referência (ex.: JAN/27)">
+  <div class="nota">Use depois de analisar as contas da leitura. O grupo muda de fase na Rotina do mês do leiturista, que ganha o botão "Retidas impressas e descarregadas", e ele recebe o aviso em Demandas urgentes.</div>
+  <select id="ri_ciclo" class="campo" style="font-size:17px"><option value="">Qual grupo…</option>${riOpcoes()}</select>
   <textarea id="ri_obs" class="campo" rows="2" placeholder="Observação para o leiturista (opcional)"></textarea>
   <button class="acao" style="background:#15803d;font-size:18px" onclick="riEnviar(this)">Liberar impressão do roteiro</button>` });
 async function riEnviar(btn) {
-  const v = id => String((document.getElementById(id) || {}).value || "").trim();
-  const g = v("ri_grupo"), ref = leitRefNorm(v("ri_ref"));
-  if (!g) { alert("Escolha o grupo."); return; }
-  if (!/^[A-ZÇ]{3}\/\d{2}$/.test(ref)) { alert("Escreva a referência no formato JAN/27."); return; }
-  const nome = (RI_GRUPOS.find(x => x[0] === g) || ["", g])[1];
+  const k = String((document.getElementById("ri_ciclo") || {}).value || "");
+  if (!k) { alert("Escolha o grupo."); return; }
+  const [g, ref] = k.split("|");
+  const obs = String((document.getElementById("ri_obs") || {}).value || "").trim();
   if (!confirm("Liberar o roteiro de impressão do grupo " + g + " (" + ref + ")? O Sinval será avisado.")) return;
-  // 1) muda a fase na Rotina do mês
   const ok = await leitGravar("LeituraEventos", [new Date().toISOString(), window.credenciais.usuario, nomesDoUsuario(), "'" + g, "'" + ref, "impressao_liberada", "", ""], btn);
   if (!ok) return;
-  await leitAvisarSinval(g, ref, v("ri_obs"));
-  alert("Liberado. O grupo " + g + " mudou de fase na Rotina do mês do Sinval e o aviso foi para as demandas urgentes dele.");
+  await leitAvisarSinval(g, ref, obs);
+  alert("Liberado. Na Rotina do mês do Sinval o grupo " + g + " passou para \"Roteiro de impressão liberado\" e o aviso foi para as demandas urgentes dele.");
   renderAtual();
 }
 
@@ -10808,7 +10805,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "01/12 13h50";
+const VERSAO_PAINEL = "01/12 13h55";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
