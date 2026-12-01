@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 01/12 13h58</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 01/12 14h05</div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
   <button onclick="sairPainel()" style="margin-top:8px;background:#0b5394;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Sair</button>
@@ -10805,7 +10805,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "01/12 13h58";
+const VERSAO_PAINEL = "01/12 14h05";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
@@ -10912,7 +10912,11 @@ const LEIT_MESES = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET
 function leitRefNorm(v) { const t = String(v || "").trim();
   if (/^\d{4}-\d{2}-\d{2}T/.test(t)) { const d = new Date(t); return LEIT_MESES[d.getMonth()] + "/" + String(d.getFullYear()).slice(2); }
   const m = t.toUpperCase().replace(".", "").match(/^([A-ZÇ]{3})\/?(\d{2})$/); return m ? m[1] + "/" + m[2] : t.toUpperCase(); }
-function leitEtapas(ev, g, ref) { const e = ev.filter(l => String(l[3]).replace(/^'/, "") === g && leitRefNorm(l[4]) === ref); const tem = et => e.find(l => l[5] === et);
+function leitEtapas(ev, g, ref) { let e = ev.filter(l => String(l[3]).replace(/^'/, "") === g && leitRefNorm(l[4]) === ref);
+  // 01/12: a gerência pode voltar o grupo ao início; tudo que foi marcado antes disso deixa de valer
+  const zero = e.filter(l => l[5] === "reiniciado").map(l => String(l[0])).sort().pop();
+  if (zero) e = e.filter(l => String(l[0]) > zero);
+  const tem = et => e.find(l => l[5] === et);
   return { e, tem, rotasFeitas: new Set(e.filter(l => l[5] === "rota_descarregada").map(l => l[6])) }; }
 const LEIT_PASSOS = [["iniciado", "Iniciar grupo"], ["leitura_descarregada", "Leitura descarregada"], ["impressao_liberada", "Roteiro de impressão liberado"], ["retidas_descarregadas", "Retidas impressas e descarregadas"], ["exportado", "Grupo exportado"]];
 function leitPasso(st, g) { // em qual passo o grupo está (0 a 5)
@@ -10981,6 +10985,7 @@ async function leitCarregarRotina() {
     if (!ger && passo >= 2 && passo < 3) acoes += `<div class="nota">✅ Leitura descarregada. Aguarde a gerência analisar as retidas e liberar o roteiro de impressão.</div>`;
     if (!ger && passo >= 3 && passo < 4) acoes += `<div class="aviso" style="background:#fff7ed;border-left-color:#b45309"><b>Roteiro de impressão do grupo ${g} disponível.</b> Carregue, imprima as retidas e descarregue.</div><button class="acao" onclick="leitEvento('${k}','retidas_descarregadas','',this)">Retidas impressas e descarregadas</button>`;
     if (ger && passo >= 3 && passo < 4) acoes += `<div class="nota">⏳ Aguardando o Sinval imprimir e descarregar as retidas.</div>`;
+    if (ger && passo > 0) acoes += `<button class="acao" style="background:#b00020" onclick="leitEvento('${k}','reiniciado','',this)">Voltar este grupo ao início (desfazer as etapas)</button>`;
     if (ger && passo >= 4) acoes += falta > 0 ? `<button class="acao" disabled style="background:#ccc">Exportar só em ${leitData(exp)}</button>` : `<button class="acao" onclick="leitEvento('${k}','exportado','',this)">Grupo exportado</button>`;
     if (!ger && passo >= 4) acoes += `<div class="nota">✅ Pronto. A gerência exporta em ${leitData(exp)}.</div>`;
   }
@@ -11009,7 +11014,8 @@ async function leitEvento(k, etapa, rota, btn) {
   const [g, ref] = k.split("|");
   const nomes = { iniciado: "Iniciar o grupo " + g + "?", leitura_descarregada: "Confirmar que a leitura do grupo " + g + " foi descarregada?", rota_descarregada: "Confirmar que a leitura da rota " + rota + " foi descarregada?", rota_iniciada: "Iniciar a leitura da rota " + rota + "?",
     barreiras_descarregou: "Confirmar que a equipe de Barreiras descarregou todas as contas do grupo " + g + "?", impressao_liberada: "Liberar o roteiro de impressão do grupo " + g + "? O Sinval será avisado.",
-    retidas_descarregadas: "Confirmar que as retidas do grupo " + g + " foram impressas e descarregadas?", exportado: "Confirmar que o grupo " + g + " foi exportado?" };
+    retidas_descarregadas: "Confirmar que as retidas do grupo " + g + " foram impressas e descarregadas?", exportado: "Confirmar que o grupo " + g + " foi exportado?",
+    reiniciado: "Voltar o grupo " + g + " para o início? Todas as etapas já marcadas deixam de valer e o Sinval volta a ver \"Iniciar grupo\". Nada é apagado da planilha." };
   if (!confirm(nomes[etapa] || "Confirmar?")) return;
   if (await leitGravar("LeituraEventos", [new Date().toISOString(), window.credenciais.usuario, nomesDoUsuario(), "'" + g, "'" + ref, etapa, rota || "", ""], btn)) { if (etapa === "impressao_liberada") await leitAvisarSinval(g, ref); if (etapa === "iniciado") alert("Grupo " + g + " iniciado. Quando terminar a leitura e descarregar, toque em \"Leitura descarregada\"."); leitCarregarRotina(); }
 }
