@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 30/11 13h35</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 01/12 08h12</div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
   <button onclick="sairPainel()" style="margin-top:8px;background:#0b5394;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Sair</button>
@@ -4646,6 +4646,11 @@ async function igEnviar(btn) {
 // Aqui ficam só matrícula, bairro, número da SS e tipo de serviço: nome do cliente, endereço e
 // hidrômetro vêm da aba BaseMatriculas na hora (o repositório é público, não pode ter dado pessoal).
 const CFH_USUARIOS = ["luzenildo", "francisco", "joaquim"];
+// 01/12: regra do dia – a lista é montada de manhã com o que está no SCI e vale até as 9h do dia
+// seguinte. O que o funcionário não mandou até lá não será mais feito: some do painel e não vira
+// pendência. O que ele mandou (localização e foto) fica gravado e serve para atualizar o mapa.
+const CFH_DATA = "2026-11-30";
+function cfhNoPrazo() { const l = new Date(CFH_DATA + "T12:00:00Z"); l.setUTCDate(l.getUTCDate() + 1); return Date.now() < l.getTime(); }
 // 29/11: Joaquim – SS de entrega de notificação de débitos do Digiteam dele: aqui ele só manda a localização e a foto da fachada (no Digiteam encerra como não executada)
 const CFH_JOAQUIM = [["187410003", 21, "1059850749", "62.1 - ENTREGA DE NOTIFICACAO DE DEBITOS"], ["188143769", 21, "1059895030", "43.3 - VAZAMENTO NO HIDROMETRO"], ["74711776", 21, "1059893855", "43.3 - VAZAMENTO NO HIDROMETRO"], ["74702530", 21, "1059885084", "43.3 - VAZAMENTO NO HIDROMETRO"], ["179081161", 27, "1059889129", "38.5 - RELIGACAO INATIVA"], ["179133489", 26, "1059664945", "40.2 - REVISAO DE LIGACAO CORTADA"], ["178947890", 26, "1059664944", "40.2 - REVISAO DE LIGACAO CORTADA"], ["185699707", 26, "1059664951", "40.2 - REVISAO DE LIGACAO CORTADA"], ["184175054", 26, "1059664948", "40.2 - REVISAO DE LIGACAO CORTADA"], ["187381488", 26, "1059664953", "40.2 - REVISAO DE LIGACAO CORTADA"], ["186699557", 26, "1059664952", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74720724", 26, "1059664943", "40.2 - REVISAO DE LIGACAO CORTADA"], ["183091680", 28, "1059664947", "40.2 - REVISAO DE LIGACAO CORTADA"], ["185481566", 28, "1059664950", "40.2 - REVISAO DE LIGACAO CORTADA"], ["181717948", 28, "1059664946", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74720333", 26, "1059664942", "40.2 - REVISAO DE LIGACAO CORTADA"], ["186949553", 32, "1059861980", "38.5 - RELIGACAO INATIVA"], ["189238283", 32, "1059735184", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74703447", 25, "1059664940", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74719319", 21, "1059870433", "43.3 - VAZAMENTO NO HIDROMETRO"], ["74708929", 30, "1059664941", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74710915", 30, "1059664935", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74709747", 30, "1059664932", "40.2 - REVISAO DE LIGACAO CORTADA"], ["182926494", 30, "1059886675", "38.1 - RELIGACAO NORMAL"], ["182981720", 23, "1059664939", "40.2 - REVISAO DE LIGACAO CORTADA"], ["185481515", 23, "1059855364", "45.1 - FALTA DE ÁGUA NO IMÓVEL"], ["184683211", 30, "1059735183", "40.2 - REVISAO DE LIGACAO CORTADA"], ["182762297", 23, "1059664938", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74705210", 30, "1059664931", "40.2 - REVISAO DE LIGACAO CORTADA"], ["184380413", 30, "1059735182", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74710532", 30, "1059664933", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74710745", 30, "1059735180", "40.2 - REVISAO DE LIGACAO CORTADA"], ["181404389", 30, "1059664937", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74710800", 30, "1059735181", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74710656", 30, "1059664934", "40.2 - REVISAO DE LIGACAO CORTADA"], ["74709011", 30, "1059876552", "43.3 - VAZAMENTO NO HIDROMETRO"], ["74707019", 30, "1059879009", "38.1 - RELIGACAO NORMAL"], ["185191967", 27, "1059664949", "40.2 - REVISAO DE LIGACAO CORTADA"]]; // 30/11: lista nova (substitui as 55 notificações de débitos)
 // 29/11: Francisco – SS do Digiteam dele de 29/11 (ligação nova sem matrícula: a chave é "SS número" e a localização vai para o Thiago informar a matrícula)
@@ -4667,7 +4672,7 @@ function cfhPodeVer() {
 }
 function cfhFeitas() { try { return JSON.parse(localStorage.getItem(CFH_CHAVE) || "[]"); } catch (e) { return []; } }
 function cfhFeitasSalvar(a) { try { localStorage.setItem(CFH_CHAVE, JSON.stringify(a)); } catch (e) {} }
-function cfhPendentes() { const f = cfhFeitas(); return cfhMinha().filter(x => f.indexOf(x[0]) < 0); }
+function cfhPendentes() { if (!cfhNoPrazo()) return []; const f = cfhFeitas(); return cfhMinha().filter(x => f.indexOf(x[0]) < 0); }
 // monta uma linha no formato de IL_LISTA usando a base de matrículas
 function cfhLinha(m) {
   const x = CFH_LISTA.concat(CFH_FRANCISCO, CFH_JOAQUIM).find(y => y[0] === m); if (!x) return null;
@@ -4678,13 +4683,13 @@ function cfhLinha(m) {
     c.h || "", "", c.sa || "", x[3] || "", "São Desidério", x[2]];
 }
 Object.assign(TELAS, { confHoje: () => { setTimeout(cfhCarregar, 0); return `<h2>Confirmar localização – serviço do dia</h2>
-  <div class="nota">São as matrículas das SS que estão no seu Digiteam hoje. Quando você chegar no imóvel, toque na matrícula, cole o link do Google Maps e <b>tire a foto da fachada</b> (aqui a foto é obrigatória). Assim que mandar, ela sai da lista.</div>
+  <div class="nota">São as matrículas das SS que estão no seu Digiteam hoje. Quando você chegar no imóvel, toque na matrícula, cole o link do Google Maps e <b>tire a foto da fachada</b> (aqui a foto é obrigatória). Assim que mandar, ela sai da lista. <b>A lista vale até as 9h de amanhã</b>: depois disso ela é trocada pela lista do dia seguinte.</div>
   <div id="cfh_box">Carregando os dados dos clientes…</div>`; } });
 async function cfhCarregar() { try { await mcCarregarBase(); } catch (e) {} cfhTela(); }
 function cfhTela() {
   const box = document.getElementById("cfh_box"); if (!box) return;
   const pend = cfhPendentes();
-  if (!pend.length) { box.innerHTML = `<div class="card" style="border-left:6px solid #15803d"><b>Tudo confirmado.</b><div class="nota">Você já mandou a localização e a foto de todas as matrículas desta lista. Obrigado!</div></div>`; return; }
+  if (!pend.length) { box.innerHTML = `<div class="card" style="border-left:6px solid #15803d"><b>${cfhNoPrazo() ? "Tudo confirmado." : "Lista encerrada."}</b><div class="nota">${cfhNoPrazo() ? "Você já mandou a localização e a foto de todas as matrículas desta lista. Obrigado!" : "A lista do dia passou das 9h. O que não foi mandado não precisa mais ser feito; a próxima lista entra no lugar."}</div></div>`; return; }
   const porBairro = {};
   pend.forEach(x => { const g = IL_GRUPOS[x[1]] || "SEM BAIRRO"; (porBairro[g] = porBairro[g] || []).push(x); });
   box.innerHTML = Object.keys(porBairro).sort().map(g => `<div style="margin-top:14px;font-size:17px;font-weight:bold;color:#0C447C">${sspEsc(g)} (${porBairro[g].length})</div>` +
@@ -10737,7 +10742,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "30/11 13h35";
+const VERSAO_PAINEL = "01/12 08h12";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
