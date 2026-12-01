@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 01/12 14h30</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 01/12 15h45</div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
   <button onclick="sairPainel()" style="margin-top:8px;background:#0b5394;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Sair</button>
@@ -4982,8 +4982,10 @@ async function ss2Enviar(btn) {
    ["ss2_cpf", "CPF/CNPJ do novo titular"]].forEach(c => { if (ss2V(c[0])) partes.push(c[1] + ": " + ss2V(c[0])); });
   partes.push("Pedido por " + sspNome(window.credenciais.usuario));
   if (ss2V("ss2_obs")) partes.push("Obs.: " + ss2V("ss2_obs"));
-  const linha = [new Date().toISOString(), window.credenciais.usuario, nomeTipo, rot, local, ss2V("ss2_mat"),
-    ss2V("ss2_ref"), "", ss2V("ss2_hd"), partes.join(" | "), "pendente", ss2V("ss2_ss"), "", "", "", urls];
+  // colunas da aba PedidoSS: data_hora | usuario | tipo | especificacao | localidade | bairro |
+  // logradouro | matricula | hidrometro | observacao | situacao | ss_numero | ... | fotos
+  const linha = [new Date().toISOString(), window.credenciais.usuario, nomeTipo, rot, local, "",
+    ss2V("ss2_ref"), ss2V("ss2_mat"), ss2V("ss2_hd"), partes.join(" | "), "pendente", ss2V("ss2_ss"), "", "", "", urls];
   try {
     const res = await chamarApi({ acao: "gravarVarias", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "PedidoSS", linhas: [linha] });
     if (res.erro) { alert(res.erro); sspDestravar(btn); return; }
@@ -10936,7 +10938,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "01/12 14h30";
+const VERSAO_PAINEL = "01/12 15h45";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
