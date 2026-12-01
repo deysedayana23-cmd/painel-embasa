@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 01/12 08h58</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 01/12 09h05</div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
   <button onclick="sairPainel()" style="margin-top:8px;background:#0b5394;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Sair</button>
@@ -4438,10 +4438,10 @@ function ilColar() {
   if (d) d.innerHTML = "<span style='color:#b00020'>Não reconheci. Cole o link do Google Maps, começando com https://</span>";
   ilCoordTexto(true);
 }
-function cfhSair() { window.cfhEntregaContas = false; }
+function cfhSair() { window.cfhEntregaContas = false; window.cfhLocErrada = false; }
 function ilFechar() {
   ilMat = null; ilPonto = null; ilMapaObj = null; ilMarca = null;
-  const cfh = !!window.ilModoCfh; window.ilModoCfh = false;
+  const cfh = !!window.ilModoCfh; window.ilModoCfh = false; window.cfhLocErrada = false;
   const app = document.getElementById("app");
   app.innerHTML = `<button class="voltar" onclick="renderAtual()">← Voltar</button>` + (cfh ? (ecModo() ? TELAS.entregaContas() : TELAS.confHoje()) : TELAS.semLocal());
   window.scrollTo(0, 0);
@@ -4455,6 +4455,7 @@ async function ilConfirmar(btn) {
   const ll = ilPonto ? ilPonto[0].toFixed(6) + "," + ilPonto[1].toFixed(6) : ilLink;
   let origem = ilPonto ? "informado no painel (a validar)" : "link do Google (a converter)";
   if (window.ilModoCfh) origem = "confirmado em serviço" + (ilPonto ? " (a validar)" : " – link do Google (a converter)");
+  if (window.cfhLocErrada) origem = "CORREÇÃO DE LOCALIZAÇÃO – " + origem; // o ponto antigo estava errado
   const ehLigNova = /^SS /.test(ilMat); // 29/11: ligação nova vai para o Thiago informar a matrícula
   if (ehLigNova) origem = "LIGAÇÃO NOVA – " + origem;
   let urlFoto = "";
@@ -4716,7 +4717,8 @@ function cfhTela() {
       <div class="nota">SS ${sspEsc(x[2] || "")} · ${sspEsc(x[3] || "")}${l[6] ? " · HD " + sspEsc(l[6]) : ""}</div>
       ${CFH_PONTOS[x[0]] ? `<div class="nota" style="color:#15803d">Já temos a localização desta matrícula — confira no mapa e confirme.</div>
       <a class="acao" style="display:block;text-align:center;text-decoration:none;background:#0b5394" href="https://www.google.com/maps/search/?api=1&query=${CFH_PONTOS[x[0]][0]},${CFH_PONTOS[x[0]][1]}" target="_blank" rel="noopener">📍 Ver no mapa</a>
-      <a class="acao" style="display:block;text-align:center;text-decoration:none;background:#555" href="https://www.google.com/maps/dir/?api=1&destination=${CFH_PONTOS[x[0]][0]},${CFH_PONTOS[x[0]][1]}" target="_blank" rel="noopener">🧭 Como chegar</a>` : `<div class="nota" style="color:#b00020">Ainda não temos a localização desta matrícula: marque no Google Maps e cole o link.</div>`}
+      <a class="acao" style="display:block;text-align:center;text-decoration:none;background:#555" href="https://www.google.com/maps/dir/?api=1&destination=${CFH_PONTOS[x[0]][0]},${CFH_PONTOS[x[0]][1]}" target="_blank" rel="noopener">🧭 Como chegar</a>` + `
+      <button class="acao" style="background:#b00020" onclick="cfhAbrir('${sspEsc(x[0])}', true)">❌ A localização não está correta – mandar a certa</button>` : `<div class="nota" style="color:#b00020">Ainda não temos a localização desta matrícula: marque no Google Maps e cole o link.</div>`}
       <button class="acao" style="background:#15803d;font-size:18px" onclick="cfhAbrir('${sspEsc(x[0])}')">${ecModo() ? "📷 Confirmar e mandar a foto" : "📍 Mandar localização e foto"}</button></div>`; }).join("")).join("");
 }
 // 01/12: Sinval – entrega de contas do dia. Mesma mecânica da lista do dia, em botão próprio.
@@ -4725,10 +4727,16 @@ function ecModo() { return !!window.cfhEntregaContas; }
 Object.assign(TELAS, { entregaContas: () => { window.cfhEntregaContas = true; setTimeout(cfhCarregar, 0); return `<h2>Entrega de contas</h2>
   <div class="nota">Contas para entregar hoje. Em quase todas nós já temos a localização: toque em <b>Ver no mapa</b> ou <b>Como chegar</b>, entregue a conta e <b>tire a foto da fachada</b> (obrigatória). Onde não temos o ponto, cole o link do Google. <b>A lista vale até as 9h de amanhã.</b></div>
   <div id="cfh_box">Carregando os dados dos clientes…</div>`; } });
-function cfhAbrir(m) {
-  window.ilModoCfh = true; ilAbrirMapa(m);
+function cfhAbrir(m, errada) {
+  window.ilModoCfh = true; window.cfhLocErrada = !!errada; ilAbrirMapa(m);
+  const c = document.getElementById("il_coord");
+  if (errada) { // o funcionário disse que o ponto está errado: ele manda o link certo
+    ilPonto = null;
+    if (c) c.textContent = "Marque o imóvel certo no Google Maps e cole o link aqui. A localização antiga será corrigida.";
+    return;
+  }
   const p = CFH_PONTOS[m]; // já temos a localização: basta a foto da fachada
-  if (p) { ilPonto = p; const c = document.getElementById("il_coord"); if (c) c.textContent = "A localização desta matrícula já está no mapa. Só a foto da fachada é necessária; se o ponto estiver errado, cole um link novo."; }
+  if (p) { ilPonto = p; if (c) c.textContent = "A localização desta matrícula já está no mapa. Só a foto da fachada é necessária; se o ponto estiver errado, cole um link novo."; }
 }
 // ===== 21/11: Mapa completo por localidade (só gerência) =====
 // Mostra quadras, lotes e pontos das matrículas sobre a imagem de satélite, para ver
@@ -10802,7 +10810,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "01/12 08h58";
+const VERSAO_PAINEL = "01/12 09h05";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
