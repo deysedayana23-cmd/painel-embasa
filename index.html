@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 01/12 15h45</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 02/12 07h56</div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
   <button onclick="sairPainel()" style="margin-top:8px;background:#0b5394;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Sair</button>
@@ -4004,12 +4004,18 @@ async function ddCarregar() {
     const pend = fila.some(f => f.mat === k);
     (window.ddLinks = window.ddLinks || {})[n] = linkMapa;
     const fotoObrig = !!mat || /LIGACAO NOVA/i.test(tipo);
+    const ehConta = /ENTREGA DE CONTAS/i.test(tipo), leitOk = ehConta ? ddLeituraFeita(mat) : "";
+    // 02/12: conta retida – o agente informa a leitura real do hidrômetro (vai para a aba LeituraReal, para corrigir a leitura no SCI)
+    const blocoLeitura = !ehConta ? "" : leitOk ? `<div style="background:#dcfce7;color:#15803d;border-radius:8px;padding:8px;margin-top:6px;font-weight:bold">✅ Leitura real enviada: ${sspEsc(leitOk)}</div>`
+      : `<div style="background:#fef9c3;border-radius:8px;padding:8px;margin-top:6px"><b>Leitura real do hidrômetro (obrigatória):</b>
+          <input id="ddr_${n}" class="campo" inputmode="numeric" placeholder="Digite a leitura que está no hidrômetro">
+          <button class="acao" style="background:#a16207" onclick="ddEnviarLeitura(${n}, this)">Enviar leitura real</button></div>`;
     const campoLink = (txt) => `<div class="nota">No local: abra o Google Maps › toque no ponto azul › Compartilhar › Copiar link, e cole aqui.</div>
           <input id="ddl_${n}" class="campo" placeholder="Cole aqui o link do Google Maps">
           <div style="font-size:14px">${fotoObrig ? "<b>Foto da fachada (obrigatória):</b>" : "Foto do local (opcional):"} <input type="file" id="ddf_${n}" accept="image/*" capture="environment"></div>
           <button class="acao" style="background:#0b5394" onclick="ddEnviarLink(${n}, this)">${txt}</button>`;
     return `<div class="card" style="margin-bottom:8px;border-left:6px solid ${confirmado ? "#15803d" : linkMapa ? "#0b5394" : "#b45309"}">
-      <b style="font-size:18px">${n + 1}º · SS ${sspEsc(ss)}</b>
+      <b style="font-size:18px">${n + 1}º · ${ehConta ? "Conta retida a entregar" : "SS " + sspEsc(ss)}</b>
       <div style="font-weight:600;color:#0b5394">${sspEsc(tipo)}</div>
       <div style="font-size:15px">Matrícula <b>${sspEsc(mat)}</b> · ${sspEsc(bairro)}</div>
       ${pend ? `<div class="nota" style="color:#0b5394">⏳ Localização guardada no celular – será enviada quando tiver internet.</div>`
@@ -4025,6 +4031,7 @@ async function ddCarregar() {
           ${campoLink("Enviar localização")}</div>`
         : `<div style="background:#fff7ed;border-radius:8px;padding:8px;margin-top:6px"><b>Não temos a localização. Aproveite e mande aqui a localização dessa matrícula.</b>
           ${campoLink("Enviar localização")}</div>`}
+      ${blocoLeitura}
     </div>`; }).join("");
 }
 async function ddGravar(n, link, arq, obs, btn) {
@@ -4046,6 +4053,22 @@ async function ddGravar(n, link, arq, obs, btn) {
     if (!ddFilaSalvar(f.slice(-8))) { alert("Sem internet e sem espaço no celular para guardar a foto. Tente de novo quando tiver sinal."); sspDestravar(btn); return; }
     alert("Sem internet agora. A localização e a foto ficaram guardadas no celular e serão enviadas sozinhas quando o sinal voltar.");
   }
+  ddCarregar();
+}
+// 02/12: leitura real das contas retidas – aba LeituraReal (data, usuário, matrícula, leitura, origem)
+const DD_LEIT = "ddLeituras";
+function ddLeituraFeita(mat) { try { return (JSON.parse(localStorage.getItem(DD_LEIT) || "{}"))[mat] || ""; } catch (e) { return ""; } }
+async function ddEnviarLeitura(n, btn) {
+  const d = window.ddCache; if (!d || !d.itens[n] || (btn && btn.disabled)) return;
+  const mat = d.itens[n][2], v = String((document.getElementById("ddr_" + n) || {}).value || "").trim();
+  if (!/^\d+$/.test(v)) { alert("Digite só os números da leitura do hidrômetro."); return; }
+  sspTravar(btn, "Enviando...");
+  try {
+    const r = await chamarApi({ acao: "gravarVarias", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "LeituraReal", linhas: [[new Date().toISOString(), window.credenciais.usuario, "'" + mat, v, "entrega de conta retida – " + (d.data || "")]] });
+    if (r && r.erro) throw new Error(r.erro);
+    try { const m = JSON.parse(localStorage.getItem(DD_LEIT) || "{}"); m[mat] = v; localStorage.setItem(DD_LEIT, JSON.stringify(m)); } catch (e) {}
+    alert("Leitura enviada. Obrigado!");
+  } catch (e) { alert("Não consegui enviar a leitura agora. Tente de novo quando tiver internet."); sspDestravar(btn); return; }
   ddCarregar();
 }
 async function ddEnviarLink(n, btn) {
@@ -10938,7 +10961,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "01/12 15h45";
+const VERSAO_PAINEL = "02/12 07h56";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
