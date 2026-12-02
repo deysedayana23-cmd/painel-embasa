@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 02/12 08h08</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 02/12 08h09</div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
   <button onclick="sairPainel()" style="margin-top:8px;background:#0b5394;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Sair</button>
@@ -4012,6 +4012,7 @@ async function ddCarregar() {
     const linkMapa = confirmado ? "" : l && l[1] ? lmLink(l[1]) : g ? "https://www.google.com/maps/search/?api=1&query=" + g : mapa ? "https://www.google.com/maps/search/?api=1&query=" + mapa : "";
     const pend = fila.some(f => f.mat === k);
     (window.ddLinks = window.ddLinks || {})[n] = linkMapa;
+    (window.ddLocOk = window.ddLocOk || {})[n] = !!(confirmado || pend);
     const fotoObrig = !enc && (!!mat || /LIGACAO NOVA/i.test(tipo));
     const ehConta = /ENTREGA DE CONTAS/i.test(tipo), leitOk = ehConta ? ddLeituraFeita(mat) : "";
     // 02/12: conta retida – o agente informa a leitura real do hidrômetro (vai para a aba LeituraReal, para corrigir a leitura no SCI)
@@ -4021,7 +4022,7 @@ async function ddCarregar() {
           <button class="acao" style="background:#a16207" onclick="ddEnviarLeitura(${n}, this)">Enviar leitura real</button></div>`;
     const campoLink = (txt) => `<div class="nota">No local: abra o Google Maps › toque no ponto azul › Compartilhar › Copiar link, e cole aqui.</div>
           <input id="ddl_${n}" class="campo" placeholder="Cole aqui o link do Google Maps">
-          <div style="font-size:14px">${fotoObrig ? "<b>Foto da fachada (obrigatória):</b>" : "Foto do local (opcional):"} <input type="file" id="ddf_${n}" accept="image/*" capture="environment"></div>
+          <div style="font-size:14px">${fotoObrig ? "<b>Foto da fachada (obrigatória):</b>" : enc ? "<b>Foto da fachada do imóvel (se puder):</b>" : "Foto do local (opcional):"} <input type="file" id="ddf_${n}" accept="image/*" capture="environment"></div>
           <button class="acao" style="background:#0b5394" onclick="ddEnviarLink(${n}, this)">${txt}</button>`;
     return `<div class="card" style="margin-bottom:8px;border-left:6px solid ${confirmado ? "#15803d" : linkMapa ? "#0b5394" : "#b45309"}">
       <b style="font-size:18px">${n + 1}º · ${ehConta ? "Conta retida a entregar" : "SS " + sspEsc(ss)}</b>
@@ -4040,7 +4041,7 @@ async function ddCarregar() {
           <div id="ddx_${n}" style="display:none;margin-top:6px">${campoLink("Enviar a localização certa")}</div></div>`
         : !mat ? `<div style="background:#fff7ed;border-radius:8px;padding:8px;margin-top:6px"><b>${/LIGACAO NOVA/i.test(tipo) ? "Ligação nova – ainda não tem matrícula. Mande a localização e a foto da fachada do imóvel para a gente cadastrar." : "Esta SS não tem matrícula. Mande a localização do local do serviço."}</b>
           ${campoLink("Enviar localização")}</div>`
-        : `<div style="background:#fff7ed;border-radius:8px;padding:8px;margin-top:6px"><b>Não temos a localização. Aproveite e mande aqui a localização dessa matrícula.</b>
+        : `<div style="background:#fff7ed;border-radius:8px;padding:8px;margin-top:6px"><b>Não temos a localização desta matrícula. Mande aqui o link do Google Maps do imóvel${enc ? " (precisa antes de informar o resultado)" : ""}.</b>
           ${campoLink("Enviar localização")}</div>`}
       ${blocoLeitura}
       ${enc ? ddBlocoDebito(deb[lmNorm(mat)] || deb[mat], tipo) + ddBlocoExec(n, ss, tipo, exe[ss]) : ""}
@@ -4128,13 +4129,20 @@ function ddBlocoDebito(l, tipo) {
 function ddBlocoExec(n, ss, tipo, feito) {
   if (feito) return `<div style="background:#dcfce7;color:#15803d;border-radius:8px;padding:8px;margin-top:6px;font-weight:bold">✅ Informado: ${sspEsc(feito)}</div>`;
   if (/CORTE/i.test(tipo)) return `<div style="background:#f1f5f9;border-radius:8px;padding:8px;margin-top:6px"><b>Resultado do corte:</b>
-      <input id="dde_${n}" class="campo" inputmode="numeric" placeholder="Leitura do hidrômetro (obrigatória se cortar)">
-      <button class="acao" style="background:#b91c1c" onclick="ddExecutar(${n}, 'cortado', this)">✂️ Cortado</button>
-      <button class="acao" style="background:#15803d" onclick="ddExecutar(${n}, 'pago', this)">💰 Não cortado – débito pago</button></div>`;
+      <button class="acao" style="background:#b91c1c" onclick="if (ddLocConferida(${n})) document.getElementById('ddk_${n}').style.display='block'">✅ Corte executado</button>
+      <div id="ddk_${n}" style="display:none;margin:6px 0"><input id="dde_${n}" class="campo" inputmode="numeric" placeholder="Leitura do hidrômetro do cliente">
+        <button class="acao" style="background:#b91c1c" onclick="ddExecutar(${n}, 'cortado', this)">Enviar corte executado com a leitura</button></div>
+      <button class="acao" style="background:#475569" onclick="ddExecutar(${n}, 'pago', this)">❌ Corte não executado</button></div>`;
   return `<div style="background:#f1f5f9;border-radius:8px;padding:8px;margin-top:6px"><b>Resultado do serviço:</b>
       <textarea id="dde_${n}" class="campo" rows="2" placeholder="Leitura e o que foi feito (ou o motivo, se não executou)"></textarea>
       <button class="acao" style="background:#15803d" onclick="ddExecutar(${n}, 'exec', this)">✅ Executado</button>
       <button class="acao" style="background:#b45309" onclick="ddExecutar(${n}, 'nao', this)">❌ Não executado</button></div>`;
+}
+// 02/12: antes do resultado, o funcionário tem que conferir a localização (confirmar ou mandar o link certo)
+function ddLocConferida(n) {
+  if ((window.ddLocOk || {})[n]) return true;
+  alert("Antes de informar o resultado, confira a localização desta SS:\n\n• Abra no Google Maps e toque em \"Está correta\" (com a foto da fachada, se puder), ou\n• Se estiver errada ou não tiver, cole o link do Google Maps do local.");
+  return false;
 }
 async function ddConsultarDebito() {
   const m = String((document.getElementById("dd_debmat") || {}).value || "").replace(/\D/g, ""), out = document.getElementById("dd_debres");
@@ -4146,9 +4154,10 @@ async function ddConsultarDebito() {
 async function ddExecutar(n, res, btn) {
   const d = window.ddCache; if (!d || !d.itens[n] || (btn && btn.disabled)) return;
   const [ss, tipo, mat] = d.itens[n], v = String((document.getElementById("dde_" + n) || {}).value || "").trim();
+  if (!ddLocConferida(n)) return;
   let obs;
-  if (res === "cortado") { if (!/^\d+$/.test(v)) { alert("Para informar o corte, digite a leitura do hidrômetro (só números)."); return; } obs = "CORTADO – leitura " + v; }
-  else if (res === "pago") obs = "NÃO CORTADO – débito pago" + (v ? " – leitura " + v : "");
+  if (res === "cortado") { if (!/^\d+$/.test(v)) { alert("Digite a leitura do hidrômetro do cliente (só números)."); return; } obs = "CORTE EXECUTADO – leitura " + v; }
+  else if (res === "pago") obs = "CORTE NÃO EXECUTADO – débito pago";
   else if (res === "exec") { if (!v) { alert("Escreva a leitura e o que foi feito."); return; } obs = "EXECUTADO – " + v; }
   else { if (!v) { alert("Escreva o motivo de não ter executado."); return; } obs = "NÃO EXECUTADO – " + v; }
   if (!confirm("SS " + ss + "\n" + obs + "\n\nConfirmar?")) return;
@@ -11036,7 +11045,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "02/12 08h08";
+const VERSAO_PAINEL = "02/12 08h09";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
