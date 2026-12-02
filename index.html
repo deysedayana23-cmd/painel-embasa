@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 02/12 07h56</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 02/12 08h04</div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
   <button onclick="sairPainel()" style="margin-top:8px;background:#0b5394;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Sair</button>
@@ -3981,7 +3981,9 @@ async function ddSubirFoto(item) {
 }
 const ddLinkValido = t => /^https?:\/\/\S*(maps\.app\.goo\.gl|goo\.gl\/maps|google\.[a-z.]+\/maps|maps\.google\.)/i.test(String(t || "").trim());
 Object.assign(TELAS, { despachoDia: () => { setTimeout(ddCarregar, 0); const d = ddDoUsuario();
-  return `<h2>Localização das SS de hoje no seu Digiteam</h2>
+  return d && d.encerrar ? `<h2>SS de hoje – informe o que foi feito</h2>
+  <div class="nota">${sspEsc(d.data)} · ${d.itens.length} SS. Em cada SS: confira a localização e informe se foi executada. O escritório encerra no SCI.</div>`
+  : `<h2>Localização das SS de hoje no seu Digiteam</h2>
   ${d ? `<div class="nota">Despacho de ${sspEsc(d.data)} – ${sspEsc(d.turno)} · ${d.itens.length} SS, na ordem do Digiteam.</div>` : ""}
   <div id="dd_box">Carregando…</div>`; } });
 async function ddCarregar() {
@@ -3994,16 +3996,18 @@ async function ddCarregar() {
   try { base = await carregarBaseLocalizacao(); } catch (e) {}
   const c = lmCache(), lm = (c && c.m) || {}, fila = ddFila();
   window.ddCache = d;
-  const feitas = d.itens.filter(x => { const k = x[2] ? lmNorm(x[2]) : lmNorm(x[0]); const l = lm[k]; return (l && l[1] && l[4]) || ((window.baseFoto || {})[x[2]] && base[x[2]]); }).length;
-  box.innerHTML = `<div class="card" style="margin-bottom:8px;border-left:6px solid ${feitas === d.itens.length ? "#15803d" : "#0b5394"};font-size:17px"><b>${feitas} de ${d.itens.length}</b> concluídas (localização + foto da fachada)${feitas === d.itens.length ? " – tudo certo! ✅" : ""}</div>` + d.itens.map((x, n) => {
+  const enc = !!d.encerrar; let deb = {}, exe = {};
+  if (enc) { const r = await ddDadosEncerrar(d); deb = r.deb; exe = r.exe; }
+  const feitas = enc ? d.itens.filter(x => exe[x[0]]).length : d.itens.filter(x => { const k = x[2] ? lmNorm(x[2]) : lmNorm(x[0]); const l = lm[k]; return (l && l[1] && l[4]) || ((window.baseFoto || {})[x[2]] && base[x[2]]); }).length;
+  box.innerHTML = `<div class="card" style="margin-bottom:8px;border-left:6px solid ${feitas === d.itens.length ? "#15803d" : "#0b5394"};font-size:17px"><b>${feitas} de ${d.itens.length}</b> ${enc ? "informadas (executada ou não)" : "concluídas (localização + foto da fachada)"}${feitas === d.itens.length ? " – tudo certo! ✅" : ""}</div>` + d.itens.map((x, n) => {
     const [ss, tipo, mat, bairro, mapa] = x, k = mat ? lmNorm(mat) : lmNorm(ss);
     const l = lm[k], g = base[mat] || base[k], fotoBase = (window.baseFoto || {})[mat] || (window.baseFoto || {})[k];
     // 23/11: matrícula VALIDADA = localização confirmada em campo COM foto da fachada. Sem foto, pede a confirmação.
-    const confirmado = l && l[1] && (l[4] || (!mat && !/LIGACAO NOVA/i.test(tipo))) ? lmLink(l[1]) : g && fotoBase ? "https://www.google.com/maps/search/?api=1&query=" + g : "";
+    const confirmado = l && l[1] && (l[4] || enc || (!mat && !/LIGACAO NOVA/i.test(tipo))) ? lmLink(l[1]) : g && fotoBase ? "https://www.google.com/maps/search/?api=1&query=" + g : "";
     const linkMapa = confirmado ? "" : l && l[1] ? lmLink(l[1]) : g ? "https://www.google.com/maps/search/?api=1&query=" + g : mapa ? "https://www.google.com/maps/search/?api=1&query=" + mapa : "";
     const pend = fila.some(f => f.mat === k);
     (window.ddLinks = window.ddLinks || {})[n] = linkMapa;
-    const fotoObrig = !!mat || /LIGACAO NOVA/i.test(tipo);
+    const fotoObrig = !enc && (!!mat || /LIGACAO NOVA/i.test(tipo));
     const ehConta = /ENTREGA DE CONTAS/i.test(tipo), leitOk = ehConta ? ddLeituraFeita(mat) : "";
     // 02/12: conta retida – o agente informa a leitura real do hidrômetro (vai para a aba LeituraReal, para corrigir a leitura no SCI)
     const blocoLeitura = !ehConta ? "" : leitOk ? `<div style="background:#dcfce7;color:#15803d;border-radius:8px;padding:8px;margin-top:6px;font-weight:bold">✅ Leitura real enviada: ${sspEsc(leitOk)}</div>`
@@ -4024,7 +4028,9 @@ async function ddCarregar() {
         : linkMapa ? `<a class="acao" style="display:block;text-align:center;text-decoration:none;background:#0b5394;margin-top:6px" href="${sspEsc(linkMapa)}" target="_blank" rel="noopener">📍 Abrir no Google Maps</a>
           <div style="background:#e8f1fb;border-radius:8px;padding:8px;margin-top:6px"><b>Chegando lá, confirme: a localização está correta?</b>
           <input type="file" id="ddc_${n}" accept="image/*" capture="environment" style="display:none" onchange="ddConfirmar(${n}, this)">
-          <button class="acao" style="background:#15803d" onclick="document.getElementById('ddc_${n}').click()">✅ Está correta – tirar foto da fachada</button>
+          ${enc ? `<button class="acao" style="background:#15803d" onclick="ddConfirmarSemFoto(${n}, this)">✅ Está correta</button>
+          <button class="acao" style="background:#0f766e" onclick="document.getElementById('ddc_${n}').click()">📷 Está correta + foto da fachada (se puder)</button>`
+          : `<button class="acao" style="background:#15803d" onclick="document.getElementById('ddc_${n}').click()">✅ Está correta – tirar foto da fachada</button>`}
           <button class="acao" style="background:#b45309" onclick="document.getElementById('ddx_${n}').style.display='block'">❌ Não está correta</button>
           <div id="ddx_${n}" style="display:none;margin-top:6px">${campoLink("Enviar a localização certa")}</div></div>`
         : !mat ? `<div style="background:#fff7ed;border-radius:8px;padding:8px;margin-top:6px"><b>${/LIGACAO NOVA/i.test(tipo) ? "Ligação nova – ainda não tem matrícula. Mande a localização e a foto da fachada do imóvel para a gente cadastrar." : "Esta SS não tem matrícula. Mande a localização do local do serviço."}</b>
@@ -4032,6 +4038,7 @@ async function ddCarregar() {
         : `<div style="background:#fff7ed;border-radius:8px;padding:8px;margin-top:6px"><b>Não temos a localização. Aproveite e mande aqui a localização dessa matrícula.</b>
           ${campoLink("Enviar localização")}</div>`}
       ${blocoLeitura}
+      ${enc ? ddBlocoDebito(deb[lmNorm(mat)] || deb[mat], tipo) + ddBlocoExec(n, ss, tipo, exe[ss]) : ""}
     </div>`; }).join("");
 }
 async function ddGravar(n, link, arq, obs, btn) {
@@ -4039,8 +4046,8 @@ async function ddGravar(n, link, arq, obs, btn) {
   sspTravar(btn, "Enviando...");
   // Sem matrícula (ex.: ligação nova): guarda pela SS; quando o Thiago encerrar e gerar a matrícula, a gerência liga as duas.
   if (!mat) obs = (/LIGACAO NOVA/i.test(tipo) ? "LIGAÇÃO NOVA sem matrícula" : "SS sem matrícula") + " – " + obs;
-  const item = { mat: mat ? lmNorm(mat) : lmNorm(ss), linha: [mat ? "'" + mat : "SS " + ss, link, new Date().toISOString(), window.credenciais.usuario, obs + " – SS " + ss, d.loc || "São Desidério", ""] };
-  try { const pos = await obterPosicao(); item.b64 = await carimbarFoto(arq, pos); } catch (e) { alert("Não consegui ler a foto. Tire de novo."); sspDestravar(btn); return; }
+  const item = { mat: mat ? lmNorm(mat) : lmNorm(ss), linha: [mat ? "'" + mat : "SS " + ss, link, new Date().toISOString(), window.credenciais.usuario, obs + " – SS " + ss, (d.itens[n][5] || d.loc || "São Desidério"), ""] };
+  if (arq) try { const pos = await obterPosicao(); item.b64 = await carimbarFoto(arq, pos); } catch (e) { alert("Não consegui ler a foto. Tire de novo."); sspDestravar(btn); return; }
   try {
     if (navigator.onLine === false) throw new Error("offline");
     await ddSubirFoto(item);
@@ -4076,7 +4083,7 @@ async function ddEnviarLink(n, btn) {
   const link = String((document.getElementById("ddl_" + n) || {}).value || "").trim();
   if (!ddLinkValido(link)) { alert("Cole o LINK do Google Maps (começa com https://maps.app.goo.gl/ ou https://www.google.com/maps). Não precisa de latitude e longitude."); return; }
   const arq = ((document.getElementById("ddf_" + n) || {}).files || [])[0] || null;
-  const [, tipoN, matN] = d.itens[n], semFotoOk = !matN && !/LIGACAO NOVA/i.test(tipoN); // 23/11: vazamento/reaterro sem matrícula – foto não é obrigatória
+  const [, tipoN, matN] = d.itens[n], semFotoOk = d.encerrar || (!matN && !/LIGACAO NOVA/i.test(tipoN)); // 23/11: vazamento/reaterro sem matrícula – foto não é obrigatória
   if (!arq && !semFotoOk) { alert("A foto da fachada é obrigatória. Tire a foto do imóvel e envie de novo."); return; }
   await ddGravar(n, link, arq, "informado no painel com foto (a validar)", btn);
 }
@@ -4085,6 +4092,62 @@ async function ddConfirmar(n, inp) {
   const arq = (inp.files || [])[0]; if (!arq) { alert("Tire a foto da fachada para confirmar."); return; }
   const link = (window.ddLinks || {})[n]; if (!link) return;
   await ddGravar(n, link, arq, "confirmada em campo", null);
+}
+// 02/12: SS executadas pelo painel (Catolândia/Mozondó/Buriti/Baianópolis) – débitos para consulta + executada/não executada (vai para EncerrarSS)
+async function ddConfirmarSemFoto(n, btn) {
+  const d = window.ddCache; if (!d || !d.itens[n]) return;
+  const link = (window.ddLinks || {})[n]; if (!link) return;
+  await ddGravar(n, link, null, "confirmada em campo (sem foto)", btn);
+}
+const DD_EXEC = "ddExec";
+function ddExecLocal() { try { return JSON.parse(localStorage.getItem(DD_EXEC) || "{}"); } catch (e) { return {}; } }
+async function ddDadosEncerrar(d) {
+  const cred = { usuario: window.credenciais.usuario, senha: window.credenciais.senha };
+  const exe = ddExecLocal(), deb = {};
+  try {
+    if (!window.ddDebCache) { const r = await chamarApi({ acao: "listar", ...cred, aba: "DebitoMatricula" }); window.ddDebCache = (r && r.dados) || []; }
+    window.ddDebCache.forEach(l => { const m = String(l[0] || "").replace(/^'/, ""); if (m && m !== "matricula") deb[lmNorm(m)] = l; });
+  } catch (e) {}
+  try {
+    const r = await chamarApi({ acao: "listar", ...cred, aba: "EncerrarSS" }), ss = new Set(d.itens.map(x => String(x[0])));
+    ((r && r.dados) || []).forEach(l => { const s = String(l[2] || "").replace(/^'/, ""); if (ss.has(s) && !exe[s]) exe[s] = String(l[5] || "informado").replace(/ – matrícula .*$/, ""); });
+  } catch (e) {}
+  return { deb, exe };
+}
+function ddBlocoDebito(l, tipo) {
+  if (!l) return /CORTE/i.test(tipo) ? `<div class="nota" style="margin-top:6px">Débito: sem informação no painel – confira no SCI/Digiteam.</div>` : "";
+  const g = k => { const i = ["matricula", "contas", "valor_total", "dias_mais_antiga", "referencias", "atualizado_em"].indexOf(k); return l[i] !== undefined ? l[i] : ""; };
+  const n = Number(g("contas")) || 0;
+  return `<div style="background:${n ? "#fee2e2" : "#dcfce7"};border-radius:8px;padding:8px;margin-top:6px;font-size:15px"><b>💰 Débito:</b> ${n ? `${n} conta(s) em aberto · <b>${sspEsc(g("valor_total"))}</b> · a mais antiga com ${sspEsc(g("dias_mais_antiga"))} dias de atraso<br><span style="font-size:13px">Referências: ${sspEsc(g("referencias"))} · posição de ${sspEsc(g("atualizado_em"))}</span>` : "nenhuma conta em aberto (posição de " + sspEsc(g("atualizado_em")) + ")"}</div>`;
+}
+function ddBlocoExec(n, ss, tipo, feito) {
+  if (feito) return `<div style="background:#dcfce7;color:#15803d;border-radius:8px;padding:8px;margin-top:6px;font-weight:bold">✅ Informado: ${sspEsc(feito)}</div>`;
+  if (/CORTE/i.test(tipo)) return `<div style="background:#f1f5f9;border-radius:8px;padding:8px;margin-top:6px"><b>Resultado do corte:</b>
+      <input id="dde_${n}" class="campo" inputmode="numeric" placeholder="Leitura do hidrômetro (obrigatória se cortar)">
+      <button class="acao" style="background:#b91c1c" onclick="ddExecutar(${n}, 'cortado', this)">✂️ Cortado</button>
+      <button class="acao" style="background:#15803d" onclick="ddExecutar(${n}, 'pago', this)">💰 Não cortado – débito pago</button></div>`;
+  return `<div style="background:#f1f5f9;border-radius:8px;padding:8px;margin-top:6px"><b>Resultado do serviço:</b>
+      <textarea id="dde_${n}" class="campo" rows="2" placeholder="Leitura e o que foi feito (ou o motivo, se não executou)"></textarea>
+      <button class="acao" style="background:#15803d" onclick="ddExecutar(${n}, 'exec', this)">✅ Executado</button>
+      <button class="acao" style="background:#b45309" onclick="ddExecutar(${n}, 'nao', this)">❌ Não executado</button></div>`;
+}
+async function ddExecutar(n, res, btn) {
+  const d = window.ddCache; if (!d || !d.itens[n] || (btn && btn.disabled)) return;
+  const [ss, tipo, mat] = d.itens[n], v = String((document.getElementById("dde_" + n) || {}).value || "").trim();
+  let obs;
+  if (res === "cortado") { if (!/^\d+$/.test(v)) { alert("Para informar o corte, digite a leitura do hidrômetro (só números)."); return; } obs = "CORTADO – leitura " + v; }
+  else if (res === "pago") obs = "NÃO CORTADO – débito pago" + (v ? " – leitura " + v : "");
+  else if (res === "exec") { if (!v) { alert("Escreva a leitura e o que foi feito."); return; } obs = "EXECUTADO – " + v; }
+  else { if (!v) { alert("Escreva o motivo de não ter executado."); return; } obs = "NÃO EXECUTADO – " + v; }
+  if (!confirm("SS " + ss + "\n" + obs + "\n\nConfirmar?")) return;
+  sspTravar(btn, "Enviando...");
+  try {
+    const r = await chamarApi({ acao: "gravarVarias", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "EncerrarSS",
+      linhas: [[new Date().toISOString(), window.credenciais.usuario, "'" + ss, tipo, d.itens[n][5] || d.loc || "", obs + (mat ? " – matrícula " + mat : "") + " – pelo painel", "pendente", "", ""]] });
+    if (r && r.erro) throw new Error(r.erro);
+    try { const m = ddExecLocal(); m[ss] = obs; localStorage.setItem(DD_EXEC, JSON.stringify(m)); } catch (e) {}
+  } catch (e) { alert("Não consegui enviar agora. Tente de novo quando tiver internet."); sspDestravar(btn); return; }
+  ddCarregar();
 }
 async function ddEnviarFila() {
   if (window.__ddEnviando || navigator.onLine === false || !window.credenciais) return;
@@ -10961,7 +11024,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "02/12 07h56";
+const VERSAO_PAINEL = "02/12 08h04";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
