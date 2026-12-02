@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 02/12 08h47</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 02/12 08h57</div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
   <button onclick="sairPainel()" style="margin-top:8px;background:#0b5394;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Sair</button>
@@ -4244,9 +4244,12 @@ function ddBlocoExec(n, ss, tipo, feito) {
       <div id="ddk_${n}" style="display:none;margin:6px 0"><input id="dde_${n}" class="campo" inputmode="numeric" placeholder="Leitura do hidrômetro do cliente">
         <button class="acao" style="background:#b91c1c" onclick="ddExecutar(${n}, 'cortado', this)">Enviar corte executado com a leitura</button></div>
       <button class="acao" style="background:#475569" onclick="ddExecutar(${n}, 'pago', this)">❌ Corte não executado</button></div>`;
+  const rev = /REV.*CORT|REVISAO DE LIGACAO CORTADA/i.test(tipo);
   return `<div style="background:#f1f5f9;border-radius:8px;padding:8px;margin-top:6px"><b>Resultado do serviço:</b>
       <textarea id="dde_${n}" class="campo" rows="2" placeholder="Leitura e o que foi feito (ou o motivo, se não executou)"></textarea>
       <button class="acao" style="background:#15803d" onclick="ddExecutar(${n}, 'exec', this)">✅ Executado</button>
+      ${rev ? `<button class="acao" style="background:#0b5394" onclick="ddExecutar(${n}, 'religar', this)">🔁 Não executado – solicitar religação</button>`
+        : `<button class="acao" style="background:#0b5394" onclick="ddExecutar(${n}, 'reabrir', this)">🔁 Não executado – abrir outra SS igual</button>`}
       <button class="acao" style="background:#b45309" onclick="ddExecutar(${n}, 'nao', this)">❌ Não executado</button></div>`;
 }
 // 02/12: antes do resultado, o funcionário tem que conferir a localização (confirmar ou mandar o link certo)
@@ -4270,6 +4273,8 @@ async function ddExecutar(n, res, btn) {
   if (res === "cortado") { if (!/^\d+$/.test(v)) { alert("Digite a leitura do hidrômetro do cliente (só números)."); return; } obs = "CORTE EXECUTADO – leitura " + v; }
   else if (res === "pago") obs = "CORTE NÃO EXECUTADO – débito pago";
   else if (res === "exec") { if (!v) { alert("Escreva a leitura e o que foi feito."); return; } obs = "EXECUTADO – " + v; }
+  else if (res === "religar") { if (!v) { alert("Escreva o motivo de não ter executado (ex.: imóvel fechado, cliente ausente)."); return; } obs = "NÃO EXECUTADO – SOLICITA RELIGAÇÃO – " + v; }
+  else if (res === "reabrir") { if (!v) { alert("Escreva o motivo de não ter executado."); return; } obs = "NÃO EXECUTADO – ABRIR OUTRA SS IGUAL – " + v; }
   else { if (!v) { alert("Escreva o motivo de não ter executado."); return; } obs = "NÃO EXECUTADO – " + v; }
   if (!confirm("SS " + ss + "\n" + obs + "\n\nConfirmar?")) return;
   sspTravar(btn, "Enviando...");
@@ -11168,7 +11173,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "02/12 08h47";
+const VERSAO_PAINEL = "02/12 08h57";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
