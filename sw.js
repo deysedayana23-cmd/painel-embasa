@@ -31,10 +31,17 @@ self.addEventListener("fetch", e => {
     return;
   }
   if (e.request.mode !== "navigate") return;
-  e.respondWith(fetch(e.request).catch(() => new Response(
+  // 02/12: o painel abre sem internet – sempre busca a versão nova; sem sinal, usa a última guardada no celular
+  if (/\/painel-embasa\/(index\.html)?(\?|$)/.test(u)) {
+    e.respondWith(fetch(e.request.url, { cache: "no-store" }).then(resp => { if (resp.ok) { const cp = resp.clone(); caches.open(CACHE_ROTAS).then(c => c.put("index.html", cp)); } return resp; })
+      .catch(() => caches.open(CACHE_ROTAS).then(c => c.match("index.html")).then(r => r || semInternet())));
+    return;
+  }
+  e.respondWith(fetch(e.request).catch(() => semInternet()));
+});
+function semInternet() { return new Response(
     '<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Painel EMBASA</title>' +
     '<body style="font-family:sans-serif;padding:24px;background:#f2f4f7"><h2 style="color:#0b5394">Painel EMBASA</h2>' +
     '<p>Sem internet no momento. Conecte-se e toque em <b>Tentar de novo</b>.</p>' +
     '<button onclick="location.reload()" style="padding:12px 16px;font-size:16px;border:none;border-radius:8px;background:#0b5394;color:#fff">Tentar de novo</button></body>',
-    { headers: { "Content-Type": "text/html; charset=utf-8" } })));
-});
+    { headers: { "Content-Type": "text/html; charset=utf-8" } }); }

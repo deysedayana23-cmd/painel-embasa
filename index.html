@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 02/12 08h24</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 02/12 08h31</div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
   <button onclick="sairPainel()" style="margin-top:8px;background:#0b5394;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Sair</button>
@@ -1503,7 +1503,7 @@ let perfilAtual = "Operador Mozondó (Murilo)";
 let pilha = [];
 
 function init() {
-  carregarQtdUrgentes().then(() => { if (!pilha.length) renderAtual(); });
+  carregarQtdUrgentes().then(() => { if (!pilha.length && !window.__telaAtual) renderAtual(); });
   const sel = document.getElementById("perfil");
   if (window.MODO_GERENTE) {
     sel.innerHTML = PESSOAS.map(([nome, perfil]) => `<option value="${perfil}">${nome}</option>`).join("");
@@ -1521,7 +1521,7 @@ function trocarPerfil() {
   pilha = [];
   window.contagemSS = undefined;
   mostrarMenu(menuDoPerfil(), "Início");
-  if (window.credenciais) carregarQtdUrgentes().then(() => { if (!pilha.length) renderAtual(); });
+  if (window.credenciais) carregarQtdUrgentes().then(() => { if (!pilha.length && !window.__telaAtual) renderAtual(); });
 }
 
 // ===== PRIORIDADES DO DIA (São Desidério). Cada item: dia (AAAA-MM-DD), quem (nomes ou "sd" = todos da localidade) e o serviço =====
@@ -4006,7 +4006,7 @@ async function ddCarregar() {
   const box = document.getElementById("dd_box"); if (!box) return;
   await ddBaixarJson();
   const d = ddDoUsuario(); if (!d) { box.innerHTML = "<p>Nenhuma SS do dia lançada para você no momento.</p>"; return; }
-  ddEnviarFila();
+  ddEnviarFila(); ddEnviarExecFila();
   let base = {};
   try { await lmBaixar(); } catch (e) {}
   try { base = await carregarBaseLocalizacao(); } catch (e) {}
@@ -4015,6 +4015,15 @@ async function ddCarregar() {
   const enc = !!d.encerrar; let deb = {}, exe = {}, cli = {};
   { const r = await ddDadosEncerrar(d); deb = r.deb; exe = enc ? r.exe : {}; }
   try { cli = await mcCarregarBase(); } catch (e) {}
+  // 02/12: guarda no celular só os dados das SS deste funcionário (para consultar sem sinal)
+  try {
+    const mats = d.itens.map(x => String(x[2] || "")).filter(Boolean), salvo = JSON.parse(localStorage.getItem("ddDados") || "{}");
+    const temNovo = mats.some(m => deb[lmNorm(m)] || cli[sspLimpo(m)]);
+    if (temNovo) { const novo = { deb: {}, cli: {} }; mats.forEach(m => { const a = deb[lmNorm(m)], b = cli[sspLimpo(m)]; if (a) novo.deb[lmNorm(m)] = a; if (b) novo.cli[sspLimpo(m)] = b; });
+      localStorage.setItem("ddDados", JSON.stringify(novo)); }
+    else { deb = Object.assign({}, salvo.deb || {}, deb); cli = Object.assign({}, salvo.cli || {}, cli); }
+  } catch (e) {}
+  Object.assign(exe, ddExecLocal());
   const feitas = enc ? d.itens.filter(x => exe[x[0]]).length : d.itens.filter(x => { const k = x[2] ? lmNorm(x[2]) : lmNorm(x[0]); const l = lm[k]; return (l && l[1] && l[4]) || ((window.baseFoto || {})[x[2]] && base[x[2]]); }).length;
   box.innerHTML = `<div class="card" style="margin-bottom:8px;border-left:6px solid ${feitas === d.itens.length ? "#15803d" : "#0b5394"};font-size:17px"><b>${feitas} de ${d.itens.length}</b> ${enc ? "informadas (executada ou não)" : "concluídas (localização + foto da fachada)"}${feitas === d.itens.length ? " – tudo certo! ✅" : ""}</div>` + ddFiltrosHtml(d, exe, enc) + d.itens.map((x, n) => {
     if (!ddPassaFiltro(x, exe)) return "";
@@ -4120,14 +4129,30 @@ async function ddConfirmarSemFoto(n, btn) {
   const link = (window.ddLinks || {})[n]; if (!link) return;
   await ddGravar(n, link, null, "confirmada em campo (sem foto)", btn);
 }
-const DD_EXEC = "ddExec";
+const DD_EXEC = "ddExec", DD_EXEC_FILA = "ddExecFila";
+function ddExecFila() { try { return JSON.parse(localStorage.getItem(DD_EXEC_FILA) || "[]"); } catch (e) { return []; } }
+async function ddEnviarExecFila() {
+  if (window.__ddExecEnviando || !window.credenciais) return;
+  const f = ddExecFila(); if (!f.length) return;
+  window.__ddExecEnviando = true;
+  try {
+    const r = await chamarApi({ acao: "gravarVarias", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "EncerrarSS", linhas: f });
+    if (r && !r.erro) {
+      const resta = ddExecFila().slice(f.length); localStorage.setItem(DD_EXEC_FILA, JSON.stringify(resta));
+      const m = ddExecLocal(); f.forEach(l => { const s = String(l[2]).replace(/^'/, ""); if (m[s]) m[s] = String(m[s]).replace(/^⏳ /, ""); }); localStorage.setItem(DD_EXEC, JSON.stringify(m));
+    }
+  } catch (e) {}
+  window.__ddExecEnviando = false;
+}
+window.addEventListener("online", () => setTimeout(() => { ddEnviarExecFila().then(() => { if (document.getElementById("dd_box")) ddCarregar(); }); }, 4000));
+setInterval(() => { if (ddExecFila().length && navigator.onLine !== false) ddEnviarExecFila(); }, 60000);
 function ddExecLocal() { try { return JSON.parse(localStorage.getItem(DD_EXEC) || "{}"); } catch (e) { return {}; } }
 async function ddDadosEncerrar(d) {
   const cred = { usuario: window.credenciais.usuario, senha: window.credenciais.senha };
   const exe = ddExecLocal(), deb = {};
   try {
-    if (!window.ddDebCache) { const r = await chamarApi({ acao: "listar", ...cred, aba: "DebitoMatricula" }); window.ddDebCache = (r && r.dados) || []; }
-    window.ddDebCache.forEach(l => { const m = String(l[0] || "").replace(/^'/, ""); if (m && m !== "matricula") deb[lmNorm(m)] = l; });
+    if (!window.ddDebCache) { const r = await chamarApi({ acao: "listar", ...cred, aba: "DebitoMatricula" }); if (r && r.dados) window.ddDebCache = r.dados; }
+    (window.ddDebCache || []).forEach(l => { const m = String(l[0] || "").replace(/^'/, ""); if (m && m !== "matricula") deb[lmNorm(m)] = l; });
   } catch (e) {}
   if (d.encerrar) try {
     const r = await chamarApi({ acao: "listar", ...cred, aba: "EncerrarSS" }), ss = new Set(d.itens.map(x => String(x[0])));
@@ -4176,6 +4201,7 @@ function ddBlocoDebito(l, tipo, enc) {
   return `<div style="background:${n ? "#fee2e2" : "#dcfce7"};border-radius:8px;padding:8px;margin-top:6px;font-size:15px"><b>💰 Débito:</b> ${n ? `${n} conta(s) em aberto · total <b>${sspEsc(g("valor_total"))}</b>${lista}<div style="font-size:12px;color:#555">Posição do SCI de ${sspEsc(g("atualizado_em"))}</div>` : "nenhuma conta em aberto (posição de " + sspEsc(g("atualizado_em")) + ")"}</div>`;
 }
 function ddBlocoExec(n, ss, tipo, feito) {
+  if (feito && /^⏳/.test(feito)) return `<div style="background:#e8f1fb;color:#0b5394;border-radius:8px;padding:8px;margin-top:6px;font-weight:bold">⏳ Guardado no celular: ${sspEsc(feito.replace(/^⏳ /, ""))}<div style="font-weight:normal;font-size:13px">Será enviado sozinho quando tiver sinal.</div></div>`;
   if (feito) return `<div style="background:#dcfce7;color:#15803d;border-radius:8px;padding:8px;margin-top:6px;font-weight:bold">✅ Informado: ${sspEsc(feito)}</div>`;
   if (/CORTE/i.test(tipo)) return `<div style="background:#f1f5f9;border-radius:8px;padding:8px;margin-top:6px"><b>Resultado do corte:</b>
       <button class="acao" style="background:#b91c1c" onclick="if (ddLocConferida(${n})) document.getElementById('ddk_${n}').style.display='block'">✅ Corte executado</button>
@@ -4211,12 +4237,12 @@ async function ddExecutar(n, res, btn) {
   else { if (!v) { alert("Escreva o motivo de não ter executado."); return; } obs = "NÃO EXECUTADO – " + v; }
   if (!confirm("SS " + ss + "\n" + obs + "\n\nConfirmar?")) return;
   sspTravar(btn, "Enviando...");
-  try {
-    const r = await chamarApi({ acao: "gravarVarias", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "EncerrarSS",
-      linhas: [[new Date().toISOString(), window.credenciais.usuario, "'" + ss, tipo, d.itens[n][5] || d.loc || "", obs + (mat ? " – matrícula " + mat : "") + " – pelo painel", "pendente", "", ""]] });
-    if (r && r.erro) throw new Error(r.erro);
-    try { const m = ddExecLocal(); m[ss] = obs; localStorage.setItem(DD_EXEC, JSON.stringify(m)); } catch (e) {}
-  } catch (e) { alert("Não consegui enviar agora. Tente de novo quando tiver internet."); sspDestravar(btn); return; }
+  const linha = [new Date().toISOString(), window.credenciais.usuario, "'" + ss, tipo, d.itens[n][5] || d.loc || "", obs + (mat ? " – matrícula " + mat : "") + " – pelo painel", "pendente", "", ""];
+  // 02/12: guarda primeiro no celular; se não tiver sinal, sobe sozinho depois
+  try { const m = ddExecLocal(); m[ss] = "⏳ " + obs; localStorage.setItem(DD_EXEC, JSON.stringify(m)); const f = ddExecFila(); f.push(linha); localStorage.setItem(DD_EXEC_FILA, JSON.stringify(f)); }
+  catch (e) { alert("Não consegui guardar no celular. Tente de novo."); sspDestravar(btn); return; }
+  await ddEnviarExecFila();
+  if (ddExecFila().some(l => l[2] === "'" + ss)) alert("Sem sinal agora. O resultado ficou GUARDADO no celular e será enviado sozinho quando o sinal voltar. Pode seguir para a próxima.");
   ddCarregar();
 }
 async function ddEnviarFila() {
@@ -5470,7 +5496,7 @@ async function mcCarregarBase() {
         sa: iSA >= 0 ? String(l[iSA] || "").trim() : "", si: iSI >= 0 ? String(l[iSI] || "").trim() : "" };
     });
     return (mcBase = base);
-  } catch (e) { return (mcBase = {}); }
+  } catch (e) { return {}; }
 }
 // ficha que aparece ao clicar num ponto do mapa completo
 function mcFicha(p, origem, ll) {
@@ -11106,7 +11132,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "02/12 08h24";
+const VERSAO_PAINEL = "02/12 08h31";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
@@ -11136,7 +11162,7 @@ async function entrar() {
     const perfil = MAPA_PERFIS[res.usuario.perfil];
     if (!perfil) { msg.textContent = "Este perfil ainda não está liberado no painel."; return; }
     window.credenciais = { usuario, senha };
-    try { localStorage.setItem("painelLogin", JSON.stringify({ usuario, senha })); } catch (e) {}
+    try { localStorage.setItem("painelLogin", JSON.stringify({ usuario, senha })); localStorage.setItem("painelLoginInfo", JSON.stringify({ usuario, u: res.usuario })); } catch (e) {}
     perfilAtual = perfil;
     window.MODO_GERENTE = res.usuario.perfil === "gerente";
     window.nomeUsuario = res.usuario.nome;
@@ -11147,6 +11173,20 @@ async function entrar() {
     avisosVincular();
     voltarTelaAposAtualizar();
   } catch (e) {
+    // 02/12: sem sinal – entra com o último login que deu certo neste celular (as SS de hoje ficam guardadas no aparelho)
+    try {
+      const inf = JSON.parse(localStorage.getItem("painelLoginInfo") || "null"), sv = JSON.parse(localStorage.getItem("painelLogin") || "null");
+      if (inf && sv && inf.usuario === usuario && sv.senha === senha && MAPA_PERFIS[inf.u.perfil]) {
+        window.credenciais = { usuario, senha }; perfilAtual = MAPA_PERFIS[inf.u.perfil];
+        window.MODO_GERENTE = inf.u.perfil === "gerente"; window.nomeUsuario = inf.u.nome;
+        window.usuarioLocalidades = String(inf.u.localidades || "").split(",").map(s => s.trim()).filter(Boolean);
+        document.getElementById("perfil").style.display = window.MODO_GERENTE ? "" : "none";
+        document.getElementById("login").style.display = "none";
+        window.semSinal = true; init();
+        setTimeout(() => { if (!voltarTelaAposAtualizar() && (ddDoUsuario() || {}).encerrar) { const k = (window.menuNaTela || []).findIndex(i => i.tela === "despachoDia"); if (k >= 0) abrir(k); } }, 400);
+        return;
+      }
+    } catch (e2) {}
     window.__tentLogin = (window.__tentLogin || 0) + 1;
     if (window.__tentLogin <= 3 && document.getElementById("lg_senha").value) { msg.textContent = "Sinal fraco – tentando entrar de novo…"; setTimeout(entrar, 4000 * window.__tentLogin); return; }
     msg.textContent = "Não consegui conectar. Verifique a internet. (detalhe: " + (e && e.message ? e.message : e) + ")";
@@ -11154,7 +11194,7 @@ async function entrar() {
 }
 function voltarTelaAposAtualizar() {
   let s = null; try { s = JSON.parse(sessionStorage.getItem("voltarTela") || "null"); sessionStorage.removeItem("voltarTela"); } catch (e) {}
-  if (!s || !s.tela || Date.now() - (s.em || 0) > 120000) return;
+  if (!s || !s.tela || Date.now() - (s.em || 0) > 120000) return false;
   if (s.f) window.ddFiltro = s.f;
   setTimeout(() => {
     const k = (window.menuNaTela || []).findIndex(i => i.tela === s.tela);
@@ -11162,6 +11202,7 @@ function voltarTelaAposAtualizar() {
     abrir(k);
     if (s.y) setTimeout(() => window.scrollTo(0, s.y), 2500);
   }, 300);
+  return true;
 }
 // Versão nova do painel: atualiza sozinho (o login fica guardado), mas nunca no meio de um formulário.
 // Confere ao abrir, a cada 3 minutos e sempre que o app volta para a tela.
