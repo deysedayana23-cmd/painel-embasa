@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 02/12 08h04</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 02/12 08h08</div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
   <button onclick="sairPainel()" style="margin-top:8px;background:#0b5394;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Sair</button>
@@ -1835,7 +1835,7 @@ function mostrarMenu(itens, titulo) {
   // 23/11: gerência – Localizações confirmadas em campo
   if (!pilha.length && window.MODO_GERENTE && !emPrevia() && !itens.some(i => i.tela === "locConfirmadas")) itens = [{ nome: "Localizações confirmadas em campo", tela: "locConfirmadas" }, ...itens];
   // 23/11: SS do despacho do dia (Joaquim) – primeiro botão do painel
-  if (!pilha.length && (ddDoUsuario() || (ehAgenteCampo && !(window.MODO_GERENTE && !emPrevia()))) && !itens.some(i => i.tela === "despachoDia")) itens = [{ nome: "📍 Localização das SS de hoje no seu Digiteam", tela: "despachoDia" }, ...itens];
+  if (!pilha.length && (ddDoUsuario() || (ehAgenteCampo && !(window.MODO_GERENTE && !emPrevia()))) && !itens.some(i => i.tela === "despachoDia")) itens = [{ nome: (ddDoUsuario() || {}).encerrar ? "📋 SS de hoje – débitos, localização e resultado" : "📍 Localização das SS de hoje no seu Digiteam", tela: "despachoDia" }, ...itens];
   // 16/11: checklist da moto (quem tem moto) no painel principal; Uso do carro em Outros para todos; gerência vê os checklists em Outros
   if (!pilha.length && !ehLeit && minhaMoto() && !itens.some(i => i.tela === "checklistMoto")) { const k = itens.findIndex(i => i.nome === "Outros"); const c = { nome: "Checklist da moto", tela: "checklistMoto" }; itens = k >= 0 ? [...itens.slice(0, k), c, ...itens.slice(k)] : [...itens, c]; }
   if (!pilha.length) { const out = itens.find(i => i.nome === "Outros" && i.sub); const extra = [...(ehDeyseGer() ? [{ nome: "Zerar SS do app", tela: "zerarSS" }] : []), { nome: "Uso do carro", tela: "usoCarro" }, ...(ehGerLeitura() ? [{ nome: "Checklist das motos", tela: "checklistMoto" }] : [])];
@@ -3982,7 +3982,12 @@ async function ddSubirFoto(item) {
 const ddLinkValido = t => /^https?:\/\/\S*(maps\.app\.goo\.gl|goo\.gl\/maps|google\.[a-z.]+\/maps|maps\.google\.)/i.test(String(t || "").trim());
 Object.assign(TELAS, { despachoDia: () => { setTimeout(ddCarregar, 0); const d = ddDoUsuario();
   return d && d.encerrar ? `<h2>SS de hoje – informe o que foi feito</h2>
-  <div class="nota">${sspEsc(d.data)} · ${d.itens.length} SS. Em cada SS: confira a localização e informe se foi executada. O escritório encerra no SCI.</div>`
+  <div class="nota">${sspEsc(d.data)} · ${d.itens.length} SS. Em cada SS aparece o <b>débito do cliente</b>; confira a localização e informe se foi executada. O escritório encerra no SCI.</div>
+  <div class="card" style="margin-bottom:8px;background:#fff7ed"><b>💰 Consultar débito de uma matrícula</b>
+    <input id="dd_debmat" class="campo" inputmode="numeric" placeholder="Digite a matrícula">
+    <button class="acao" style="background:#b45309" onclick="ddConsultarDebito()">Consultar débito</button>
+    <div id="dd_debres"></div></div>
+  <div id="dd_box">Carregando…</div>`
   : `<h2>Localização das SS de hoje no seu Digiteam</h2>
   ${d ? `<div class="nota">Despacho de ${sspEsc(d.data)} – ${sspEsc(d.turno)} · ${d.itens.length} SS, na ordem do Digiteam.</div>` : ""}
   <div id="dd_box">Carregando…</div>`; } });
@@ -4130,6 +4135,13 @@ function ddBlocoExec(n, ss, tipo, feito) {
       <textarea id="dde_${n}" class="campo" rows="2" placeholder="Leitura e o que foi feito (ou o motivo, se não executou)"></textarea>
       <button class="acao" style="background:#15803d" onclick="ddExecutar(${n}, 'exec', this)">✅ Executado</button>
       <button class="acao" style="background:#b45309" onclick="ddExecutar(${n}, 'nao', this)">❌ Não executado</button></div>`;
+}
+async function ddConsultarDebito() {
+  const m = String((document.getElementById("dd_debmat") || {}).value || "").replace(/\D/g, ""), out = document.getElementById("dd_debres");
+  if (!m) { alert("Digite a matrícula."); return; }
+  out.innerHTML = "Consultando…";
+  const r = await ddDadosEncerrar(window.ddCache || { itens: [] }), l = r.deb[lmNorm(m)];
+  out.innerHTML = l ? ddBlocoDebito(l, "") : `<div class="nota" style="margin-top:6px">Matrícula ${sspEsc(m)} não está na lista de débitos de hoje (só entram as matrículas das SS do dia).</div>`;
 }
 async function ddExecutar(n, res, btn) {
   const d = window.ddCache; if (!d || !d.itens[n] || (btn && btn.disabled)) return;
@@ -11024,7 +11036,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "02/12 08h04";
+const VERSAO_PAINEL = "02/12 08h08";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
