@@ -2125,6 +2125,7 @@ function abrir(i) {
     pilha.push({itens: it.sub, titulo: it.nome});
     mostrarMenu(it.sub, it.nome);
   } else {
+    window.__telaAtual = pilha.length ? null : it.tela; // 02/12: para voltar na mesma tela depois de uma atualização automática
     const app = document.getElementById("app");
     app.innerHTML = `<button class="voltar" onclick="renderAtual()">← Voltar</button>` +
       (TELAS[it.tela] ? TELAS[it.tela]() : "<p>Tela em construção.</p>");
@@ -2196,6 +2197,7 @@ function abrir(i) {
 }
 
 function renderAtual() {
+  window.__telaAtual = null;
   if (pilha.length) {
     const top = pilha[pilha.length-1];
     mostrarMenu(top.itens, top.titulo);
@@ -11143,11 +11145,23 @@ async function entrar() {
     document.getElementById("login").style.display = "none";
     init();
     avisosVincular();
+    voltarTelaAposAtualizar();
   } catch (e) {
     window.__tentLogin = (window.__tentLogin || 0) + 1;
     if (window.__tentLogin <= 3 && document.getElementById("lg_senha").value) { msg.textContent = "Sinal fraco – tentando entrar de novo…"; setTimeout(entrar, 4000 * window.__tentLogin); return; }
     msg.textContent = "Não consegui conectar. Verifique a internet. (detalhe: " + (e && e.message ? e.message : e) + ")";
   }
+}
+function voltarTelaAposAtualizar() {
+  let s = null; try { s = JSON.parse(sessionStorage.getItem("voltarTela") || "null"); sessionStorage.removeItem("voltarTela"); } catch (e) {}
+  if (!s || !s.tela || Date.now() - (s.em || 0) > 120000) return;
+  if (s.f) window.ddFiltro = s.f;
+  setTimeout(() => {
+    const k = (window.menuNaTela || []).findIndex(i => i.tela === s.tela);
+    if (k < 0) return;
+    abrir(k);
+    if (s.y) setTimeout(() => window.scrollTo(0, s.y), 2500);
+  }, 300);
 }
 // Versão nova do painel: atualiza sozinho (o login fica guardado), mas nunca no meio de um formulário.
 // Confere ao abrir, a cada 3 minutos e sempre que o app volta para a tela.
@@ -11161,7 +11175,11 @@ function painelOcupado() {
   }) || Object.keys(window.fotosSsp || {}).some(k => (window.fotosSsp[k] || []).length) || Object.keys(window.fotosPex || {}).some(k => (window.fotosPex[k] || []).length);
 }
 function atualizarQuandoLivre(nova) {
-  if (!painelOcupado()) { location.replace(location.pathname + "?v=" + Date.now()); return; }
+  if (!painelOcupado()) {
+    // 02/12: guarda a tela, a posição e os filtros; depois da atualização volta exatamente onde estava
+    try { sessionStorage.setItem("voltarTela", JSON.stringify({ tela: window.__telaAtual || "", y: window.scrollY || 0, f: window.ddFiltro || null, em: Date.now() })); } catch (e) {}
+    location.replace(location.pathname + "?v=" + Date.now()); return;
+  }
   const b = document.getElementById("avisoAtualizacao");
   if (b) { b.style.display = "block"; b.querySelector("span").textContent = "Versão nova do painel (" + nova + "). Ela entra sozinha quando você terminar o que está fazendo."; }
   clearTimeout(window.__timerVersao); window.__timerVersao = setTimeout(() => atualizarQuandoLivre(nova), 30000);
