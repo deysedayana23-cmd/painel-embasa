@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 02/12 08h21</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 02/12 08h23</div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
   <button onclick="sairPainel()" style="margin-top:8px;background:#0b5394;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Sair</button>
@@ -1882,6 +1882,11 @@ function mostrarMenu(itens, titulo) {
     itens = [{ nome: "Abrir ou encerrar SS", tela: "ssPedido" }, ...itens];
   // 28/11: painel fixo dos 4 digitadores (Igor, Oséias, Alan, Murilo), combinado com a gerente
   if (!pilha.length && ehDigitadorSS() && !(window.MODO_GERENTE && !emPrevia())) itens = menuDigitadorSS(itens);
+  // 02/12: quem executa as SS de hoje pelo painel: a tela nova fica em 1º lugar e substitui "SS pendentes e atrasadas"
+  if (!pilha.length && (ddDoUsuario() || {}).encerrar) {
+    const dd = itens.find(i => i.tela === "despachoDia") || { tela: "despachoDia" };
+    itens = [Object.assign({}, dd, { nome: "📋 SS de hoje – débitos, localização e resultado" }), ...itens.filter(i => i.tela !== "despachoDia" && i.tela !== "ssPendIG")];
+  }
   // 02/12: tela da Deyse enxugada (a pedido dela) – some o que o Claude passou a fazer por ela
   if (!pilha.length && window.MODO_GERENTE && !emPrevia() && identidadeAtual().includes("deyse")) {
     const foraDeyse = ["entregaContas", "ssPendIG", "ssPendTodas", "ligNovaThiago", "servicosUrgentes", "demandasSS", "gerLeitura", "cadMatriculas", "confLocal", "semLocal", "locMatricula"];
@@ -11099,7 +11104,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "02/12 08h21";
+const VERSAO_PAINEL = "02/12 08h23";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
