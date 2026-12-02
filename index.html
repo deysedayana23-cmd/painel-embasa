@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 02/12 08h31</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 02/12 08h46</div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
   <button onclick="sairPainel()" style="margin-top:8px;background:#0b5394;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Sair</button>
@@ -4017,7 +4017,7 @@ async function ddCarregar() {
   try { cli = await mcCarregarBase(); } catch (e) {}
   // 02/12: guarda no celular só os dados das SS deste funcionário (para consultar sem sinal)
   try {
-    const mats = d.itens.map(x => String(x[2] || "")).filter(Boolean), salvo = JSON.parse(localStorage.getItem("ddDados") || "{}");
+    const mats = d.itens.map(x => String(x[2] || x[0] || "")).filter(Boolean), salvo = JSON.parse(localStorage.getItem("ddDados") || "{}");
     const temNovo = mats.some(m => deb[lmNorm(m)] || cli[sspLimpo(m)]);
     if (temNovo) { const novo = { deb: {}, cli: {} }; mats.forEach(m => { const a = deb[lmNorm(m)], b = cli[sspLimpo(m)]; if (a) novo.deb[lmNorm(m)] = a; if (b) novo.cli[sspLimpo(m)] = b; });
       localStorage.setItem("ddDados", JSON.stringify(novo)); }
@@ -4035,7 +4035,7 @@ async function ddCarregar() {
     const pend = fila.some(f => f.mat === k);
     (window.ddLinks = window.ddLinks || {})[n] = linkMapa;
     (window.ddLocOk = window.ddLocOk || {})[n] = !!(confirmado || pend);
-    const fotoObrig = !enc && (!!mat || /LIGACAO NOVA/i.test(tipo));
+    const ehCad = /CADASTRO/i.test(tipo), fotoObrig = ehCad || (!enc && (!!mat || /LIGACAO NOVA/i.test(tipo)));
     const ehConta = /ENTREGA DE CONTAS/i.test(tipo), leitOk = ehConta ? ddLeituraFeita(mat) : "";
     // 02/12: conta retida – o agente informa a leitura real do hidrômetro (vai para a aba LeituraReal, para corrigir a leitura no SCI)
     const blocoLeitura = !ehConta ? "" : leitOk ? `<div style="background:#dcfce7;color:#15803d;border-radius:8px;padding:8px;margin-top:6px;font-weight:bold">✅ Leitura real enviada: ${sspEsc(leitOk)}</div>`
@@ -4044,14 +4044,15 @@ async function ddCarregar() {
           <button class="acao" style="background:#a16207" onclick="ddEnviarLeitura(${n}, this)">Enviar leitura real</button></div>`;
     const campoLink = (txt) => `<div class="nota">No local: abra o Google Maps › toque no ponto azul › Compartilhar › Copiar link, e cole aqui.</div>
           <input id="ddl_${n}" class="campo" placeholder="Cole aqui o link do Google Maps">
+          ${ehCad ? `<input id="ddh_${n}" class="campo" placeholder="Número do hidrômetro (obrigatório)" style="text-transform:uppercase">` : ""}
           <div style="font-size:14px">${fotoObrig ? "<b>Foto da fachada (obrigatória):</b>" : enc ? "<b>Foto da fachada do imóvel (se puder):</b>" : "Foto do local (opcional):"} <input type="file" id="ddf_${n}" accept="image/*" capture="environment"></div>
           <button class="acao" style="background:#0b5394" onclick="ddEnviarLink(${n}, this)">${txt}</button>`;
     return `<div class="card" style="margin-bottom:8px;border-left:6px solid ${confirmado ? "#15803d" : linkMapa ? "#0b5394" : "#b45309"}">
       <b style="font-size:18px">${n + 1}º · ${ehConta ? "Conta retida a entregar" : "SS " + sspEsc(ss)}</b>
       <div style="font-weight:600;color:#0b5394">${sspEsc(tipo)}</div>
       <div style="font-size:15px">Matrícula <b>${sspEsc(mat)}</b> · ${sspEsc(bairro)}</div>
-      ${ddBlocoCliente(deb[lmNorm(mat)] || deb[mat], cli[sspLimpo(String(mat || ""))])}
-      ${ddBlocoDebito(deb[lmNorm(mat)] || deb[mat], tipo, enc)}
+      ${ddBlocoCliente(mat ? deb[lmNorm(mat)] || deb[mat] : deb[lmNorm(ss)], cli[sspLimpo(String(mat || ""))])}
+      ${mat ? ddBlocoDebito(deb[lmNorm(mat)] || deb[mat], tipo, enc) : ""}
       ${pend ? `<div class="nota" style="color:#0b5394">⏳ Localização guardada no celular – será enviada quando tiver internet.</div>`
         : confirmado ? `<div style="background:#dcfce7;color:#15803d;border-radius:8px;padding:8px;margin-top:6px;font-weight:bold">✅ Concluído – localização e foto da fachada enviadas${l && l[2] && /^\d{4}-/.test(l[2]) ? " em " + formatarQuando(l[2]) : ""}</div>
           <a class="acao" style="display:block;text-align:center;text-decoration:none;background:#15803d;margin-top:6px" href="${sspEsc(confirmado)}" target="_blank" rel="noopener">📍 Abrir no Google Maps</a>`
@@ -4063,7 +4064,7 @@ async function ddCarregar() {
           : `<button class="acao" style="background:#15803d" onclick="document.getElementById('ddc_${n}').click()">✅ Está correta – tirar foto da fachada</button>`}
           <button class="acao" style="background:#b45309" onclick="document.getElementById('ddx_${n}').style.display='block'">❌ Não está correta</button>
           <div id="ddx_${n}" style="display:none;margin-top:6px">${campoLink("Enviar a localização certa")}</div></div>`
-        : !mat ? `<div style="background:#fff7ed;border-radius:8px;padding:8px;margin-top:6px"><b>${/LIGACAO NOVA/i.test(tipo) ? "Ligação nova – ainda não tem matrícula. Mande a localização e a foto da fachada do imóvel para a gente cadastrar." : "Esta SS não tem matrícula. Mande a localização do local do serviço."}</b>
+        : !mat ? `<div style="background:#fff7ed;border-radius:8px;padding:8px;margin-top:6px"><b>${/LIGACAO NOVA/i.test(tipo) ? "Ligação nova – ainda não tem matrícula. Mande a localização e a foto da fachada do imóvel para a gente cadastrar." : ehCad ? "Cadastro técnico – mande a localização do imóvel, a foto da fachada e o número do hidrômetro." : "Esta SS não tem matrícula. Mande a localização do local do serviço."}</b>
           ${campoLink("Enviar localização")}</div>`
         : `<div style="background:#fff7ed;border-radius:8px;padding:8px;margin-top:6px"><b>Não temos a localização desta matrícula. Mande aqui o link do Google Maps do imóvel${enc ? " (precisa antes de informar o resultado)" : ""}.</b>
           ${campoLink("Enviar localização")}</div>`}
@@ -4113,9 +4114,11 @@ async function ddEnviarLink(n, btn) {
   const link = String((document.getElementById("ddl_" + n) || {}).value || "").trim();
   if (!ddLinkValido(link)) { alert("Cole o LINK do Google Maps (começa com https://maps.app.goo.gl/ ou https://www.google.com/maps). Não precisa de latitude e longitude."); return; }
   const arq = ((document.getElementById("ddf_" + n) || {}).files || [])[0] || null;
-  const [, tipoN, matN] = d.itens[n], semFotoOk = d.encerrar || (!matN && !/LIGACAO NOVA/i.test(tipoN)); // 23/11: vazamento/reaterro sem matrícula – foto não é obrigatória
+  const [, tipoN, matN] = d.itens[n], ehCadN = /CADASTRO/i.test(tipoN), semFotoOk = !ehCadN && (d.encerrar || (!matN && !/LIGACAO NOVA/i.test(tipoN)));
+  const hdN = String((document.getElementById("ddh_" + n) || {}).value || "").trim().toUpperCase();
+  if (ehCadN && !hdN) { alert("Digite o número do hidrômetro."); return; } // 23/11: vazamento/reaterro sem matrícula – foto não é obrigatória
   if (!arq && !semFotoOk) { alert("A foto da fachada é obrigatória. Tire a foto do imóvel e envie de novo."); return; }
-  await ddGravar(n, link, arq, "informado no painel com foto (a validar)", btn);
+  await ddGravar(n, link, arq, (hdN ? "HD " + hdN + " – " : "") + "informado no painel" + (arq ? " com foto" : "") + " (a validar)", btn);
 }
 async function ddConfirmar(n, inp) {
   const d = window.ddCache; if (!d || !d.itens[n]) return;
@@ -11132,7 +11135,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "02/12 08h31";
+const VERSAO_PAINEL = "02/12 08h46";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
