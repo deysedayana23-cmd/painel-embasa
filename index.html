@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 02/12 08h17</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 02/12 08h21</div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
   <button onclick="sairPainel()" style="margin-top:8px;background:#0b5394;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Sair</button>
@@ -4009,7 +4009,8 @@ async function ddCarregar() {
   { const r = await ddDadosEncerrar(d); deb = r.deb; exe = enc ? r.exe : {}; }
   try { cli = await mcCarregarBase(); } catch (e) {}
   const feitas = enc ? d.itens.filter(x => exe[x[0]]).length : d.itens.filter(x => { const k = x[2] ? lmNorm(x[2]) : lmNorm(x[0]); const l = lm[k]; return (l && l[1] && l[4]) || ((window.baseFoto || {})[x[2]] && base[x[2]]); }).length;
-  box.innerHTML = `<div class="card" style="margin-bottom:8px;border-left:6px solid ${feitas === d.itens.length ? "#15803d" : "#0b5394"};font-size:17px"><b>${feitas} de ${d.itens.length}</b> ${enc ? "informadas (executada ou não)" : "concluídas (localização + foto da fachada)"}${feitas === d.itens.length ? " – tudo certo! ✅" : ""}</div>` + d.itens.map((x, n) => {
+  box.innerHTML = `<div class="card" style="margin-bottom:8px;border-left:6px solid ${feitas === d.itens.length ? "#15803d" : "#0b5394"};font-size:17px"><b>${feitas} de ${d.itens.length}</b> ${enc ? "informadas (executada ou não)" : "concluídas (localização + foto da fachada)"}${feitas === d.itens.length ? " – tudo certo! ✅" : ""}</div>` + ddFiltrosHtml(d, exe, enc) + d.itens.map((x, n) => {
+    if (!ddPassaFiltro(x, exe)) return "";
     const [ss, tipo, mat, bairro, mapa] = x, k = mat ? lmNorm(mat) : lmNorm(ss);
     const l = lm[k], g = base[mat] || base[k], fotoBase = (window.baseFoto || {})[mat] || (window.baseFoto || {})[k];
     // 23/11: matrícula VALIDADA = localização confirmada em campo COM foto da fachada. Sem foto, pede a confirmação.
@@ -4126,6 +4127,29 @@ async function ddDadosEncerrar(d) {
     ((r && r.dados) || []).forEach(l => { const s = String(l[2] || "").replace(/^'/, ""); if (ss.has(s) && !exe[s]) exe[s] = String(l[5] || "informado").replace(/ – matrícula .*$/, ""); });
   } catch (e) {}
   return { deb, exe };
+}
+// 02/12: filtros no topo – tipo de serviço, bairro e (quem executa pelo painel) só as que faltam
+function ddTipoCurto(t) { return String(t || "").replace(/^\d+\s*-\s*/, "").trim(); }
+function ddFiltrosHtml(d, exe, enc) {
+  const f = window.ddFiltro || (window.ddFiltro = { tipo: "", bairro: "", falta: false });
+  const conta = k => { const m = {}; d.itens.forEach(x => { const v = k(x); if (v) m[v] = (m[v] || 0) + 1; }); return Object.keys(m).sort().map(v => [v, m[v]]); };
+  const tipos = conta(x => ddTipoCurto(x[1])), bairros = conta(x => String(x[3] || "").trim());
+  const opt = (lista, sel) => lista.map(([v, q]) => `<option value="${sspEsc(v)}"${v === sel ? " selected" : ""}>${sspEsc(v)} (${q})</option>`).join("");
+  const vis = d.itens.filter(x => ddPassaFiltro(x, exe)).length;
+  return `<div class="card" style="margin-bottom:8px;background:#f1f5f9">
+    <b>Filtrar</b>
+    <select class="campo" onchange="window.ddFiltro.tipo=this.value;ddCarregar()"><option value="">Todos os serviços (${d.itens.length})</option>${opt(tipos, f.tipo)}</select>
+    <select class="campo" onchange="window.ddFiltro.bairro=this.value;ddCarregar()"><option value="">Todos os bairros</option>${opt(bairros, f.bairro)}</select>
+    ${enc ? `<label style="display:block;font-size:16px;margin-top:4px"><input type="checkbox" ${f.falta ? "checked" : ""} onchange="window.ddFiltro.falta=this.checked;ddCarregar()" style="width:22px;height:22px;vertical-align:middle"> Mostrar só as que faltam informar</label>` : ""}
+    ${f.tipo || f.bairro || f.falta ? `<div class="nota" style="margin:4px 0 0">Mostrando ${vis} de ${d.itens.length} · <a href="#" onclick="window.ddFiltro={tipo:'',bairro:'',falta:false};ddCarregar();return false">limpar filtro</a></div>` : ""}
+  </div>`;
+}
+function ddPassaFiltro(x, exe) {
+  const f = window.ddFiltro || {};
+  if (f.tipo && ddTipoCurto(x[1]) !== f.tipo) return false;
+  if (f.bairro && String(x[3] || "").trim() !== f.bairro) return false;
+  if (f.falta && (exe || {})[x[0]]) return false;
+  return true;
 }
 // 02/12: dados do cliente na própria SS (nome, endereço, hidrômetro, telefone) – vêm da planilha (DebitoMatricula ou BaseMatriculas), nunca do repositório
 function ddBlocoCliente(l, b) {
@@ -11075,7 +11099,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "02/12 08h17";
+const VERSAO_PAINEL = "02/12 08h21";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
