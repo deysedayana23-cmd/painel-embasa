@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 02/12 08h46</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 02/12 08h47</div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
   <button onclick="sairPainel()" style="margin-top:8px;background:#0b5394;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Sair</button>
@@ -4006,7 +4006,7 @@ async function ddCarregar() {
   const box = document.getElementById("dd_box"); if (!box) return;
   await ddBaixarJson();
   const d = ddDoUsuario(); if (!d) { box.innerHTML = "<p>Nenhuma SS do dia lançada para você no momento.</p>"; return; }
-  ddEnviarFila(); ddEnviarExecFila();
+  ddEnviarFila(); ddEnviarExecFila(); ddEnviarTelFila();
   let base = {};
   try { await lmBaixar(); } catch (e) {}
   try { base = await carregarBaseLocalizacao(); } catch (e) {}
@@ -4052,6 +4052,7 @@ async function ddCarregar() {
       <div style="font-weight:600;color:#0b5394">${sspEsc(tipo)}</div>
       <div style="font-size:15px">Matrícula <b>${sspEsc(mat)}</b> · ${sspEsc(bairro)}</div>
       ${ddBlocoCliente(mat ? deb[lmNorm(mat)] || deb[mat] : deb[lmNorm(ss)], cli[sspLimpo(String(mat || ""))])}
+      ${ddBlocoTelefone(n, ss)}
       ${mat ? ddBlocoDebito(deb[lmNorm(mat)] || deb[mat], tipo, enc) : ""}
       ${pend ? `<div class="nota" style="color:#0b5394">⏳ Localização guardada no celular – será enviada quando tiver internet.</div>`
         : confirmado ? `<div style="background:#dcfce7;color:#15803d;border-radius:8px;padding:8px;margin-top:6px;font-weight:bold">✅ Concluído – localização e foto da fachada enviadas${l && l[2] && /^\d{4}-/.test(l[2]) ? " em " + formatarQuando(l[2]) : ""}</div>
@@ -4147,7 +4148,7 @@ async function ddEnviarExecFila() {
   } catch (e) {}
   window.__ddExecEnviando = false;
 }
-window.addEventListener("online", () => setTimeout(() => { ddEnviarExecFila().then(() => { if (document.getElementById("dd_box")) ddCarregar(); }); }, 4000));
+window.addEventListener("online", () => setTimeout(() => { ddEnviarTelFila(); ddEnviarExecFila().then(() => { if (document.getElementById("dd_box")) ddCarregar(); }); }, 4000));
 setInterval(() => { if (ddExecFila().length && navigator.onLine !== false) ddEnviarExecFila(); }, 60000);
 function ddExecLocal() { try { return JSON.parse(localStorage.getItem(DD_EXEC) || "{}"); } catch (e) { return {}; } }
 async function ddDadosEncerrar(d) {
@@ -4185,6 +4186,38 @@ function ddPassaFiltro(x, exe) {
   if (f.bairro && String(x[3] || "").trim() !== f.bairro) return false;
   if (f.falta && (exe || {})[x[0]]) return false;
   return true;
+}
+// 02/12: o funcionário pode informar o telefone novo do cliente (aba TelefoneCliente); o Claude atualiza no SCI
+const DD_TEL = "ddTel", DD_TEL_FILA = "ddTelFila";
+function ddTelLocal() { try { return JSON.parse(localStorage.getItem(DD_TEL) || "{}"); } catch (e) { return {}; } }
+function ddTelFila() { try { return JSON.parse(localStorage.getItem(DD_TEL_FILA) || "[]"); } catch (e) { return []; } }
+function ddBlocoTelefone(n, ss) {
+  const t = ddTelLocal()[ss];
+  if (t) return `<div style="font-size:14px;color:#15803d;margin-top:4px">📞 Telefone novo informado: <b>${sspEsc(t)}</b></div>`;
+  return `<div style="margin-top:4px"><a href="#" style="font-size:15px" onclick="document.getElementById('ddt_${n}').style.display='block';this.style.display='none';return false">📞 Atualizar telefone do cliente</a>
+    <div id="ddt_${n}" style="display:none;margin-top:4px"><input id="ddtv_${n}" class="campo" inputmode="tel" placeholder="Telefone do cliente com DDD, ex.: 77 99999-9999">
+      <button class="acao" style="background:#0b5394" onclick="ddEnviarTelefone(${n}, this)">Enviar telefone</button></div></div>`;
+}
+async function ddEnviarTelFila() {
+  if (window.__ddTelEnviando || !window.credenciais) return;
+  const f = ddTelFila(); if (!f.length) return;
+  window.__ddTelEnviando = true;
+  try { const r = await chamarApi({ acao: "gravarVarias", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "TelefoneCliente", linhas: f });
+    if (r && !r.erro) localStorage.setItem(DD_TEL_FILA, JSON.stringify(ddTelFila().slice(f.length))); } catch (e) {}
+  window.__ddTelEnviando = false;
+}
+async function ddEnviarTelefone(n, btn) {
+  const d = window.ddCache; if (!d || !d.itens[n] || (btn && btn.disabled)) return;
+  const [ss, , mat] = d.itens[n], v = String((document.getElementById("ddtv_" + n) || {}).value || "").trim(), dig = v.replace(/\D/g, "");
+  if (dig.length < 10 || dig.length > 11) { alert("Digite o telefone com DDD (10 ou 11 números), ex.: 77 99999-9999."); return; }
+  const fmt = "(" + dig.slice(0, 2) + ") " + dig.slice(2, dig.length - 4) + "-" + dig.slice(-4);
+  sspTravar(btn, "Enviando...");
+  try { const f = ddTelFila(); f.push([new Date().toISOString(), window.credenciais.usuario, mat ? "'" + mat : "", "'" + ss, fmt, "", "pendente", ""]); localStorage.setItem(DD_TEL_FILA, JSON.stringify(f));
+    const m = ddTelLocal(); m[ss] = fmt; localStorage.setItem(DD_TEL, JSON.stringify(m)); }
+  catch (e) { alert("Não consegui guardar. Tente de novo."); sspDestravar(btn); return; }
+  await ddEnviarTelFila();
+  alert(ddTelFila().length ? "Sem sinal agora. O telefone ficou guardado no celular e será enviado sozinho." : "Telefone enviado. Obrigado!");
+  ddCarregar();
 }
 // 02/12: dados do cliente na própria SS (nome, endereço, hidrômetro, telefone) – vêm da planilha (DebitoMatricula ou BaseMatriculas), nunca do repositório
 function ddBlocoCliente(l, b) {
@@ -11135,7 +11168,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "02/12 08h46";
+const VERSAO_PAINEL = "02/12 08h47";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
