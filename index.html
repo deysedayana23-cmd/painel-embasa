@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 02/12 08h09</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 02/12 08h17</div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
   <button onclick="sairPainel()" style="margin-top:8px;background:#0b5394;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Sair</button>
@@ -1882,6 +1882,14 @@ function mostrarMenu(itens, titulo) {
     itens = [{ nome: "Abrir ou encerrar SS", tela: "ssPedido" }, ...itens];
   // 28/11: painel fixo dos 4 digitadores (Igor, Oséias, Alan, Murilo), combinado com a gerente
   if (!pilha.length && ehDigitadorSS() && !(window.MODO_GERENTE && !emPrevia())) itens = menuDigitadorSS(itens);
+  // 02/12: tela da Deyse enxugada (a pedido dela) – some o que o Claude passou a fazer por ela
+  if (!pilha.length && window.MODO_GERENTE && !emPrevia() && identidadeAtual().includes("deyse")) {
+    const foraDeyse = ["entregaContas", "ssPendIG", "ssPendTodas", "ligNovaThiago", "servicosUrgentes", "demandasSS", "gerLeitura", "cadMatriculas", "confLocal", "semLocal", "locMatricula"];
+    const tira = i => i && (foraDeyse.includes(i.tela) || i.urgente);
+    itens = itens.filter(i => !tira(i)).map(i => i.sub ? Object.assign({}, i, { sub: i.sub.filter(j => !tira(j)) }) : i);
+  }
+  if (!pilha.length) itens = itens.map(i => i.tela === "roteiroLiberado" ? Object.assign({}, i, { nome: "Liberar roteiro de impressão (" + (window.riQtd === undefined ? "…" : window.riQtd) + ")" }) : i);
+  if (!pilha.length && itens.some(i => i.tela === "roteiroLiberado")) setTimeout(riContar, 0);
   window.menuNaTela = itens; // a lista exatamente como aparece na tela (abrir(i) usa esta lista)
   const app = document.getElementById("app");
   let html = "";
@@ -3983,10 +3991,6 @@ const ddLinkValido = t => /^https?:\/\/\S*(maps\.app\.goo\.gl|goo\.gl\/maps|goog
 Object.assign(TELAS, { despachoDia: () => { setTimeout(ddCarregar, 0); const d = ddDoUsuario();
   return d && d.encerrar ? `<h2>SS de hoje – informe o que foi feito</h2>
   <div class="nota">${sspEsc(d.data)} · ${d.itens.length} SS. Em cada SS aparece o <b>débito do cliente</b>; confira a localização e informe se foi executada. O escritório encerra no SCI.</div>
-  <div class="card" style="margin-bottom:8px;background:#fff7ed"><b>💰 Consultar débito de uma matrícula</b>
-    <input id="dd_debmat" class="campo" inputmode="numeric" placeholder="Digite a matrícula">
-    <button class="acao" style="background:#b45309" onclick="ddConsultarDebito()">Consultar débito</button>
-    <div id="dd_debres"></div></div>
   <div id="dd_box">Carregando…</div>`
   : `<h2>Localização das SS de hoje no seu Digiteam</h2>
   ${d ? `<div class="nota">Despacho de ${sspEsc(d.data)} – ${sspEsc(d.turno)} · ${d.itens.length} SS, na ordem do Digiteam.</div>` : ""}
@@ -4001,8 +4005,9 @@ async function ddCarregar() {
   try { base = await carregarBaseLocalizacao(); } catch (e) {}
   const c = lmCache(), lm = (c && c.m) || {}, fila = ddFila();
   window.ddCache = d;
-  const enc = !!d.encerrar; let deb = {}, exe = {};
-  if (enc) { const r = await ddDadosEncerrar(d); deb = r.deb; exe = r.exe; }
+  const enc = !!d.encerrar; let deb = {}, exe = {}, cli = {};
+  { const r = await ddDadosEncerrar(d); deb = r.deb; exe = enc ? r.exe : {}; }
+  try { cli = await mcCarregarBase(); } catch (e) {}
   const feitas = enc ? d.itens.filter(x => exe[x[0]]).length : d.itens.filter(x => { const k = x[2] ? lmNorm(x[2]) : lmNorm(x[0]); const l = lm[k]; return (l && l[1] && l[4]) || ((window.baseFoto || {})[x[2]] && base[x[2]]); }).length;
   box.innerHTML = `<div class="card" style="margin-bottom:8px;border-left:6px solid ${feitas === d.itens.length ? "#15803d" : "#0b5394"};font-size:17px"><b>${feitas} de ${d.itens.length}</b> ${enc ? "informadas (executada ou não)" : "concluídas (localização + foto da fachada)"}${feitas === d.itens.length ? " – tudo certo! ✅" : ""}</div>` + d.itens.map((x, n) => {
     const [ss, tipo, mat, bairro, mapa] = x, k = mat ? lmNorm(mat) : lmNorm(ss);
@@ -4028,6 +4033,8 @@ async function ddCarregar() {
       <b style="font-size:18px">${n + 1}º · ${ehConta ? "Conta retida a entregar" : "SS " + sspEsc(ss)}</b>
       <div style="font-weight:600;color:#0b5394">${sspEsc(tipo)}</div>
       <div style="font-size:15px">Matrícula <b>${sspEsc(mat)}</b> · ${sspEsc(bairro)}</div>
+      ${ddBlocoCliente(deb[lmNorm(mat)] || deb[mat], cli[sspLimpo(String(mat || ""))])}
+      ${ddBlocoDebito(deb[lmNorm(mat)] || deb[mat], tipo, enc)}
       ${pend ? `<div class="nota" style="color:#0b5394">⏳ Localização guardada no celular – será enviada quando tiver internet.</div>`
         : confirmado ? `<div style="background:#dcfce7;color:#15803d;border-radius:8px;padding:8px;margin-top:6px;font-weight:bold">✅ Concluído – localização e foto da fachada enviadas${l && l[2] && /^\d{4}-/.test(l[2]) ? " em " + formatarQuando(l[2]) : ""}</div>
           <a class="acao" style="display:block;text-align:center;text-decoration:none;background:#15803d;margin-top:6px" href="${sspEsc(confirmado)}" target="_blank" rel="noopener">📍 Abrir no Google Maps</a>`
@@ -4044,7 +4051,7 @@ async function ddCarregar() {
         : `<div style="background:#fff7ed;border-radius:8px;padding:8px;margin-top:6px"><b>Não temos a localização desta matrícula. Mande aqui o link do Google Maps do imóvel${enc ? " (precisa antes de informar o resultado)" : ""}.</b>
           ${campoLink("Enviar localização")}</div>`}
       ${blocoLeitura}
-      ${enc ? ddBlocoDebito(deb[lmNorm(mat)] || deb[mat], tipo) + ddBlocoExec(n, ss, tipo, exe[ss]) : ""}
+      ${enc ? ddBlocoExec(n, ss, tipo, exe[ss]) : ""}
     </div>`; }).join("");
 }
 async function ddGravar(n, link, arq, obs, btn) {
@@ -4114,17 +4121,28 @@ async function ddDadosEncerrar(d) {
     if (!window.ddDebCache) { const r = await chamarApi({ acao: "listar", ...cred, aba: "DebitoMatricula" }); window.ddDebCache = (r && r.dados) || []; }
     window.ddDebCache.forEach(l => { const m = String(l[0] || "").replace(/^'/, ""); if (m && m !== "matricula") deb[lmNorm(m)] = l; });
   } catch (e) {}
-  try {
+  if (d.encerrar) try {
     const r = await chamarApi({ acao: "listar", ...cred, aba: "EncerrarSS" }), ss = new Set(d.itens.map(x => String(x[0])));
     ((r && r.dados) || []).forEach(l => { const s = String(l[2] || "").replace(/^'/, ""); if (ss.has(s) && !exe[s]) exe[s] = String(l[5] || "informado").replace(/ – matrícula .*$/, ""); });
   } catch (e) {}
   return { deb, exe };
 }
-function ddBlocoDebito(l, tipo) {
-  if (!l) return /CORTE/i.test(tipo) ? `<div class="nota" style="margin-top:6px">Débito: sem informação no painel – confira no SCI/Digiteam.</div>` : "";
+// 02/12: dados do cliente na própria SS (nome, endereço, hidrômetro, telefone) – vêm da planilha (DebitoMatricula ou BaseMatriculas), nunca do repositório
+function ddBlocoCliente(l, b) {
+  l = l || []; b = b || {};
+  const nome = l[7] || b.n, end = l[8] || [b.e, b.b].filter(Boolean).join(" – "), hid = l[9] || b.h, tel = l[10] || b.t;
+  if (!nome && !end && !hid && !tel) return "";
+  const li = (r, v) => v ? `<div><span style="color:#555">${r}:</span> <b>${sspEsc(String(v))}</b></div>` : "";
+  const telLink = tel ? `<div><span style="color:#555">Telefone:</span> <a href="tel:${sspEsc(String(tel).replace(/\D/g, ""))}"><b>${sspEsc(String(tel))}</b></a></div>` : "";
+  return `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px;margin-top:6px;font-size:15px;line-height:1.4">${li("Cliente", nome)}${li("Endereço", end)}${li("Hidrômetro", hid)}${telLink}</div>`;
+}
+function ddBlocoDebito(l, tipo, enc) {
+  if (!l || l[1] === undefined || l[1] === "") return enc && /CORTE/i.test(tipo) ? `<div class="nota" style="margin-top:6px">Débito: sem informação no painel – confira no SCI/Digiteam.</div>` : "";
   const g = k => { const i = ["matricula", "contas", "valor_total", "dias_mais_antiga", "referencias", "atualizado_em"].indexOf(k); return l[i] !== undefined ? l[i] : ""; };
   const n = Number(g("contas")) || 0;
-  return `<div style="background:${n ? "#fee2e2" : "#dcfce7"};border-radius:8px;padding:8px;margin-top:6px;font-size:15px"><b>💰 Débito:</b> ${n ? `${n} conta(s) em aberto · <b>${sspEsc(g("valor_total"))}</b> · a mais antiga com ${sspEsc(g("dias_mais_antiga"))} dias de atraso<br><span style="font-size:13px">Referências: ${sspEsc(g("referencias"))} · posição de ${sspEsc(g("atualizado_em"))}</span>` : "nenhuma conta em aberto (posição de " + sspEsc(g("atualizado_em")) + ")"}</div>`;
+  const refs = String(l[6] || "").split("·").map(s => s.trim()).filter(Boolean);
+  const lista = refs.length ? `<table style="font-size:15px;margin-top:4px">${refs.map(r => { const [ref, val] = r.split(/:\s*/); return `<tr><td style="padding-right:14px">Ref. <b>${sspEsc(ref)}</b></td><td><b>${sspEsc(val || "")}</b></td></tr>`; }).join("")}</table>` : `<div style="font-size:13px">Referências: ${sspEsc(g("referencias"))}</div>`;
+  return `<div style="background:${n ? "#fee2e2" : "#dcfce7"};border-radius:8px;padding:8px;margin-top:6px;font-size:15px"><b>💰 Débito:</b> ${n ? `${n} conta(s) em aberto · total <b>${sspEsc(g("valor_total"))}</b>${lista}<div style="font-size:12px;color:#555">Posição do SCI de ${sspEsc(g("atualizado_em"))}</div>` : "nenhuma conta em aberto (posição de " + sspEsc(g("atualizado_em")) + ")"}</div>`;
 }
 function ddBlocoExec(n, ss, tipo, feito) {
   if (feito) return `<div style="background:#dcfce7;color:#15803d;border-radius:8px;padding:8px;margin-top:6px;font-weight:bold">✅ Informado: ${sspEsc(feito)}</div>`;
@@ -4947,6 +4965,18 @@ Object.assign(TELAS, { vazPedido: () => vazTela() });
 // Grava o evento "impressao_liberada" na aba LeituraEventos, que é o que faz a Rotina do mês do
 // Sinval mudar de fase, e manda também o aviso nas demandas urgentes dele.
 function riPodeVer() { return (window.MODO_GERENTE && !emPrevia()) || identidadeAtual().includes("deyse"); }
+// 02/12: quantos grupos estão esperando a gerência liberar o roteiro (leitura já descarregada pelo Sinval)
+async function riContar() {
+  if (window.__riContando) return; window.__riContando = true;
+  try {
+    const ev = await leitListar("LeituraEventos"), vistos = {}; let n = 0;
+    leitCiclos().forEach(c => { if (vistos[c[0]]) return; const st = leitEtapas(ev, c[0], c[1]), ps = leitPasso(st, c[0]);
+      if (ps < 5 || leitDias(c[3]) >= 0) { vistos[c[0]] = 1; if (ps >= 2 && ps < 3) n++; } });
+    window.riQtd = n;
+    document.querySelectorAll("button").forEach(b => { if (/Liberar roteiro de impressão/.test(b.textContent)) b.innerHTML = b.innerHTML.replace(/\((…|\d+)\)/, "(" + n + ")"); });
+  } catch (e) {}
+  window.__riContando = false;
+}
 // as opções são os ciclos do cronograma (grupo + referência), para bater exatamente com a Rotina do mês
 function riOpcoes() {
   return leitCiclos().map(c => { const g = c[0], ref = c[1];
@@ -5397,7 +5427,7 @@ async function mcCarregarBase() {
     const ach = re => cab.findIndex(c => re.test(c));
     const iM = ach(/^matric/), iN = ach(/^(nome|cliente|razaosocial)/), iH = ach(/hidrom|^hd$/),
       iL = ach(/^(logradouro|endereco|rua)/), iNum = ach(/^(numerodoimovel|numero|num|porta)$/),
-      iB = ach(/^bairro/), iSA = ach(/^(sitagua|situacaoagua|sitdaagua)/), iSI = ach(/^(situacaodoimovel|sitimovel|sitdoimovel)/);
+      iB = ach(/^bairro/), iT = ach(/^(telefone|fone|celular)/), iSA = ach(/^(sitagua|situacaoagua|sitdaagua)/), iSI = ach(/^(situacaodoimovel|sitimovel|sitdoimovel)/);
     if (iM < 0) return (mcBase = {});
     const base = {};
     r.dados.slice(1).forEach(l => {
@@ -5405,7 +5435,7 @@ async function mcCarregarBase() {
       const num = iNum >= 0 ? String(l[iNum] || "").trim() : "";
       base[m] = { n: iN >= 0 ? String(l[iN] || "").trim() : "",
         e: (iL >= 0 ? String(l[iL] || "").trim() : "") + (num && num !== "0" ? ", " + num : ""),
-        b: iB >= 0 ? String(l[iB] || "").trim() : "", h: iH >= 0 ? String(l[iH] || "").trim() : "",
+        b: iB >= 0 ? String(l[iB] || "").trim() : "", h: iH >= 0 ? String(l[iH] || "").trim() : "", t: iT >= 0 ? String(l[iT] || "").trim() : "",
         sa: iSA >= 0 ? String(l[iSA] || "").trim() : "", si: iSI >= 0 ? String(l[iSI] || "").trim() : "" };
     });
     return (mcBase = base);
@@ -11045,7 +11075,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "02/12 08h09";
+const VERSAO_PAINEL = "02/12 08h17";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
