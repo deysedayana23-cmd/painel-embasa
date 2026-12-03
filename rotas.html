@@ -288,8 +288,12 @@ function ultCache() { try { return JSON.parse(localStorage.getItem(ULT_CHAVE) ||
 const ultNorm = v => String(v == null ? "" : v).toUpperCase().replace(/[^0-9A-Z]/g, "").replace(/^0+(?=\d)/, "");
 async function ultBaixar(listar) {
   if (navigator.onLine === false) return ultCache();
-  try { const d = await listar("UltimaLeitura"); if (!d || !d.length) return ultCache();
-    const c = { em: new Date().toISOString(), dados: d.slice(1).filter(l => l[0] !== "" && l[0] != null) };
+  try { let d = null; try { d = await listar("UltimaLeitura"); } catch (e) {}
+    let dados = d && d.length > 1 ? d.slice(1).filter(l => l[0] !== "" && l[0] != null) : [];
+    // 03/12: lista do SCI (Consulta Avançada de Matrículas) publicada junto com o painel
+    if (!dados.length) { const j = await (await fetch("ultima_leitura.json?v=" + Date.now(), { cache: "no-store" })).json(); dados = j.dados || []; }
+    if (!dados.length) return ultCache();
+    const c = { em: new Date().toISOString(), dados };
     try { localStorage.setItem(ULT_CHAVE, JSON.stringify(c)); } catch (e) {} return c; } catch (e) { return ultCache(); }
 }
 function ultDataTxt(v) { if (!v) return ""; const s = String(v); const m = s.match(/^(\d{4})-(\d\d)-(\d\d)/); if (m) { const d = new Date(s); if (!isNaN(d)) return d.toLocaleDateString("pt-BR"); return m[3] + "/" + m[2] + "/" + m[1]; } return s; }
@@ -300,12 +304,11 @@ function ultBuscar(q) {
 function ultHtml(q) {
   const c = ultCache(), esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, x => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[x]));
   if (!c || !c.dados.length) return `<div style="color:#b45309">A lista de leituras ainda não foi carregada neste celular. Abra uma vez com internet.</div>`;
-  if (!String(q || "").trim()) return `<div style="color:#555;font-size:14px">${c.dados.length} matrículas guardadas no celular · atualizado em ${new Date(c.em).toLocaleString("pt-BR").slice(0, 17)}</div>`;
+  if (!String(q || "").trim()) return "";
   const r = ultBuscar(q);
-  if (!r.length) return `<div style="color:#b00020;font-weight:bold">Matrícula não encontrada na lista.</div>`;
-  return r.map(l => `<div style="padding:10px;border-radius:10px;background:#eef4fb;margin-top:6px"><div style="font-size:15px">Matrícula <b>${esc(l[0])}</b>${l[5] ? " · HD " + esc(l[5]) : ""}</div>
-    <div style="font-size:26px;font-weight:800;color:#0b5394">${esc(l[1])}</div><div style="font-size:14px">última leitura${l[2] ? " em " + esc(ultDataTxt(l[2])) : ""}${l[7] ? " · ref. " + esc(l[7]) : ""}</div>
-    <div style="font-size:13px;color:#555">${[l[3] && "grupo " + esc(l[3]), l[4] && "rota " + esc(l[4]), l[6] && esc(l[6])].filter(Boolean).join(" · ")}</div></div>`).join("");
+  if (!r.length) return `<div style="color:#b00020;font-weight:bold">Matrícula não encontrada.</div>`;
+  // 03/12: mostra somente a leitura
+  return r.map(l => `<div style="padding:10px;border-radius:10px;background:#eef4fb;margin-top:6px;text-align:center"><div style="font-size:34px;font-weight:800;color:#0b5394">${String(l[1] == null ? "" : l[1]).trim() !== "" ? esc(l[1]) : "—"}</div></div>`).join("");
 }
 const ultListar = async aba => { if (!LOGIN) return null; const r = await api({ acao: "listar", usuario: LOGIN.usuario, senha: LOGIN.senha, aba }); return r.erro ? null : r.dados; };
 ultBaixar(ultListar);
