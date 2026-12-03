@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 03/12 08h04</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 03/12 09h18</div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
   <button onclick="sairPainel()" style="margin-top:8px;background:#0b5394;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Sair</button>
@@ -4167,7 +4167,7 @@ async function ddDadosEncerrar(d) {
 // 02/12: filtros no topo – tipo de serviço, bairro e (quem executa pelo painel) só as que faltam
 function ddTipoCurto(t) { return String(t || "").replace(/^\d+\s*-\s*/, "").trim(); }
 function ddFiltrosHtml(d, exe, enc) {
-  const f = window.ddFiltro || (window.ddFiltro = { tipo: "", bairro: "", falta: false });
+  const f = window.ddFiltro || (window.ddFiltro = { tipo: "", bairro: "", falta: false }); f.falta = false;
   const conta = k => { const m = {}; d.itens.forEach(x => { const v = k(x); if (v) m[v] = (m[v] || 0) + 1; }); return Object.keys(m).sort().map(v => [v, m[v]]); };
   const tipos = conta(x => ddTipoCurto(x[1])), bairros = conta(x => String(x[3] || "").trim());
   const opt = (lista, sel) => lista.map(([v, q]) => `<option value="${sspEsc(v)}"${v === sel ? " selected" : ""}>${sspEsc(v)} (${q})</option>`).join("");
@@ -4176,15 +4176,14 @@ function ddFiltrosHtml(d, exe, enc) {
     <b>Filtrar</b>
     <select class="campo" onchange="window.ddFiltro.tipo=this.value;ddCarregar()"><option value="">Todos os serviços (${d.itens.length})</option>${opt(tipos, f.tipo)}</select>
     <select class="campo" onchange="window.ddFiltro.bairro=this.value;ddCarregar()"><option value="">Todos os bairros</option>${opt(bairros, f.bairro)}</select>
-    ${enc ? `<label style="display:block;font-size:16px;margin-top:4px"><input type="checkbox" ${f.falta ? "checked" : ""} onchange="window.ddFiltro.falta=this.checked;ddCarregar()" style="width:22px;height:22px;vertical-align:middle"> Mostrar só as que faltam informar</label>` : ""}
-    ${f.tipo || f.bairro || f.falta ? `<div class="nota" style="margin:4px 0 0">Mostrando ${vis} de ${d.itens.length} · <a href="#" onclick="window.ddFiltro={tipo:'',bairro:'',falta:false};ddCarregar();return false">limpar filtro</a></div>` : ""}
+    <!-- 03/12: caixinha "só as que faltam" removida; o filtro de serviço/bairro atualiza sozinho -->
+    ${f.tipo || f.bairro ? `<div class="nota" style="margin:4px 0 0">Mostrando ${vis} de ${d.itens.length} · <a href="#" onclick="window.ddFiltro={tipo:'',bairro:'',falta:false};ddCarregar();return false">limpar filtro</a></div>` : ""}
   </div>`;
 }
 function ddPassaFiltro(x, exe) {
   const f = window.ddFiltro || {};
   if (f.tipo && ddTipoCurto(x[1]) !== f.tipo) return false;
   if (f.bairro && String(x[3] || "").trim() !== f.bairro) return false;
-  if (f.falta && (exe || {})[x[0]]) return false;
   return true;
 }
 // 02/12: o funcionário pode informar o telefone novo do cliente (aba TelefoneCliente); o Claude atualiza no SCI
@@ -11173,7 +11172,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "03/12 08h04";
+const VERSAO_PAINEL = "03/12 09h18";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
