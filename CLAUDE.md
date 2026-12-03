@@ -1,6 +1,7 @@
 # Painel EMBASA – instruções para o Claude
 
 Leia este arquivo inteiro antes de qualquer alteração. Ele vale para qualquer conta/sessão do Claude.
+Para encerrar SS no SCI e montar a lista "SS de hoje", leia também PASSAGEM_SCI.md.
 
 ## Regra número 1: sincronizar antes e publicar logo depois
 Este painel é alterado a partir de MAIS DE UMA conta do Claude. Por isso:
