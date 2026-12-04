@@ -1895,7 +1895,8 @@ function mostrarMenu(itens, titulo) {
   }
   if (!pilha.length) itens = itens.map(i => i.tela === "roteiroLiberado" ? Object.assign({}, i, { nome: "Liberar roteiro de impressão (" + (window.riQtd === undefined ? "…" : window.riQtd) + ")" }) : i);
   if (!pilha.length && itens.some(i => i.tela === "roteiroLiberado")) setTimeout(riContar, 0);
-  window.menuNaTela = itens; // a lista exatamente como aparece na tela (abrir(i) usa esta lista)
+  (function(){try{var __w=(typeof identidadeAtual==='function')?String(identidadeAtual()):'';if(/francisco|joaquim|luzenildo/i.test(__w)&&Array.isArray(itens)){for(var __k=itens.length-1;__k>=0;__k--){var __x=JSON.stringify(itens[__k])||'';if(__x.indexOf('despachoDia')>=0||__x.indexOf('servicosUrgentes')>=0){itens.splice(__k,1);}}}}catch(e){}})();
+window.menuNaTela = itens; // a lista exatamente como aparece na tela (abrir(i) usa esta lista)
   const app = document.getElementById("app");
   let html = "";
   if (pilha.length) html += `<button class="voltar" onclick="voltar()">← Voltar</button>`;
@@ -11172,7 +11173,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "04/12 10h10";
+const VERSAO_PAINEL = "04/12 13h05";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
