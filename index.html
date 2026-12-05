@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 05/12 20h12</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 05/12 20h50</div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
   <button onclick="sairPainel()" style="margin-top:8px;background:#0b5394;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Sair</button>
@@ -5525,13 +5525,13 @@ async function mcCarregarBase() {
     const ach = re => cab.findIndex(c => re.test(c));
     const iM = ach(/^matric/), iN = ach(/^(nome|cliente|razaosocial)/), iH = ach(/hidrom|^hd$/),
       iL = ach(/^(logradouro|endereco|rua)/), iNum = ach(/^(numerodoimovel|numero|num|porta)$/),
-      iB = ach(/^bairro/), iT = ach(/^(telefone|fone|celular)/), iSA = ach(/^(sitagua|situacaoagua|sitdaagua)/), iSI = ach(/^(situacaodoimovel|sitimovel|sitdoimovel)/);
+      iB = ach(/^bairro/), iT = ach(/^(telefone|fone|celular)/), iSA = ach(/^(sitagua|situacaoagua|sitdaagua)/), iSI = ach(/^(situacaodoimovel|sitimovel|sitdoimovel)/), iLoc = ach(/^localidade/);
     if (iM < 0) return (mcBase = {});
     const base = {};
     r.dados.slice(1).forEach(l => {
       const m = sspLimpo(String(l[iM] || "")); if (!m) return;
       const num = iNum >= 0 ? String(l[iNum] || "").trim() : "";
-      base[m] = { n: iN >= 0 ? String(l[iN] || "").trim() : "",
+      base[m] = { l: iLoc >= 0 ? String(l[iLoc] || "").trim() : "", n: iN >= 0 ? String(l[iN] || "").trim() : "",
         e: (iL >= 0 ? String(l[iL] || "").trim() : "") + (num && num !== "0" ? ", " + num : ""),
         b: iB >= 0 ? String(l[iB] || "").trim() : "", h: iH >= 0 ? String(l[iH] || "").trim() : "", t: iT >= 0 ? String(l[iT] || "").trim() : "",
         sa: iSA >= 0 ? String(l[iSA] || "").trim() : "", si: iSI >= 0 ? String(l[iSI] || "").trim() : "" };
@@ -5540,18 +5540,48 @@ async function mcCarregarBase() {
   } catch (e) { return {}; }
 }
 // ficha que aparece ao clicar num ponto do mapa completo
+// 05/12: ficha organizada – dados do cliente, foto da fachada (repositório, LocalizacaoMatricula ou BaseLocalizacao) e botões legíveis
+const MC_ORIGEM = { "manuscrito": "planta manuscrita do cadastro", "Digiteam": "coordenada da foto do SCI (Digiteam)", "foto/link": "foto ou link enviado", "validada pela fachada": "validada pela foto da fachada (Digitinho x Street View)" };
+// 05/12: localização validada pela foto da fachada (Claude/gerência conferiu a foto do Digitinho no Street View) – não precisa pedir ao funcionário
+function mcValidada(p) { const m = sspLimpo(String((p || {}).m || "")); return !!((p && p.val) || (window.mcValLM || {})[m]); }
+function mcFotoDe(p) { const m = sspLimpo(String(p.m || "")); return p.fot || (window.mcFotoLM || {})[m] || (window.baseFoto || {})[m] || ""; }
 function mcFicha(p, origem, ll) {
   p = p || {};
   if (!p.m) return "Ponto sem matrícula no cadastro";
-  const c = (mcBase || {})[sspLimpo(String(p.m))] || {};
-  const li = (r, v) => v ? `<tr><td style="padding-right:8px;color:#555">${r}</td><td><b>${sspEsc(String(v))}</b></td></tr>` : "";
-  const corpo = li("Cliente", c.n) + li("Endereço", c.e) + li("Bairro", c.b) + li("Hidrômetro", c.h) + li("Sit. água", c.sa) + li("Sit. imóvel", c.si);
-  const fot = p.fot || (window.baseFoto || {})[sspLimpo(String(p.m))] || "";
-  return `<table style="font-size:13px;line-height:1.35">${li("Matrícula", p.m)}${corpo}
-    ${corpo ? "" : `<tr><td colspan="2" class="nota" style="margin:0">Dados do cliente não encontrados na aba BaseMatriculas.</td></tr>`}
-    <tr><td colspan="2" style="padding-top:4px;color:#777">Origem: ${sspEsc(String(origem || ""))}</td></tr></table>
-    ${fot ? `<a href="${sspEsc(fot)}" target="_blank" class="acao" style="width:auto;margin:6px 0 0;padding:8px 12px;background:#555;text-decoration:none;display:inline-block">Ver foto da fachada</a>` : ""}
-    ${mcBotoesMapa(ll)}${mcBotoesConferir(p.m)}`;
+  const m = sspLimpo(String(p.m));
+  const c = mcBase ? (mcBase[m] || null) : undefined;
+  const li = (r, v) => v ? `<tr><td style="padding:2px 8px 2px 0;color:#555;vertical-align:top">${r}</td><td style="padding:2px 0"><b>${sspEsc(String(v))}</b></td></tr>` : "";
+  const end = c ? [c.e, c.b, c.l].filter(Boolean).join(" – ") : "";
+  const corpo = c ? li("Cliente", c.n) + li("Endereço", end) + li("Hidrômetro", c.h) + li("Sit. água", c.sa) + li("Sit. imóvel", c.si) : "";
+  const aviso = c === undefined ? `<div class="nota" style="margin:4px 0">Carregando dados do cliente…</div>`
+    : !c ? `<div class="nota" style="margin:4px 0">Matrícula ainda não está na base de clientes (ligação nova ou cadastro recente).</div>` : "";
+  const fot = mcFotoDe(p), val = mcValidada(p);
+  const btn = "width:auto;margin:0;padding:9px 12px;text-decoration:none;display:inline-block;color:#fff;font-weight:bold;border-radius:8px";
+  return `<div style="min-width:230px;max-width:290px">
+    <div style="font-size:17px;font-weight:bold;color:#0b5394;margin-bottom:4px">Matrícula ${sspEsc(String(p.m))}</div>
+    ${fot ? `<a href="${sspEsc(fot)}" target="_blank" rel="noopener" class="acao" style="${btn};background:#15803d;display:block;text-align:center;margin-bottom:6px">🏠 Ver foto da fachada</a>`
+      : `<div class="nota" style="margin:0 0 6px">Sem foto da fachada ainda.</div>`}
+    <table style="font-size:13px;line-height:1.35;width:100%">${corpo}</table>${aviso}
+    <div style="font-size:12px;color:#777;margin-top:4px">Localização: ${sspEsc(MC_ORIGEM[origem] || String(origem || ""))}</div>
+    ${val ? `<div style="background:#dcfce7;color:#15803d;border-radius:8px;padding:6px 8px;margin-top:6px;font-weight:bold;font-size:13px">✅ Localização validada pela foto da fachada – não precisa conferir</div>` : ""}
+    ${mcBotoesMapa(ll)}${val ? "" : mcBotoesConferir(p.m)}</div>`;
+}
+// liga a ficha ao ponto: se a base de clientes ainda estiver carregando, atualiza a ficha aberta quando chegar
+function mcLigarFicha(f, l, origem) {
+  l.bindPopup(() => mcFicha(f.properties, origem, l.getLatLng()), { maxWidth: 300 });
+  l.on("popupopen", () => { if (!mcBase || !window.mcFotoLM) Promise.all([mcCarregarBase(), mcCarregarFotosMapa()]).then(() => { if (l.isPopupOpen()) l.setPopupContent(mcFicha(f.properties, origem, l.getLatLng())); }); });
+}
+// fotos da fachada já enviadas pelo campo (aba LocalizacaoMatricula, col. 7) – a última de cada matrícula
+async function mcCarregarFotosMapa() {
+  if (window.mcFotoLM) return window.mcFotoLM;
+  try {
+    const [r] = await Promise.all([chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "LocalizacaoMatricula" }), carregarBaseLocalizacao()]);
+    const f = {}, v = {}; if (r && !r.erro) (r.dados || []).slice(1).forEach(l => { const m = sspLimpo(String(l[0] || "")); if (!m) return;
+      if (/^https?:/.test(String(l[6] || ""))) f[m] = String(l[6]);
+      if (/validada pela fachada/i.test(String(l[4] || "")) && String(l[1] || "").trim()) v[m] = 1; });
+    window.mcValLM = v;
+    return (window.mcFotoLM = f);
+  } catch (e) { return {}; }
 }
 // 29/11: rotas de leitura no mapa (camada de ordem de leitura do cadastro)
 let mcRotas = null, mcCamadaRota = null;
@@ -5622,9 +5652,9 @@ function mcBotoesMapa(ll) {
   if (!ll || !isFinite(ll.lat) || !isFinite(ll.lng)) return "";
   const c = ll.lat.toFixed(6) + "," + ll.lng.toFixed(6);
   return `<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
-    <a class="acao" style="width:auto;margin:0;padding:8px 12px;text-decoration:none;display:inline-block" target="_blank"
+    <a class="acao" style="width:auto;margin:0;padding:8px 12px;text-decoration:none;display:inline-block;color:#fff;background:#1d4ed8" target="_blank" rel="noopener"
        href="https://www.google.com/maps/search/?api=1&query=${c}">Ver no Google Maps</a>
-    <a class="acao" style="width:auto;margin:0;padding:8px 12px;background:#0b5394;text-decoration:none;display:inline-block" target="_blank"
+    <a class="acao" style="width:auto;margin:0;padding:8px 12px;background:#0b5394;color:#fff;text-decoration:none;display:inline-block" target="_blank" rel="noopener"
        href="https://www.google.com/maps/dir/?api=1&destination=${c}&travelmode=driving">Como chegar</a></div>`;
 }
 // procurar uma matrícula no mapa aberto
@@ -5688,11 +5718,10 @@ async function mcAbrir(loc) {
   const pontoCons = d.cons || d.consumidores;
   // raio maior e bringToFront: no celular o dedo precisa acertar o ponto, não a quadra
   if (pontoCons) L.geoJSON(pontoCons, { pointToLayer: (f, ll) => L.circleMarker(ll, { radius: 6, color: "#fff", weight: 1, fillOpacity: 0.9, bubblingMouseEvents: false }),
-    onEachFeature: (f, l) => { l.bindPopup(() => mcFicha(f.properties, "manuscrito", l.getLatLng())); guardar(f, l); } }).addTo(mcMapa).bringToFront();
+    onEachFeature: (f, l) => { mcLigarFicha(f, l, "manuscrito"); guardar(f, l); } }).addTo(mcMapa).bringToFront();
   if (d.foto) L.geoJSON(d.foto, { pointToLayer: (f, ll) => L.circleMarker(ll, { radius: 7, color: "#0f0", weight: 2, fillOpacity: 0.9, bubblingMouseEvents: false }),
-    onEachFeature: (f, l) => { l.bindPopup(() => mcFicha(f.properties, f.properties.org || "foto/link", l.getLatLng())); guardar(f, l); } }).addTo(mcMapa).bringToFront();
-  mcCarregarBase();
-  carregarBaseLocalizacao(); // 05/12: fotos da fachada validadas em campo (aba BaseLocalizacao) aparecem na ficha do ponto
+    onEachFeature: (f, l) => { mcLigarFicha(f, l, f.properties.org || "foto/link"); guardar(f, l); } }).addTo(mcMapa).bringToFront();
+  mcCarregarBase(); mcCarregarFotosMapa(); // 05/12: dados do cliente e fotos da fachada para a ficha do ponto
   try { mcMapa.fitBounds(quadras.getBounds(), { padding: [10, 10] }); } catch (e) { mcMapa.setView([-12.3625, -44.9755], 14); }
   setTimeout(() => { try { mcMapa.invalidateSize(); } catch (e) {} }, 300);
 }
@@ -11175,7 +11204,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "05/12 20h12";
+const VERSAO_PAINEL = "05/12 20h50";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
