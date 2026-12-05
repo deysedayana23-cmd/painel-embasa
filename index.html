@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 04/12 10h10</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 05/12 20h12</div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
   <button onclick="sairPainel()" style="margin-top:8px;background:#0b5394;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Sair</button>
@@ -5546,10 +5546,11 @@ function mcFicha(p, origem, ll) {
   const c = (mcBase || {})[sspLimpo(String(p.m))] || {};
   const li = (r, v) => v ? `<tr><td style="padding-right:8px;color:#555">${r}</td><td><b>${sspEsc(String(v))}</b></td></tr>` : "";
   const corpo = li("Cliente", c.n) + li("Endereço", c.e) + li("Bairro", c.b) + li("Hidrômetro", c.h) + li("Sit. água", c.sa) + li("Sit. imóvel", c.si);
+  const fot = p.fot || (window.baseFoto || {})[sspLimpo(String(p.m))] || "";
   return `<table style="font-size:13px;line-height:1.35">${li("Matrícula", p.m)}${corpo}
     ${corpo ? "" : `<tr><td colspan="2" class="nota" style="margin:0">Dados do cliente não encontrados na aba BaseMatriculas.</td></tr>`}
     <tr><td colspan="2" style="padding-top:4px;color:#777">Origem: ${sspEsc(String(origem || ""))}</td></tr></table>
-    ${p.fot ? `<a href="${p.fot}" target="_blank" class="acao" style="width:auto;margin:6px 0 0;padding:8px 12px;background:#555;text-decoration:none;display:inline-block">Ver foto da fachada</a>` : ""}
+    ${fot ? `<a href="${sspEsc(fot)}" target="_blank" class="acao" style="width:auto;margin:6px 0 0;padding:8px 12px;background:#555;text-decoration:none;display:inline-block">Ver foto da fachada</a>` : ""}
     ${mcBotoesMapa(ll)}${mcBotoesConferir(p.m)}`;
 }
 // 29/11: rotas de leitura no mapa (camada de ordem de leitura do cadastro)
@@ -5691,6 +5692,7 @@ async function mcAbrir(loc) {
   if (d.foto) L.geoJSON(d.foto, { pointToLayer: (f, ll) => L.circleMarker(ll, { radius: 7, color: "#0f0", weight: 2, fillOpacity: 0.9, bubblingMouseEvents: false }),
     onEachFeature: (f, l) => { l.bindPopup(() => mcFicha(f.properties, f.properties.org || "foto/link", l.getLatLng())); guardar(f, l); } }).addTo(mcMapa).bringToFront();
   mcCarregarBase();
+  carregarBaseLocalizacao(); // 05/12: fotos da fachada validadas em campo (aba BaseLocalizacao) aparecem na ficha do ponto
   try { mcMapa.fitBounds(quadras.getBounds(), { padding: [10, 10] }); } catch (e) { mcMapa.setView([-12.3625, -44.9755], 14); }
   setTimeout(() => { try { mcMapa.invalidateSize(); } catch (e) {} }, 300);
 }
@@ -11173,7 +11175,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "04/12 13h05";
+const VERSAO_PAINEL = "05/12 20h12";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
