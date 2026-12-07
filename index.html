@@ -4229,6 +4229,8 @@ function ddBlocoCliente(l, b) {
   return `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px;margin-top:6px;font-size:15px;line-height:1.4">${li("Cliente", nome)}${li("Endereço", end)}${li("Hidrômetro", hid)}${telLink}</div>`;
 }
 function ddBlocoDebito(l, tipo, enc) {
+  // 07/12 (Deyse): débito só aparece em SS de corte e de revisão de corte; nas outras SS não aparece.
+  if (tipo && !/CORT/i.test(String(tipo))) return "";
   if (!l || l[1] === undefined || l[1] === "") return enc && /CORTE/i.test(tipo) ? `<div class="nota" style="margin-top:6px">Débito: sem informação no painel – confira no SCI/Digiteam.</div>` : "";
   const g = k => { const i = ["matricula", "contas", "valor_total", "dias_mais_antiga", "referencias", "atualizado_em"].indexOf(k); return l[i] !== undefined ? l[i] : ""; };
   const n = Number(g("contas")) || 0;
@@ -11204,7 +11206,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "05/12 20h50";
+const VERSAO_PAINEL = "07/12 06h50";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
