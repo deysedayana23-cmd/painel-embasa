@@ -46,7 +46,8 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 07/12 06h58</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 08/12 09h47</div>
+  <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
   <button onclick="sairPainel()" style="margin-top:8px;background:#0b5394;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Sair</button>
@@ -1655,7 +1656,29 @@ function menuDigitadorSS(itens) {
   return [...principal, { nome: "Outros", sub: outros.filter(Boolean) }];
 }
 
+// 08/12 (Deyse): aviso no topo com a data e a hora em que as SS de Catolândia, Baianópolis e Angico foram atualizadas pelo Excel do SCI
+const AVISO_SCI_GRUPOS = ["Catolândia", "Baianópolis", "Angico"];
+let avisoSCIUltima = 0;
+async function avisoSCIAtualizar(forcar) {
+  const el = document.getElementById("avisoSCI"); if (!el || !window.credenciais) return;
+  if (!forcar && Date.now() - avisoSCIUltima < 120000) return; avisoSCIUltima = Date.now();
+  const gerente = window.MODO_GERENTE && !emPrevia();
+  const meu = grupoSCIDoUsuario();
+  const grupos = gerente ? AVISO_SCI_GRUPOS : AVISO_SCI_GRUPOS.filter(g => g === meu);
+  if (!grupos.length) { el.style.display = "none"; return; }
+  try {
+    const r = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "ImportSCIStatus" });
+    const p = n => String(n).padStart(2, "0");
+    const fmt = s => { const d = new Date(s); return isNaN(d) ? "" : p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" + d.getFullYear() + " às " + p(d.getHours()) + ":" + p(d.getMinutes()); };
+    const txt = grupos.map(g => { const l = ((r && r.dados) || []).find(x => String(x[0]).trim() === g); const q = l ? fmt(l[5] || l[1]) : ""; return q ? (grupos.length > 1 ? g + ": " + q : q) : ""; }).filter(Boolean);
+    if (!txt.length) { el.style.display = "none"; return; }
+    el.textContent = grupos.length > 1 ? "SS atualizadas pelo SCI – " + txt.join(" · ") : "As SS deste painel foram atualizadas em " + txt[0];
+    el.style.display = "block";
+  } catch (e) {}
+}
+setInterval(() => avisoSCIAtualizar(true), 300000);
 function mostrarMenu(itens, titulo) {
+  if (!pilha.length) avisoSCIAtualizar();
   if (!pilha.length) itens = [{nome: "Demandas urgentes", tela: "servicosUrgentes", urgente: true}, ...itens];
   // Demandas Agersa aparece para todos; cada um vê só a(s) localidade(s) que atende
   if (!pilha.length && !window.MODO_GERENTE && !perfilAtual.startsWith("Gerente") && !itens.some(i => i.tela === "gersa")) itens = [...itens, {nome: "Demandas Agersa", tela: "gersa"}];
@@ -11206,7 +11229,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "07/12 06h58";
+const VERSAO_PAINEL = "08/12 09h47";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
