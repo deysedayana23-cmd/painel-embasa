@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 10/12 04h56</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 10/12 07h45</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -8661,7 +8661,7 @@ function sspMontarBase(d, chave) {
     const ss = sspLimpo(l[1]); if (!ss || porSS[ss]) return;
     if (sspAntesDoZero(l[0])) return; // lançada antes de zerar as listas
     const v = n => ic(n) >= 0 ? l[ic(n)] : "";
-    const it = { id: ss, ss, vencidaCampo: ehVencida(ss), escritorioEncerrar: ehEscritorio(ss), tipo: l[2], tipoCurto: l[2], loc, quando: l[0], abertura: sspTxtData(v("abertura")) || sspTxtData(l[0]), tipoPedido: "ss", campos: [["Cliente", v("cliente")], ["Endereço", v("logradouro")], ["Bairro", v("bairro")],
+    const it = { id: ss, ss, vencidaCampo: ehVencida(ss), escritorioEncerrar: ehEscritorio(ss), tipo: l[2], tipoCurto: l[2], loc, quando: l[0], abertura: sspTxtData(v("abertura")) || sspTxtData(l[0]), tipoPedido: "ss", campos: [["Cliente", v("cliente") || (!sspLimpo(v("matricula")) ? sspLimpo(v("solicitante")) : "")], ["Endereço", v("logradouro")], ["Bairro", v("bairro")],
       ["Hidrômetro", v("hidrometro")], ["Telefone", v("telefone")], ["Obs.", v("obs_ss")], ["Solicitante", v("solicitante")], ["Matrícula", v("matricula")]], gpsCol: String(v("localizacao") || ""), mat: sspLimpo(v("matricula")), fotosPedido: [] };
     itens.push(it); porSS[ss] = it;
   });
@@ -8685,7 +8685,8 @@ function sspMontarBase(d, chave) {
     const mandadaEncerrar = conf[ss] && conf[ss].gerExec && !conf[ss].executada;
     if (!escrSS && /encerrad|cancelad|conclu|saiu|escrit/i.test(sitSS) && !mandadaEncerrar) return;
     const it = { id: ss, ss, sitSCI: sitSS, estadoSCI: sspLimpo(l[16]), vencidaCampo: vencCampo, escritorioEncerrar: escrSS, tipo: [l[1], l[15]].filter(x => sspLimpo(x)).join(" · "), tipoCurto: l[1], loc: sspLimpo(l[2]) || loc, quando: l[3], abertura: sspTxtData(l[3]), venc: sspLimpo(l[4]), cesta: sspLimpo(l[20]) === "sim", subst: ehSubstituicaoHD(l[1], l[15]) ? substRegra(sspLimpo(l[2]), l[21], l[7]) : null, tipoPedido: "sci", setor: sspLimpo(l[21]),
-      campos: [["Cliente", String(l[6] || "").replace(/\|.*$/, "")], ["Endereço", l[8]], ["Bairro", l[9]], ["Hidrômetro", l[10]], ["Telefone", l[11]], ["Obs.", ehCorteSS(l[1]) ? "" : l[12]], ["Solicitante", l[18]], ["Matrícula", l[7]]], mat: sspLimpo(l[7]), fotosPedido: [] };
+      campos: [["Cliente", String(l[6] || "").replace(/\|.*$/, "") || (!sspLimpo(l[7]) ? sspLimpo(l[18]) : "")], // 10/12: ligação nova sem matrícula usa o nome do solicitante
+       ["Endereço", l[8]], ["Bairro", l[9]], ["Hidrômetro", l[10]], ["Telefone", l[11]], ["Obs.", ehCorteSS(l[1]) ? "" : l[12]], ["Solicitante", l[18]], ["Matrícula", l[7]]], mat: sspLimpo(l[7]), fotosPedido: [] };
     itens.push(it); porSS[ss] = it;
   });
   // 4) 18/11: SS mandadas pela gerência para um funcionário específico (aba SSDirecionadas; vale a última linha de cada SS)
@@ -11229,7 +11230,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "10/12 04h56";
+const VERSAO_PAINEL = "10/12 07h45";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
