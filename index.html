@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 08/12 09h47</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 10/12 04h52</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -4252,9 +4252,9 @@ function ddBlocoCliente(l, b) {
   return `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px;margin-top:6px;font-size:15px;line-height:1.4">${li("Cliente", nome)}${li("Endereço", end)}${li("Hidrômetro", hid)}${telLink}</div>`;
 }
 function ddBlocoDebito(l, tipo, enc) {
-  // 07/12 (Deyse): débito só aparece em SS de corte e de revisão de corte; nas outras SS não aparece.
-  if (tipo && !/CORT/i.test(String(tipo))) return "";
-  if (!l || l[1] === undefined || l[1] === "") return enc && /CORTE/i.test(tipo) ? `<div class="nota" style="margin-top:6px">Débito: sem informação no painel – confira no SCI/Digiteam.</div>` : "";
+  // 07/12 (Deyse): débito só aparece em SS de corte e de revisão de corte; 10/12: também em religação/restabelecimento.
+  if (tipo && !/CORT|RELIG|RESTAB/i.test(String(tipo))) return "";
+  if (!l || l[1] === undefined || l[1] === "") return enc && /CORTE|RELIG|RESTAB/i.test(tipo) ? `<div class="nota" style="margin-top:6px">Débito: sem informação no painel – confira no SCI/Digiteam.</div>` : "";
   const g = k => { const i = ["matricula", "contas", "valor_total", "dias_mais_antiga", "referencias", "atualizado_em"].indexOf(k); return l[i] !== undefined ? l[i] : ""; };
   const n = Number(g("contas")) || 0;
   const refs = String(l[6] || "").split("·").map(s => s.trim()).filter(Boolean);
@@ -11229,7 +11229,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "08/12 09h47";
+const VERSAO_PAINEL = "10/12 04h52";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
