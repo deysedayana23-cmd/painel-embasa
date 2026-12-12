@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 12/12 11h56</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 12/12 12h09</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -1955,7 +1955,7 @@ function mostrarMenu(itens, titulo) {
     itens = [{ nome: "SS pendentes e atrasadas", tela: "ssPendIG" }, ...itens];
   if (!pilha.length && riPodeVer() && !itens.some(i => i.tela === "roteiroLiberado"))
     itens = [{ nome: "Liberar roteiro de impressão", tela: "roteiroLiberado" }, ...itens];
-  if (!pilha.length && ecPodeVer() && !itens.some(i => i.tela === "entregaContas"))
+  if (!pilha.length && ecPodeVer() && cfhNoPrazo() && !itens.some(i => i.tela === "entregaContas"))
     itens = [{ nome: "Entrega de contas (" + CFH_SINVAL.length + ")", tela: "entregaContas" }, ...itens];
   if (!pilha.length) window.cfhEntregaContas = false;
   if (!pilha.length && cfhPodeVer() && cfhPendentes().length && !itens.some(i => i.tela === "confHoje"))
@@ -1973,13 +1973,21 @@ function mostrarMenu(itens, titulo) {
   }
   // 02/12: tela da Deyse enxugada (a pedido dela) – some o que o Claude passou a fazer por ela
   if (!pilha.length && window.MODO_GERENTE && !emPrevia() && identidadeAtual().includes("deyse")) {
-    const foraDeyse = ["entregaContas", "ssPendIG", "ssPendTodas", "ligNovaThiago", "servicosUrgentes", "demandasSS", "gerLeitura", "cadMatriculas", "confLocal", "semLocal", "locMatricula"];
+    const foraDeyse = ["entregaContas", "ssPendIG", "ssPendTodas", "ligNovaThiago", "servicosUrgentes", "demandasSS", "gerLeitura", "cadMatriculas", "confLocal", "semLocal", "locMatricula", "lnMatricula", "importarSCI"]; // 12/12: sem "Ligações novas – informar a matrícula" e sem "Exportação Excel Pendências para IA"
     const tira = i => i && (foraDeyse.includes(i.tela) || i.urgente);
     itens = itens.filter(i => !tira(i)).map(i => i.sub ? Object.assign({}, i, { sub: i.sub.filter(j => !tira(j)) }) : i);
   }
   if (!pilha.length) itens = itens.map(i => i.tela === "roteiroLiberado" ? Object.assign({}, i, { nome: "Liberar roteiro de impressão (" + (window.riQtd === undefined ? "…" : window.riQtd) + ")" }) : i);
   if (!pilha.length && itens.some(i => i.tela === "roteiroLiberado")) setTimeout(riContar, 0);
   (function(){try{var __w=(typeof identidadeAtual==='function')?String(identidadeAtual()):'';if(/francisco|joaquim|luzenildo/i.test(__w)&&Array.isArray(itens)){for(var __k=itens.length-1;__k>=0;__k--){var __x=JSON.stringify(itens[__k])||'';if(__x.indexOf('despachoDia')>=0||__x.indexOf('servicosUrgentes')>=0){itens.splice(__k,1);}}}}catch(e){}})();
+  // 12/12 (Deyse): painel do Matheus (leiturista) com só o que ele usa no dia; o resto fica em "Outros"
+  if (!pilha.length && typeof ehLeiturista === "function" && ehLeiturista() && !(window.MODO_GERENTE && !emPrevia())) {
+    const PRINC_LEIT = [/^Rotina do mês/, /^Entrega de contas/, /^Localização de contas a serem entregues/, /^Rotas de leitura/, /^Informar vazamento/];
+    const ord = i => PRINC_LEIT.findIndex(r => r.test(i.nome || ""));
+    const princ = itens.filter(i => i.urgente || ord(i) >= 0).sort((a, b) => (a.urgente ? -1 : ord(a)) - (b.urgente ? -1 : ord(b)));
+    const resto = []; itens.forEach(i => { if (i.urgente || ord(i) >= 0) return; if (i.nome === "Outros" && i.sub) resto.push(...i.sub); else resto.push(i); });
+    itens = resto.length ? [...princ, { nome: "Outros", sub: resto.filter((x, k, a) => a.findIndex(y => y.nome === x.nome) === k) }] : princ;
+  }
 window.menuNaTela = itens; // a lista exatamente como aparece na tela (abrir(i) usa esta lista)
   const app = document.getElementById("app");
   let html = "";
@@ -4407,7 +4415,7 @@ async function ddEnviarFila() {
 window.addEventListener("online", () => setTimeout(ddEnviarFila, 3000));
 // 23/11: "Localizações confirmadas em campo" – o que cada funcionário confirmou (✅ Está correta) com foto da fachada
 Object.assign(TELAS, { locConfirmadas: () => { setTimeout(lcCarregar, 0); return `<h2>Localizações confirmadas em campo</h2>
-  <div class="nota">Matrículas validadas em campo: localização confirmada ou enviada pelo funcionário COM a foto da fachada. As mais recentes primeiro.</div>
+  <div class="nota">A localização com foto da fachada que a equipe manda já vale na hora nas SS e no mapa.</div>
   <div id="lc_box">Carregando…</div>`; } });
 // 29/11: a gerente marca que já copiou e mandou ao Claude; essas somem da lista
 async function lcMarcarEnviadas(btn) {
@@ -4437,45 +4445,41 @@ function lcJaEnviadas(dados) {
 const lcValidadas = dados => { const env = lcJaEnviadas(dados);
   return (dados || []).slice(1).filter(l => String(l[6] || "").trim() && /painel|campo/i.test(String(l[4] || ""))
     && !(env[String(l[0]).replace(/^'/, "")] && String(l[2] || "") <= env[String(l[0]).replace(/^'/, "")])); };
+// 12/12 (Deyse): o painel já usa sozinho as localizações com foto (carregarBaseLocalizacao). Este botão só aparece quando
+// há localização com foto que ainda NÃO virou ponto no mapa: link curto do Google sem coordenada, que a rotina da noite converte.
+async function lcPendentes() {
+  const cred = { usuario: window.credenciais.usuario, senha: window.credenciais.senha };
+  const [r, b] = await Promise.all([chamarApi({ acao: "listar", ...cred, aba: "LocalizacaoMatricula" }), chamarApi({ acao: "listar", ...cred, aba: "BaseLocalizacao" }).catch(() => null)]);
+  if (!r || r.erro || !r.dados) throw new Error((r && r.erro) || "sem dados");
+  const naBase = new Set(((b && b.dados) || []).slice(1).filter(l => /^(confirmada|campo)/i.test(String(l[2] || "")) && String(l[1] || "").trim()).map(l => sspLimpo(l[0])));
+  const val = lcValidadas(r.dados);
+  return { pend: val.filter(l => !baseLocCoord(l[1]) && !naBase.has(sspLimpo(l[0]))), val };
+}
 async function lcContarNovas() {
   try {
-    const r = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "LocalizacaoMatricula" });
-    if (!r || r.erro) return;
-    let visto = ""; try { visto = localStorage.getItem(LC_VISTO) || ""; } catch (e) {}
-    const n = lcValidadas(r.dados).filter(l => String(l[2] || "") > visto).length;
+    const n = (await lcPendentes()).pend.length;
     document.querySelectorAll("#app button.btn").forEach(b => {
-      if (!/^Localizações confirmadas em campo/.test(b.textContent)) return;
-      b.textContent = "Localizações confirmadas em campo (" + n + ")";
-      if (n > 0) b.setAttribute("style", "grid-column:1/-1;font-size:20px;padding:26px;background:#0b5394;color:#fff;font-weight:bold");
+      if (!/^Localizações (confirmadas em campo|para converter)/.test(b.textContent)) return;
+      b.textContent = "Localizações para converter (" + n + ")";
+      b.style.display = n ? "" : "none";
     });
   } catch (e) {}
 }
 async function lcCarregar() {
   const box = document.getElementById("lc_box"); if (!box) return;
   try {
-    const r = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "LocalizacaoMatricula" });
-    if (!r || r.erro || !r.dados) { box.textContent = (r && r.erro) || "Não consegui carregar."; return; }
-    let visto = ""; try { visto = localStorage.getItem(LC_VISTO) || ""; } catch (e) {}
-    const lin = lcValidadas(r.dados).reverse(); // validada = com foto da fachada
-    const novas = lin.filter(l => String(l[2] || "") > visto);
-    const lcLinha = l => ["Matrícula " + String(l[0]).replace(/^'/, ""), String(l[5] || ""), String(l[1]), "foto: " + String(l[6]), "por " + String(l[3]) + " em " + formatarQuando(l[2]), String(l[4] || "")].join(" | ");
-    window.lcLinhas = lin;
-    window.lcTodas = lin.map(lcLinha).join("\n");
-    window.lcTexto = novas.map(l => ["Matrícula " + String(l[0]).replace(/^'/, ""), String(l[5] || ""), String(l[1]), "foto: " + String(l[6]), "por " + String(l[3]) + " em " + formatarQuando(l[2]), String(l[4] || "")].join(" | ")).join("\n");
-    box.innerHTML = (novas.length ? `<div class="card" style="background:#e8f1fb;border-left:6px solid #0b5394;margin-bottom:8px"><b>${novas.length} nova(s) desde a última vez que você abriu esta tela.</b>
-        <textarea id="lc_txt" class="campo" rows="4" readonly>${sspEsc(window.lcTexto)}</textarea>
-        <button class="acao" style="background:#0b5394" onclick="const t=document.getElementById('lc_txt');t.select();try{document.execCommand('copy')}catch(e){};if(navigator.clipboard)navigator.clipboard.writeText(window.lcTexto).catch(()=>{});alert('Copiado. Cole na conversa com o Claude.')">📋 Copiar as novas para mandar ao Claude</button></div>` : "")
-      + (lin.length ? `<button class="acao" style="background:#15803d" onclick="window.lcTexto=window.lcTodas;const t=document.getElementById('lc_txt');if(t)t.value=window.lcTodas;try{navigator.clipboard.writeText(window.lcTodas)}catch(e){};alert('Copiadas todas as ${lin.length}. Cole na conversa com o Claude.')">📋 Copiar TODAS as validadas para mandar ao Claude</button>
-      <button class="acao" style="background:#b00020" onclick="lcMarcarEnviadas(this)">✅ Já mandei ao Claude — tirar estas da lista</button>
-      <div class="nota">${lin.length} localização(ões) validada(s) com foto</div>` + lin.map(l => `<div class="card" style="margin-bottom:6px;border-left:6px solid ${String(l[2] || "") > visto ? "#0b5394" : "#15803d"}">
-      ${String(l[2] || "") > visto ? `<span style="background:#0b5394;color:#fff;border-radius:6px;padding:2px 6px;font-size:12px;font-weight:bold">NOVA</span> ` : ""}Matrícula <b>${sspEsc(String(l[0]).replace(/^'/, ""))}</b> · ${sspEsc(l[5] || "")}<br>
+    const { pend, val } = await lcPendentes();
+    const card = (l, cor) => `<div class="card" style="margin-bottom:6px;border-left:6px solid ${cor}">Matrícula <b>${sspEsc(String(l[0]).replace(/^'/, ""))}</b> · ${sspEsc(l[5] || "")}<br>
       <span style="font-size:14px">Por <b>${sspEsc(sspNome(l[3]))}</b> em ${formatarQuando(l[2])} · ${sspEsc(String(l[4]).replace(/^.*?– /, ""))}</span>
       <div style="display:flex;gap:6px;margin-top:6px"><a class="acao" style="flex:1;text-align:center;text-decoration:none;background:#15803d;margin:0" href="${sspEsc(lmLink(l[1]))}" target="_blank" rel="noopener">📍 Mapa</a>
-      <a class="acao" style="flex:1;text-align:center;text-decoration:none;background:#0b5394;margin:0" href="${sspEsc(l[6])}" target="_blank" rel="noopener">🏠 Foto da fachada</a></div></div>`).join("")
-      : "<p>Nenhuma localização validada com foto ainda.</p>");
-    try { localStorage.setItem(LC_VISTO, new Date().toISOString()); } catch (e) {}
+      <a class="acao" style="flex:1;text-align:center;text-decoration:none;background:#0b5394;margin:0" href="${sspEsc(l[6])}" target="_blank" rel="noopener">🏠 Foto da fachada</a></div></div>`;
+    box.innerHTML = (pend.length
+        ? `<div class="card" style="background:#fff7ed;border-left:6px solid #b45309;margin-bottom:8px"><b>${pend.length} localização(ões) com foto ainda sem ponto no mapa.</b><br>O funcionário mandou só o link curto do Google; a rotina da noite converte em ponto. Não precisa fazer nada.</div>` + pend.slice().reverse().map(l => card(l, "#b45309")).join("")
+        : `<div class="card" style="border-left:6px solid #15803d">✅ Todas as localizações com foto já estão no mapa e valendo nas SS. Não precisa mandar nada ao Claude.</div>`)
+      + (val.length ? `<h3 style="margin-top:14px">Últimas confirmadas em campo</h3>` + val.slice(-20).reverse().filter(l => !pend.includes(l)).map(l => card(l, "#15803d")).join("") : "");
   } catch (e) { box.textContent = "Não consegui carregar. Verifique a internet."; }
 }
+
 // ===== 23/11: Ligações novas – a localização (com foto) que o campo mandou fica aguardando a matrícula gerada =====
 // São Desidério (e demais): Thiago encerra a 2ª SS e informa a matrícula. Baianópolis: exclusivamente o Ivo.
 // Grava em LocalizacaoMatricula a mesma localização e foto com a matrícula nova (obs "matrícula gerada da SS x").
@@ -5182,7 +5186,7 @@ async function riContar() {
     leitCiclos().forEach(c => { if (vistos[c[0]]) return; const st = leitEtapas(ev, c[0], c[1]), ps = leitPasso(st, c[0]);
       if (ps < 5 || leitDias(c[3]) >= 0) { vistos[c[0]] = 1; if (ps >= 2 && ps < 3) n++; } });
     window.riQtd = n;
-    document.querySelectorAll("button").forEach(b => { if (/Liberar roteiro de impressão/.test(b.textContent)) b.innerHTML = b.innerHTML.replace(/\((…|\d+)\)/, "(" + n + ")"); });
+    document.querySelectorAll("button").forEach(b => { if (/Liberar roteiro de impressão/.test(b.textContent)) { b.innerHTML = b.innerHTML.replace(/\((…|\d+)\)/, "(" + n + ")"); b.style.display = n ? "" : "none"; } }); // 12/12: some quando é 0
   } catch (e) {}
   window.__riContando = false;
 }
@@ -11512,7 +11516,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "12/12 11h56";
+const VERSAO_PAINEL = "12/12 12h09";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
