@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 12/12 12h09</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 12/12 12h16</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -1919,7 +1919,7 @@ function mostrarMenu(itens, titulo) {
   // 23/11: gerência – Localizações confirmadas em campo
   if (!pilha.length && window.MODO_GERENTE && !emPrevia() && !itens.some(i => i.tela === "locConfirmadas")) itens = [{ nome: "Localizações confirmadas em campo", tela: "locConfirmadas" }, ...itens];
   // 23/11: SS do despacho do dia (Joaquim) – primeiro botão do painel
-  if (!pilha.length && (ddDoUsuario() || (ehAgenteCampo && !(window.MODO_GERENTE && !emPrevia()))) && !itens.some(i => i.tela === "despachoDia")) itens = [{ nome: (ddDoUsuario() || {}).encerrar ? "📋 SS de hoje – débitos, localização e resultado" : "📍 Localização das SS de hoje no seu Digiteam", tela: "despachoDia" }, ...itens];
+  if (!pilha.length && (ddDoUsuario() || (ehAgenteCampo && !(window.MODO_GERENTE && !emPrevia()))) && !itens.some(i => i.tela === "despachoDia")) itens = [{ nome: (ddDoUsuario() || {}).encerrar ? "📋 SS de hoje" : "📍 Localização das SS de hoje no seu Digiteam", tela: "despachoDia" }, ...itens];
   // 16/11: checklist da moto (quem tem moto) no painel principal; Uso do carro em Outros para todos; gerência vê os checklists em Outros
   if (!pilha.length && !ehLeit && minhaMoto() && !itens.some(i => i.tela === "checklistMoto")) { const k = itens.findIndex(i => i.nome === "Outros"); const c = { nome: "Checklist da moto", tela: "checklistMoto" }; itens = k >= 0 ? [...itens.slice(0, k), c, ...itens.slice(k)] : [...itens, c]; }
   if (!pilha.length) { const out = itens.find(i => i.nome === "Outros" && i.sub); const extra = [...(ehDeyseGer() ? [{ nome: "Zerar SS do app", tela: "zerarSS" }] : []), { nome: "Uso do carro", tela: "usoCarro" }, ...(ehGerLeitura() ? [{ nome: "Checklist das motos", tela: "checklistMoto" }] : [])];
@@ -1969,7 +1969,7 @@ function mostrarMenu(itens, titulo) {
   // 02/12: quem executa as SS de hoje pelo painel: a tela nova fica em 1º lugar e substitui "SS pendentes e atrasadas"
   if (!pilha.length && (ddDoUsuario() || {}).encerrar) {
     const dd = itens.find(i => i.tela === "despachoDia") || { tela: "despachoDia" };
-    itens = [Object.assign({}, dd, { nome: "📋 SS de hoje – débitos, localização e resultado" }), ...itens.filter(i => i.tela !== "despachoDia" && i.tela !== "ssPendIG")];
+    itens = [Object.assign({}, dd, { nome: "📋 SS de hoje" }), ...itens.filter(i => i.tela !== "despachoDia" && i.tela !== "ssPendIG")]; // 12/12: nome curto + contagem (ddContarMenu)
   }
   // 02/12: tela da Deyse enxugada (a pedido dela) – some o que o Claude passou a fazer por ela
   if (!pilha.length && window.MODO_GERENTE && !emPrevia() && identidadeAtual().includes("deyse")) {
@@ -2022,6 +2022,57 @@ window.menuNaTela = itens; // a lista exatamente como aparece na tela (abrir(i) 
   if (itens.some(i => CONTAGEM_SS_TELAS[i.tela])) atualizarContagemSS();
   if (itens.some(i => i.tela === "locConfirmadas")) lcContarNovas();
   if (itens.some(i => i.tela === "lnMatricula")) lnContar();
+  if (!pilha.length && itens.some(i => i.tela === "despachoDia")) setTimeout(ddContarMenu, 0);
+  if (!pilha.length && itens.some(i => i.tela === "semLocal")) setTimeout(ilContarMenu, 0);
+}
+// 12/12 (Deyse): contagem no botão "SS de hoje" = quantas SS da lista ainda faltam (sem resultado informado;
+// na lista de localização, sem localização + foto). Mostra logo o número guardado e confere com a planilha.
+function ddRotulo(n) {
+  document.querySelectorAll("#app button.btn").forEach(b => {
+    if (!/SS de hoje/.test(b.textContent)) return;
+    const s = b.querySelector("span"); const alvo = s || b;
+    alvo.textContent = alvo.textContent.replace(/\s*\(\d+\)\s*$/, "") + " (" + n + ")";
+  });
+}
+async function ddContarMenu() {
+  const d = ddDoUsuario(); if (!d || !d.itens) return;
+  try {
+    if (d.encerrar) {
+      ddRotulo(d.itens.filter(x => !ddExecLocal()[x[0]]).length);
+      const { exe } = await ddDadosEncerrar(d);
+      ddRotulo(d.itens.filter(x => !exe[x[0]]).length);
+    } else {
+      ddRotulo(d.itens.length);
+      try { await lmBaixar(); } catch (e) {}
+      const base = await carregarBaseLocalizacao(), c = lmCache(), lm = (c && c.m) || {};
+      ddRotulo(d.itens.filter(x => { const k = x[2] ? lmNorm(x[2]) : lmNorm(x[0]); const l = lm[k]; return !((l && l[1] && l[4]) || ((window.baseFoto || {})[x[2]] && base[x[2]])); }).length);
+    }
+  } catch (e) {}
+}
+// 12/12 (Deyse): "Matrículas sem localização" com contagem da área de cada um. Saem da lista as que a equipe já mandou
+// E as que já estão na base do mapa (BaseLocalizacao ou localização com foto). Quando não falta nenhuma, o botão some.
+function ilRotulo(n) {
+  document.querySelectorAll("#app button.btn").forEach(b => {
+    if (!/^Matrículas sem localização/.test(b.textContent.trim())) return;
+    b.textContent = "Matrículas sem localização (" + n + ")";
+    b.style.display = n ? "" : "none";
+  });
+}
+async function ilContarMenu() {
+  try {
+    ilRotulo(ilPendentes().length);
+    await ilAtualizarFeitas();
+    ilRotulo(ilPendentes().length);
+  } catch (e) {}
+}
+async function ilAtualizarFeitas() {
+  const cred = { usuario: window.credenciais.usuario, senha: window.credenciais.senha };
+  const [r, base] = await Promise.all([chamarApi({ acao: "listar", ...cred, aba: "LocalizacaoMatricula" }), carregarBaseLocalizacao().catch(() => ({}))]);
+  if (!r || r.erro || !r.dados) return null;
+  const tem = {}; r.dados.slice(1).forEach(l => { const k = lmNorm(l[0]); if (k && l[1]) tem[k] = 1; });
+  Object.keys(base || {}).forEach(m => { tem[lmNorm(m)] = 1; });
+  ilFeitasSalvar(IL_LISTA.map(x => x[0]).filter(m => tem[lmNorm(m)]));
+  return r;
 }
 
 
@@ -4640,10 +4691,8 @@ async function ilCarregar() {
   ilTela();
   if (navigator.onLine === false) return;
   try {
-    const r = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "LocalizacaoMatricula" });
-    if (!r || r.erro || !r.dados) return;
-    const tem = {}; r.dados.slice(1).forEach(l => { const k = lmNorm(l[0]); if (k && l[1]) tem[k] = 1; });
-    ilFeitasSalvar(IL_LISTA.map(x => x[0]).filter(m => tem[lmNorm(m)]));
+    const r = await ilAtualizarFeitas(); // 12/12: também tira o que já está na base do mapa
+    if (!r) return;
     ilTela();
     if (ilRegiao() === "TODAS") ilRecebidas(r.dados);
   } catch (e) {}
@@ -11516,7 +11565,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "12/12 12h09";
+const VERSAO_PAINEL = "12/12 12h16";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
