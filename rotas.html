@@ -93,7 +93,7 @@ const sel = document.getElementById("selRota");
 Object.keys(TODAS).forEach(k => { const o = document.createElement("option"); o.value = k; o.textContent = (TODAS[k].loc || "São Desidério") + " · " + TODAS[k].nome; o.selected = k === chave; sel.appendChild(o); });
 sel.onchange = () => { location.hash = sel.value; location.reload(); };
 const LOC_R = R.loc || "São Desidério";
-// grupo de leitura (Sinval): São Desidério 137; Catolândia setores 1–2 = 161, 3–8 = 114, 10–16 = 126
+// grupo de leitura (Matheus): São Desidério 137; Catolândia setores 1–2 = 161, 3–8 = 114, 10–16 = 126
 const GRUPO_R = LOC_R === "Catolândia" ? (s => s <= 2 ? "161" : s <= 8 ? "114" : "126")(Number((R.nome.match(/Setor (\d+)/) || [])[1] || 0)) : "137";
 const CHAVE = "rota:" + (R.loc && R.loc !== "São Desidério" ? R.loc + " · " : "") + R.nome; // 29/11: Catolândia tem nomes iguais aos de São Desidério
 const mapa = L.map("mapa", { zoomControl: false, maxZoom: 21 });

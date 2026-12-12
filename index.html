@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 10/12 07h45</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 12/12 11h56</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -444,15 +444,7 @@ const TELAS = {
   almoxarifadoCatalogo: () => telaAlmoxarifado(),
   comunicadoDiario: () => telaComunicado(),
 
-  almoxarifado: () => `
-    <h2>Almoxarifado</h2>
-    <input class="campo" placeholder="Buscar material">
-    ${tabela(["Código","Descrição","Qtd","Prateleira"],[
-      ["EXEMPLO-1","Tubo PVC exemplo","0","A1"],
-      ["EXEMPLO-2","Colar exemplo","0","B2"]
-    ])}
-    <button class="acao">Pedido de material</button>
-    <button class="acao" style="background:#555">Devolução de carcaça (hidrômetro)</button>`,
+  almoxarifado: () => telaAlmoxarifado(), // 12/12: era uma tela de exemplo com dados falsos
 
   pedidoMaterial: () => `
     <h2>Pedido de material</h2>
@@ -731,7 +723,7 @@ const TELAS = {
    PERFIS (cada um vê só o que é dele)
    ============================================================ */
 const PERFIS = {
-  "Leiturista (Sinval)": [{nome:"Rotina do mês", tela:"leitRotina"}],
+  "Leiturista (Matheus)": [{nome:"Rotina do mês", tela:"leitRotina"}],
   "Agente de campo (exemplo: Luzenildo)": [
     {nome:"Vazamento de rede", tela:"ssRede", grande:true}, {nome:"Vazamento de ramal", tela:"ssRamal", grande:true},
     {nome:"Solicitação no SCI", sub:[
@@ -1677,8 +1669,77 @@ async function avisoSCIAtualizar(forcar) {
   } catch (e) {}
 }
 setInterval(() => avisoSCIAtualizar(true), 300000);
+// 12/12 (Deyse): SS DEVOLVIDA ao funcionário quando o SCI recusa o encerramento por erro de dado (HD, leitura, matrícula…).
+// Linha de controle na aba EncerrarSS (a rotina do Claude grava com devDevolver):
+//   quando | "__controle__" | SS | tipo | localidade | "devolvida:<linha do pedido original, ou 0>:<observação>" | "controle" | usuário do funcionário | ""
+// O funcionário vê um aviso vermelho no início do painel, lê o motivo e responde. A resposta entra como pedido novo (pendente)
+// "[CORREÇÃO DA DEVOLUÇÃO] …" e fecha a devolução com a linha de controle "respondida:<linha da devolução>".
+async function devDevolver(ss, tipo, loc, linhaOriginal, obs, para) {
+  const cred = { usuario: window.credenciais.usuario, senha: window.credenciais.senha };
+  return chamarApi({ acao: "gravarVarias", ...cred, aba: "EncerrarSS", linhas: [[new Date().toISOString(), "__controle__", "'" + sspLimpo(ss), tipo || "", loc || "",
+    "devolvida:" + (Number(linhaOriginal) || 0) + ":" + String(obs || "").replace(/\s*\n\s*/g, " ").trim(), "controle", para || "", ""]] });
+}
+async function devListar() {
+  const r = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "EncerrarSS" });
+  if (!r || r.erro || !r.dados) return [];
+  const linhas = r.dados.map((l, i) => ({ l, linha: i + 1 })).slice(1), respondidas = new Set();
+  linhas.forEach(({ l }) => { if (String(l[1]) === "__controle__") { const m = String(l[5] || "").match(/^respondida:(\d+)/); if (m) respondidas.add(Number(m[1])); } });
+  const lista = linhas.filter(({ l, linha }) => String(l[1]) === "__controle__" && /^devolvida:/.test(String(l[5] || "")) && !respondidas.has(linha))
+    .map(({ l, linha }) => { const p = String(l[5]).split(":"), orig = Number(p[1]) || 0, o = orig > 1 ? (r.dados[orig - 1] || []) : [];
+      return { linha, quando: l[0], ss: sspLimpo(l[2]), tipo: String(l[3] || ""), loc: String(l[4] || ""), obs: p.slice(2).join(":").trim(), para: String(l[7] || ""), origTexto: String(o[5] || "") }; });
+  window.devCache = lista; window.__devQuando = Date.now();
+  return lista;
+}
+function devMinha(x) { const eu = nomesDoUsuario(); return String(x.para).split(",").some(n => normalizarNome(n) && eu.includes(normalizarNome(n))); }
+async function devAvisoAtualizar() {
+  if (!window.credenciais || pilha.length) return;
+  let lista = window.devCache;
+  if (!lista || Date.now() - (window.__devQuando || 0) > 120000) { try { lista = await devListar(); } catch (e) { return; } }
+  const ger = window.MODO_GERENTE && !emPrevia(), minhas = ger ? lista : lista.filter(devMinha);
+  const app = document.getElementById("app"); if (!app || pilha.length || app.querySelector(".voltar")) return;
+  const velho = document.getElementById("devAviso"); if (velho) velho.remove();
+  if (!minhas.length) return;
+  app.insertAdjacentHTML("afterbegin", `<button id="devAviso" onclick="abrirDevolvidas()" style="display:block;width:100%;margin:0 0 10px;padding:14px;border:0;border-radius:12px;background:#b00020;color:#fff;font-size:18px;font-weight:bold;text-align:left">⚠ ${minhas.length} SS ${ger ? "devolvida(s), aguardando o funcionário" : "devolvida(s) para você corrigir"}<br><span style="font-size:14px;font-weight:normal">Toque aqui para ver o motivo${ger ? "" : " e responder"}.</span></button>`);
+}
+function abrirDevolvidas() {
+  const app = document.getElementById("app");
+  app.innerHTML = `<button class="voltar" onclick="renderAtual()">← Voltar</button><h2>SS devolvidas</h2><div id="dev_box">Carregando…</div>`;
+  window.scrollTo(0, 0); devCarregar();
+}
+async function devCarregar() {
+  const box = document.getElementById("dev_box"); if (!box) return;
+  let lista = []; try { lista = await devListar(); } catch (e) { box.textContent = "Sem internet. Tente de novo."; return; }
+  const ger = window.MODO_GERENTE && !emPrevia(), minhas = ger ? lista : lista.filter(devMinha);
+  if (!minhas.length) { box.innerHTML = "<p>Nenhuma SS devolvida. ✅</p>"; return; }
+  box.innerHTML = `<div class="nota">${ger ? "SS que voltaram para o funcionário corrigir." : "Estas SS não puderam ser encerradas no SCI. Leia o motivo e responda com a informação certa."}</div>` +
+    minhas.map(x => `<div class="card" style="border-left:6px solid #b00020;margin-bottom:10px">
+      <b style="font-size:17px">SS ${sspEsc(x.ss)}</b> · ${sspEsc(x.tipo)}<div style="font-size:13px;color:#555">${sspEsc(x.loc)}${ger ? " · para " + sspEsc(x.para) : ""}${x.quando ? " · " + formatarQuando(x.quando) : ""}</div>
+      <div style="background:#fee2e2;border-radius:8px;padding:10px;margin-top:8px;font-size:16px"><b>Motivo:</b> ${sspEsc(x.obs)}</div>
+      ${x.origTexto ? `<div style="font-size:13px;color:#555;margin-top:6px">O que foi informado antes: ${sspEsc(x.origTexto)}</div>` : ""}
+      ${ger ? "" : `<textarea id="dev_r_${x.linha}" class="campo" rows="3" placeholder="Escreva aqui a informação certa (ex.: número do hidrômetro correto)"></textarea>
+      <button class="acao" style="background:#15803d" onclick="devResponder(${x.linha}, this)">Enviar correção</button>`}
+    </div>`).join("");
+}
+async function devResponder(linha, btn) {
+  const x = (window.devCache || []).find(d => d.linha === linha); if (!x) return;
+  const txt = String((document.getElementById("dev_r_" + linha) || {}).value || "").trim();
+  if (txt.length < 2) { alert("Escreva a correção antes de enviar."); return; }
+  sspTravar(btn, "Enviando…");
+  const cred = { usuario: window.credenciais.usuario, senha: window.credenciais.senha }, agora = new Date().toISOString();
+  try {
+    const r = await chamarApi({ acao: "gravarVarias", ...cred, aba: "EncerrarSS", linhas: [
+      [agora, cred.usuario, "'" + x.ss, x.tipo, x.loc, "[CORREÇÃO DA DEVOLUÇÃO] " + txt + (x.origTexto ? " | antes: " + x.origTexto : ""), "pendente", "", ""],
+      [agora, "__controle__", "'" + x.ss, x.tipo, x.loc, "respondida:" + linha, "controle", cred.usuario, ""]] });
+    if (r && r.erro) throw new Error(r.erro);
+    window.__devQuando = 0;
+    alert("Correção enviada. A SS vai ser encerrada no SCI na próxima rodada.");
+    devCarregar();
+  } catch (e) { alert("Não consegui enviar. Verifique a internet."); sspDestravar(btn); }
+}
+
 function mostrarMenu(itens, titulo) {
   if (!pilha.length) avisoSCIAtualizar();
+  if (!pilha.length) setTimeout(devAvisoAtualizar, 300);
   if (!pilha.length) itens = [{nome: "Demandas urgentes", tela: "servicosUrgentes", urgente: true}, ...itens];
   // Demandas Agersa aparece para todos; cada um vê só a(s) localidade(s) que atende
   if (!pilha.length && !window.MODO_GERENTE && !perfilAtual.startsWith("Gerente") && !itens.some(i => i.tela === "gersa")) itens = [...itens, {nome: "Demandas Agersa", tela: "gersa"}];
@@ -1757,7 +1818,7 @@ function mostrarMenu(itens, titulo) {
   // 29/11: agentes de campo não veem mais a lista de SS pendentes (ssPend*) – o trabalho deles vem
   // pelo Digiteam e pelas demandas urgentes. Continua para digitadores, atendimento e gerência.
   const CAMPO_SEM_SSP = ["luzenildo", "joaquim", "carlito", "francisco", "isaac", "isaque", "genildo",
-    "ivo", "janiogualberto", "janio gualberto", "ramon", "renato", "sinval", "simval"];
+    "ivo", "janiogualberto", "janio gualberto", "ramon", "renato", "sinval", "simval", "matheus", "mateus"];
   if (!pilha.length && !(window.MODO_GERENTE && !emPrevia()) && CAMPO_SEM_SSP.some(n => identidadeAtual().includes(n))) {
     const fora = i => /^ssPend/.test(String(i.tela || ""));
     itens = itens.filter(i => !fora(i)).map(i => i.sub ? Object.assign({}, i, { sub: i.sub.filter(j => !fora(j)) }) : i).filter(i => !i.sub || i.sub.length);
@@ -1768,8 +1829,8 @@ function mostrarMenu(itens, titulo) {
   // 09/11: Telemetria só para quem é de São Desidério (gerência, escritório, agentes e operadores da ETA de São Desidério)
   const ehDeSD = (window.MODO_GERENTE && !emPrevia()) || ["deyse", "thiago", "tiago", "igor", "oseias", "luzenildo", "joaquim", "carlito", "francisco", "acacio", "janiolima", "eduardo"].some(n => identidadeAtual().includes(n));
   if (!ehDeSD) itens = itens.filter(i => i.tela !== "telemetria").map(i => i.nome === "Outros" && i.sub ? Object.assign({}, i, { sub: i.sub.filter(j => j.tela !== "telemetria") }) : i);
-  // 20/11: entrega de contas à prefeitura é só do Sinval (e da gerência) – sai do menu de todos os outros
-  const ehPrefeitura = (window.MODO_GERENTE && !emPrevia()) || ["sinval", "simval", "cival", "deyse"].some(n => identidadeAtual().includes(n));
+  // 20/11: entrega de contas à prefeitura é só do Matheus (e da gerência) – sai do menu de todos os outros
+  const ehPrefeitura = (window.MODO_GERENTE && !emPrevia()) || ["sinval", "simval", "cival", "matheus", "mateus", "deyse"].some(n => identidadeAtual().includes(n));
   const telasPref = ["entregaPrefeitura", "alertaPrefeitura"];
   if (!ehPrefeitura) itens = itens.filter(i => !telasPref.includes(i.tela)).map(i => i.sub ? Object.assign({}, i, { sub: i.sub.filter(j => !telasPref.includes(j.tela)) }) : i);
   // 20/11: operadores de ETA não veem contas da prefeitura, Solicitação ao Digiteam nem Demandas Agersa
@@ -1830,10 +1891,10 @@ function mostrarMenu(itens, titulo) {
   if (!pilha.length && ["thiago", "tiago", "deyse"].some(n => identidadeAtual().includes(n)) && !itens.some(i => i.tela === "demandasSS")) {
     const k = itens.findIndex(i => i.tela === "servicosUrgentes"); itens = itens.slice(); itens.splice(k >= 0 ? k + 1 : 0, 0, { nome: "Demandas urgentes de SS", tela: "demandasSS" });
   }
-  // 16/11: Sinval (leiturista da Gêneros) tem um painel só dele
+  // 16/11: Matheus (leiturista da Gêneros) tem um painel só dele
   const ehLeit = !pilha.length && ehLeiturista() && !(window.MODO_GERENTE && !emPrevia());
   if (ehLeit) itens = menuLeiturista();
-  // 16/11: Deyse e Thiago: Leitura e matrículas (grupos do Sinval, prefeitura, retidas, alterações de matrícula)
+  // 16/11: Deyse e Thiago: Leitura e matrículas (grupos do Matheus, prefeitura, retidas, alterações de matrícula)
   if (!pilha.length && !ehLeit && ehGerLeitura() && !itens.some(i => i.tela === "gerLeitura")) {
     const k = itens.findIndex(i => i.nome === "Outros"); const a = { nome: "Leitura e matrículas", tela: "gerLeitura" };
     itens = k >= 0 ? [...itens.slice(0, k), a, ...itens.slice(k)] : [...itens, a];
@@ -2141,10 +2202,34 @@ async function atualizarContagemSS() {
   });
 }
 
+// 12/12 (Deyse): para saber quais botões cada pessoa usa menos. Conta os toques no celular e manda UMA linha por dia
+// para a aba Historico: quando | usuário | "uso do painel" | {"dia":"2026-12-12","c":{"Abrir ou encerrar SS":5,...}}
+const USO_CHAVE = "usoPainel";
+function usoDia() { return new Date().toLocaleDateString("en-CA", { timeZone: "America/Bahia" }); }
+function usoContar(nome) {
+  try {
+    if (!nome || !window.credenciais || emPrevia()) return;
+    const u = JSON.parse(localStorage.getItem(USO_CHAVE) || "null") || { dia: usoDia(), c: {} };
+    if (u.dia !== usoDia()) { usoEnviar(u); u.dia = usoDia(); u.c = {}; }
+    const n = String(nome).replace(/\s*\(\d+\)\s*$/, "").slice(0, 60);
+    u.c[n] = (u.c[n] || 0) + 1;
+    localStorage.setItem(USO_CHAVE, JSON.stringify(u));
+  } catch (e) {}
+}
+function usoEnviar(u) {
+  try {
+    if (!u || !Object.keys(u.c || {}).length || !window.credenciais) return;
+    chamarApi({ acao: "gravarVarias", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "Historico",
+      linhas: [[new Date().toISOString(), window.credenciais.usuario, "uso do painel", JSON.stringify({ dia: u.dia, c: u.c })]] }).catch(() => {});
+  } catch (e) {}
+}
+// no primeiro uso do dia, manda o resumo do dia anterior que ficou guardado
+setTimeout(() => { try { const u = JSON.parse(localStorage.getItem(USO_CHAVE) || "null"); if (u && u.dia !== usoDia() && window.credenciais) { usoEnviar(u); localStorage.setItem(USO_CHAVE, JSON.stringify({ dia: usoDia(), c: {} })); } } catch (e) {} }, 15000);
 function abrir(i) {
   const menu = window.menuNaTela || (pilha.length ? pilha[pilha.length-1].itens : menuDoPerfil());
   const it = menu[i];
   if (!it) return;
+  usoContar(it.nome);
   if (it.sub) {
     pilha.push({itens: it.sub, titulo: it.nome});
     mostrarMenu(it.sub, it.nome);
@@ -3985,6 +4070,7 @@ async function lmBaixar() {
   try {
     const r = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "LocalizacaoMatricula" });
     if (!r || r.erro || !r.dados) return lmCache();
+    window.__lmResp = { t: Date.now(), r };
     const mapa = {}; r.dados.slice(1).forEach(l => { const k = lmNorm(l[0]); if (k && l[1]) mapa[k] = [String(l[0]), String(l[1]), String(l[2] || ""), String(l[5] || ""), String(l[6] || "")]; }); // a última linha da matrícula vale (col. 6 = localidade, quando vier no Excel) // idx 4 = foto da fachada (só validada com foto)
     const c = { em: new Date().toISOString(), m: mapa };
     try { localStorage.setItem(LM_CHAVE, JSON.stringify(c)); } catch (e) {}
@@ -4901,17 +4987,17 @@ async function igEnviar(btn) {
 // com origem "confirmado em serviço (a validar)". A lista sai do painel conforme ele marca.
 // Aqui ficam só matrícula, bairro, número da SS e tipo de serviço: nome do cliente, endereço e
 // hidrômetro vêm da aba BaseMatriculas na hora (o repositório é público, não pode ter dado pessoal).
-const CFH_USUARIOS = ["luzenildo", "francisco", "joaquim"]; // Sinval tem botão próprio: Entrega de contas
+const CFH_USUARIOS = ["luzenildo", "francisco", "joaquim"]; // Matheus tem botão próprio: Entrega de contas
 // 01/12: regra do dia – a lista é montada de manhã com o que está no SCI e vale até as 9h do dia
 // seguinte. O que o funcionário não mandou até lá não será mais feito: some do painel e não vira
 // pendência. O que ele mandou (localização e foto) fica gravado e serve para atualizar o mapa.
 const CFH_DATA = "2026-11-30";
 // data da lista de cada um: cada lista vale até as 9h do dia seguinte ao dia em que foi montada
-const CFH_DATAS = { sinval: "2026-12-01" };
+const CFH_DATAS = { sinval: "2026-12-01", matheus: "2026-12-01", mateus: "2026-12-01" };
 function cfhDataMinha() { if (typeof ecModo === "function" && ecModo()) return CFH_DATAS.sinval;
   const id = String(identidadeAtual() || ""); const k = Object.keys(CFH_DATAS).find(n => id.includes(n)); return k ? CFH_DATAS[k] : CFH_DATA; }
 function cfhNoPrazo() { const l = new Date(cfhDataMinha() + "T12:00:00Z"); l.setUTCDate(l.getUTCDate() + 1); return Date.now() < l.getTime(); }
-// 01/12: Sinval – entrega de contas de hoje. A maioria já tem o ponto no mapa (vai preenchido);
+// 01/12: Matheus – entrega de contas de hoje. A maioria já tem o ponto no mapa (vai preenchido);
 // ele só precisa tirar a foto da fachada. Onde não temos ponto, ele cola o link do Google.
 const CFH_SINVAL = [["163079250", "FAZ TAMBURIO", "", "ENTREGA DE CONTAS RETIDAS"], ["163079455", "FAZ TAMBURIO", "", "ENTREGA DE CONTAS RETIDAS"], ["163079277", "FAZ TAMBURIO", "", "ENTREGA DE CONTAS RETIDAS"], ["163079293", "FAZ TAMBURIO", "", "ENTREGA DE CONTAS RETIDAS"], ["182184285", "FAZ TAMBURIO", "", "ENTREGA DE CONTAS RETIDAS"], ["163081697", "FAZ TAMBURIO", "", "ENTREGA DE CONTAS RETIDAS"], ["163082901", "FAZ TAMBURIO", "", "ENTREGA DE CONTAS RETIDAS"], ["163079463", "FAZ BARRA DO POCAO", "", "ENTREGA DE CONTAS RETIDAS"], ["163079285", "FAZ BARRA DO POCAO", "", "ENTREGA DE CONTAS RETIDAS"], ["163079498", "FAZ BARRA DO POCAO", "", "ENTREGA DE CONTAS RETIDAS"], ["163079226", "FAZ BARRA DO POCAO", "", "ENTREGA DE CONTAS RETIDAS"], ["163079331", "FAZ BARRA DO POCAO", "", "ENTREGA DE CONTAS RETIDAS"], ["163079170", "FAZ BARRA DO POCAO", "", "ENTREGA DE CONTAS RETIDAS"], ["163079218", "FAZ BARRA DO POCAO", "", "ENTREGA DE CONTAS RETIDAS"], ["163079307", "FAZ BARRA DO POCAO", "", "ENTREGA DE CONTAS RETIDAS"], ["163082820", "FAZ BOA VISTA", "", "ENTREGA DE CONTAS RETIDAS"], ["163079412", "FAZ BOA VISTA", "", "ENTREGA DE CONTAS RETIDAS"], ["163081700", "FAZ BOA VISTA", "", "ENTREGA DE CONTAS RETIDAS"], ["178007617", "FAZ BOA VISTA", "", "ENTREGA DE CONTAS RETIDAS"], ["163079200", "FAZ BOA VISTA", "", "ENTREGA DE CONTAS RETIDAS"], ["163080739", "FAZ BOA VISTA", "", "ENTREGA DE CONTAS RETIDAS"], ["163079390", "FAZ BOA VISTA", "", "ENTREGA DE CONTAS RETIDAS"], ["163079439", "FAZ RIACHINHO", "", "ENTREGA DE CONTAS RETIDAS"], ["185613454", "FAZ TAMBURIO", "", "ENTREGA DE CONTAS RETIDAS"], ["163079315", "FAZ BARRA DO POCAO", "", "ENTREGA DE CONTAS RETIDAS"], ["163074585", "CENTRO", "", "ENTREGA DE CONTAS RETIDAS"], ["163073287", "LOT STA HELENA", "", "ENTREGA DE CONTAS RETIDAS"], ["163079552", "FAZ TAMBURIO", "", "ENTREGA DE CONTAS RETIDAS"], ["163079366", "FAZ TAMBURIO", "", "ENTREGA DE CONTAS RETIDAS"], ["163080000", "SEM CADASTRO", "", "ENTREGA DE CONTAS RETIDAS"]];
 const CFH_PONTOS = {"163073287": [-12.313868, -44.858976], "163074585": [-12.314786, -44.861456], "178007617": [-12.29926, -44.859022], "182184285": [-12.300125, -44.866748], "163079170": [-12.290044, -44.860941], "163079200": [-12.299245, -44.858889], "163079218": [-12.294421, -44.862304], "163079226": [-12.289537, -44.859651], "163079250": [-12.303781, -44.863634], "163079277": [-12.301794, -44.866253], "163079285": [-12.287796, -44.855131], "163079293": [-12.300286, -44.866578], "163079307": [-12.29487, -44.862168], "163079315": [-12.293232, -44.862545], "163079331": [-12.289734, -44.860294], "163079366": [-12.309063, -44.860704], "163079390": [-12.299347, -44.858461], "163079412": [-12.297628, -44.86257], "163079439": [-12.306042, -44.853761], "163079455": [-12.304494, -44.862971], "163079463": [-12.287697, -44.854486], "163079498": [-12.288378, -44.856649], "163079552": [-12.30812, -44.860225], "163080739": [-12.299227, -44.858711], "163081697": [-12.298538, -44.866794], "163081700": [-12.298658, -44.860648], "163082820": [-12.296035, -44.862859], "163082901": [-12.298368, -44.866681], "185613454": [-12.304109, -44.86313]};
@@ -4970,8 +5056,8 @@ function cfhTela() {
       <button class="acao" style="background:#b00020" onclick="cfhAbrir('${sspEsc(x[0])}', true)">❌ A localização não está correta – mandar a certa</button>` : `<div class="nota" style="color:#b00020">Ainda não temos a localização desta matrícula: marque no Google Maps e cole o link.</div>`}
       <button class="acao" style="background:#15803d;font-size:18px" onclick="cfhAbrir('${sspEsc(x[0])}')">${ecModo() ? "📷 Confirmar e mandar a foto" : "📍 Mandar localização e foto"}</button></div>`; }).join("")).join("");
 }
-// 01/12: Sinval – entrega de contas do dia. Mesma mecânica da lista do dia, em botão próprio.
-function ecPodeVer() { const id = String(identidadeAtual() || ""); return ["sinval", "simval", "cival"].some(n => id.includes(n)) || (window.MODO_GERENTE && !emPrevia()); }
+// 01/12: Matheus – entrega de contas do dia. Mesma mecânica da lista do dia, em botão próprio.
+function ecPodeVer() { const id = String(identidadeAtual() || ""); return ["sinval", "simval", "cival", "matheus", "mateus"].some(n => id.includes(n)) || (window.MODO_GERENTE && !emPrevia()); }
 function ecModo() { return !!window.cfhEntregaContas; }
 Object.assign(TELAS, { entregaContas: () => { window.cfhEntregaContas = true; setTimeout(cfhCarregar, 0); return `<h2>Entrega de contas</h2>
   <div class="nota">Contas retidas de Catolândia para entregar hoje. Em quase todas nós já temos a localização: toque em <b>Ver no mapa</b> ou <b>Como chegar</b>, entregue a conta e <b>tire a foto da fachada</b> (obrigatória). Onde não temos o ponto, cole o link do Google. <b>A lista vale até as 9h de amanhã.</b></div>
@@ -5086,9 +5172,9 @@ Object.assign(TELAS, { vazPedido: () => vazTela() });
 
 // ===== 01/12: liberar o roteiro de impressão para o leiturista (só a gerência) =====
 // Grava o evento "impressao_liberada" na aba LeituraEventos, que é o que faz a Rotina do mês do
-// Sinval mudar de fase, e manda também o aviso nas demandas urgentes dele.
+// Matheus mudar de fase, e manda também o aviso nas demandas urgentes dele.
 function riPodeVer() { return (window.MODO_GERENTE && !emPrevia()) || identidadeAtual().includes("deyse"); }
-// 02/12: quantos grupos estão esperando a gerência liberar o roteiro (leitura já descarregada pelo Sinval)
+// 02/12: quantos grupos estão esperando a gerência liberar o roteiro (leitura já descarregada pelo Matheus)
 async function riContar() {
   if (window.__riContando) return; window.__riContando = true;
   try {
@@ -5115,11 +5201,11 @@ async function riEnviar(btn) {
   if (!k) { alert("Escolha o grupo."); return; }
   const [g, ref] = k.split("|");
   const obs = String((document.getElementById("ri_obs") || {}).value || "").trim();
-  if (!confirm("Liberar o roteiro de impressão do grupo " + g + " (" + ref + ")? O Sinval será avisado.")) return;
+  if (!confirm("Liberar o roteiro de impressão do grupo " + g + " (" + ref + ")? O Matheus será avisado.")) return;
   const ok = await leitGravar("LeituraEventos", [new Date().toISOString(), window.credenciais.usuario, nomesDoUsuario(), "'" + g, "'" + ref, "impressao_liberada", "", ""], btn);
   if (!ok) return;
   await leitAvisarSinval(g, ref, obs);
-  alert("Liberado. Na Rotina do mês do Sinval o grupo " + g + " passou para \"Roteiro de impressão liberado\" e o aviso foi para as demandas urgentes dele.");
+  alert("Liberado. Na Rotina do mês do Matheus o grupo " + g + " passou para \"Roteiro de impressão liberado\" e o aviso foi para as demandas urgentes dele.");
   renderAtual();
 }
 
@@ -6037,7 +6123,7 @@ const ABA_VEICULOS = [
   { nome: "Moto de Genildo", tanque: 0, moto: "genildo", lib: 18, info: "18 L liberados por abastecimento (quarta-feira)" },
   { nome: "Moto da Gêneros (Baianópolis)", tanque: 14.6, moto: ["ivo", "janio"], info: "Placa SJX-3G61 · Honda CG 160 Start · 2024 · condutores Ivo e Jânio · paga no posto de Baianópolis (saldo da Gêneros)" },
   { nome: "Moto do Consórcio (Baianópolis)", tanque: 14.6, moto: ["ivo", "janio"], info: "Placa SKG-9G98 · Honda CG 160 Start · 2024 · condutores Ivo e Jânio · paga no posto de Baianópolis (saldo do Consórcio)" },
-  { nome: "Moto de Sinval", tanque: 0, semKm: true, moto: ["sinval", "cival"], info: "Moto do leiturista · 16/11: liberado R$ 40,00 neste abastecimento" },
+  { nome: "Moto de Sinval", tanque: 0, semKm: true, moto: ["sinval", "cival", "matheus", "mateus"], info: "Moto do leiturista · 16/11: liberado R$ 40,00 neste abastecimento" },
   { nome: "Moto de Igor", simples: true, cartao: "Cartão de São Desidério (Consórcio)" },
   { nome: "Moto de Oséias", simples: true, cartao: "Cartão de São Desidério (Consórcio)" },
   { nome: "Carro da EMBASA", tanque: 0, info: "Placa TYQ-4G63" },
@@ -6070,7 +6156,7 @@ function abaFracTxt(v) { const n = ABA_NIVEIS.find(x => x[0] === String(v)); ret
 function abaVeic(nome) { return ABA_VEICULOS.find(v => v.nome === nome) || null; }
 // 20/11: cada funcionário vê só a moto dele e os equipamentos que usa; a gerência vê tudo
 const ABA_COMUNS = ["Carro da EMBASA", "Motobomba grande", "Motobomba pequeno", "Gerador grande", "Gerador pequeno"];
-const ABA_SO_MOTO = ["sinval", "cival"]; // leiturista: só a moto dele
+const ABA_SO_MOTO = ["sinval", "cival", "matheus", "mateus"]; // leiturista: só a moto dele
 function abaMinhaMoto(v) { const eu = identidadeAtual();
   return [].concat(v.moto || v.nome.replace(/^Moto (de|da|do) /, "")).some(n => eu.includes(normalizarNome(n))); }
 function abaVeiculosDaPessoa() {
@@ -6950,7 +7036,9 @@ function menuDoPerfil() {
 // Aba ServicosUrgentes: data_hora | usuario | para | descricao | situacao | feito_por | data_feito
 window.qtdUrgentes = 0;
 function nomesDoUsuario() {
-  return identidadeAtual();
+  // 12/12: o leiturista agora é o Matheus; demandas antigas mandadas para "Matheus" continuam aparecendo para ele
+  const id = identidadeAtual();
+  return /matheus|mateus/.test(id) ? id + " sinval" : id;
 }
 function servicoParaMim(para) {
   const p = normalizarNome(para);
@@ -7952,16 +8040,48 @@ async function marcarAnexado(linha) {
 }
 // Localidades em que o funcionário não precisa de mapa (não mostra "Sem localização")
 const LOCALIDADES_SEM_MAPA = ["Catolândia"];
-// Aba BaseLocalizacao: matricula | coordenadas | fonte | data  (coordenadas no formato "lat,lon")
+// Aba BaseLocalizacao: matricula | coordenadas | fonte | data | foto da fachada | GPS de quem confirmou  (coordenadas no formato "lat,lon")
+// 12/12 (Deyse): a localização que a equipe manda pela aba LocalizacaoMatricula (SS de hoje, contas retidas, ligação nova,
+// matrículas sem localização) passa a valer na hora em todas as telas de SS, sem esperar ninguém atualizar o mapa:
+//  - com foto da fachada = localização confirmada: aparece no mapa e NÃO pede de novo;
+//  - só com coordenada (sem foto) = aparece no mapa, mas continua pedindo a confirmação com foto;
+//  - só com link curto do Google (sem coordenada) = a rotina diária converte para coordenada.
+function baseLocCoord(v) {
+  const s = String(v || "").replace(/\s+/g, " ");
+  const m = s.match(/[@=](-?\d{1,2}\.\d{2,}),\s*(-?\d{1,3}\.\d{2,})/) || s.match(/(-?\d{1,2}[.,]\d{3,})\s*[,; ]\s*(-?\d{1,3}[.,]\d{3,})/);
+  if (!m) return "";
+  const lat = parseFloat(m[1].replace(",", ".")), lon = parseFloat(m[2].replace(",", "."));
+  return lat > -16 && lat < -9 && lon > -47 && lon < -41 ? lat.toFixed(6) + "," + lon.toFixed(6) : "";
+}
 async function carregarBaseLocalizacao() {
   const base = {}; window.baseFonte = {}; window.baseFoto = {};
+  const quando = {}, tempo = v => { const x = Date.parse(String(v || "")); return isNaN(x) ? 0 : x; };
+  const confirmada = f => /^(confirmada|campo)/i.test(String(f || ""));
+  const cred = { usuario: window.credenciais.usuario, senha: window.credenciais.senha };
+  const lmRecente = window.__lmResp && Date.now() - window.__lmResp.t < 60000 ? Promise.resolve(window.__lmResp.r) : null;
+  const [rb, rl] = await Promise.all([
+    chamarApi({ acao: "listar", ...cred, aba: "BaseLocalizacao" }).catch(() => null),
+    lmRecente || chamarApi({ acao: "listar", ...cred, aba: "LocalizacaoMatricula" }).catch(() => null)
+  ]);
   try {
-    const r = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "BaseLocalizacao" });
-    if (r.erro) return base;
-    r.dados.slice(1).forEach(l => {
+    if (rb && !rb.erro && rb.dados) rb.dados.slice(1).forEach(l => {
       const m = String(l[0] || "").trim();
       const c = String(l[1] || "").match(/(-?\d+[.,]\d+)\s*[,; ]\s*(-?\d+[.,]\d+)/);
-      if (m && c) { base[m] = c[1].replace(",", ".") + "," + c[2].replace(",", "."); window.baseFonte[m] = String(l[2] || ""); if (l[4]) window.baseFoto[m] = String(l[4]); }
+      if (m && c) { base[m] = c[1].replace(",", ".") + "," + c[2].replace(",", "."); window.baseFonte[m] = String(l[2] || ""); quando[m] = tempo(l[3]); if (l[4]) window.baseFoto[m] = String(l[4]); else delete window.baseFoto[m]; }
+    });
+  } catch (e) {}
+  // LocalizacaoMatricula: matrícula | coordenada ou link | quando | quem | origem | localidade | foto da fachada
+  try {
+    if (rl && !rl.erro && rl.dados) rl.dados.slice(1).forEach(l => {
+      const m = sspLimpo(l[0]); if (!/^\d{5,}$/.test(m)) return;
+      const c = baseLocCoord(l[1]); if (!c) return;
+      const foto = /^https?:\/\//i.test(String(l[6] || "").trim()) ? String(l[6]).trim() : "", t = tempo(l[2]);
+      if (foto) {
+        if (confirmada(window.baseFonte[m]) && window.baseFoto[m] && (quando[m] || 0) > t) return; // vale a confirmação mais nova
+        base[m] = c; window.baseFonte[m] = "campo " + String(l[3] || "") + " · " + String(l[4] || "painel"); window.baseFoto[m] = foto; quando[m] = t;
+      } else if (!base[m] || (/^planilha/i.test(window.baseFonte[m] || "") && t >= (quando[m] || 0))) {
+        base[m] = c; window.baseFonte[m] = "planilha " + String(l[4] || ""); quando[m] = t;
+      }
     });
   } catch (e) {}
   return base;
@@ -8454,7 +8574,7 @@ Object.assign(TELAS, {
   pedirSS: () => telaPedirSSUnico(),
   trocarSenha: () => { setTimeout(telaTrocarSenha, 0); return "Carregando..."; }, // 09/11: "Trocar minha senha" fica dentro de Outros
   ligNovaThiago: () => { setTimeout(carregarLigNovaThiago, 0); return `<h2>SS exclusivas para Thiago encerrar</h2><div class="nota">Ligações novas de água já executadas (serviço cobrado: o agente não consegue encerrar). Encerre no SCI e toque em "Encerrei no SCI".</div><div id="lnt_lista">Carregando...</div>`; },
-  telemetria: () => { setTimeout(carregarTelemetria, 0); return `<h2>Telemetria</h2><div class="nota">Painel ao vivo dos reservatórios.</div><div id="tel_box">Carregando...</div>`; },
+  telemetria: () => { setTimeout(carregarTelemetria, 0); return `<h2>Telemetria</h2><div id="tel_box">Carregando...</div>`; },
   ssPendTodas: () => { window.sspDemandasVenc = false; window.sspNaTelaTodas = true; window.sspF = {}; return `<h2>SS pendentes</h2>
     <div id="ssp_outros" style="display:flex;flex-wrap:wrap;margin-bottom:6px"></div>
     <div class="sspsec" data-cat="ss"><div id="ssp_lista">Carregando...</div></div>
@@ -8809,22 +8929,58 @@ async function telCopiarEAbrir(btn) {
   try { await navigator.clipboard.writeText(window.telTudo || ""); btn.textContent = "✔ Dados copiados – abrindo..."; } catch (e) { alert(window.telTudo || ""); }
   window.open(window.telLink, "_blank", "noopener");
 }
+// 12/12 (Deyse): a equipe não conseguia entrar no site da telemetria. Agora o painel mostra CARDS com os dados,
+// que o Claude copia do site a cada ~4 h e grava na aba Telemetria como linha de controle:
+//   "__dados__" | quando (ISO) | JSON {"pontos":[{"nome","local","estado":"ok|alerta|critico|sem_sinal","itens":[{"r":"Nível","v":"78","u":"%"}],"obs","leitura"}]} | quem
+// A linha com link | customer | usuario | senha continua na aba, mas os dados de acesso só aparecem para a gerência.
+const TEL_DADOS = "__dados__";
+function telCardsHtml(snap) {
+  const pontos = snap && Array.isArray(snap.pontos) ? snap.pontos : [];
+  if (!pontos.length) return "";
+  const chave = e => normalizarNome(e || ""); // "sem_sinal", "Sem sinal" → "semsinal"
+  const cor = e => ({ ok: "#15803d", normal: "#15803d", alerta: "#b45309", atencao: "#b45309", critico: "#b00020", falha: "#b00020", semsinal: "#6b7280", offline: "#6b7280" })[chave(e)] || "#0b5394";
+  const rotEstado = e => ({ ok: "Normal", normal: "Normal", alerta: "Atenção", atencao: "Atenção", critico: "Crítico", falha: "Falha", semsinal: "Sem sinal", offline: "Sem sinal" })[chave(e)] || "";
+  const num = v => { const n = parseFloat(String(v == null ? "" : v).replace(",", ".")); return isNaN(n) ? null : n; };
+  return `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">` + pontos.map(p => {
+    const itens = Array.isArray(p.itens) ? p.itens : [], c = cor(p.estado), est = rotEstado(p.estado);
+    const prin = itens[0], resto = itens.slice(1);
+    const pct = prin && /n[ií]vel/i.test(prin.r || "") && String(prin.u || "").trim() === "%" ? num(prin.v) : null;
+    return `<div class="card" style="margin:0;border-left:6px solid ${c};padding:10px">
+      <div style="font-weight:bold;font-size:15px;line-height:1.2">${sspEsc(p.nome || "")}</div>
+      ${p.local ? `<div style="font-size:12px;color:#555">${sspEsc(p.local)}</div>` : ""}
+      ${prin ? `<div style="margin-top:6px;font-size:12px;color:#555">${sspEsc(prin.r || "")}</div>
+        <div style="font-size:28px;font-weight:bold;color:${c};line-height:1.1">${sspEsc(prin.v == null ? "—" : prin.v)}<span style="font-size:15px"> ${sspEsc(prin.u || "")}</span></div>` : ""}
+      ${pct !== null ? `<div style="height:8px;background:#e5e7eb;border-radius:4px;margin-top:4px"><div style="height:8px;width:${Math.max(0, Math.min(100, pct))}%;background:${c};border-radius:4px"></div></div>` : ""}
+      ${resto.map(x => `<div style="display:flex;justify-content:space-between;gap:6px;font-size:13px;margin-top:4px"><span style="color:#555">${sspEsc(x.r || "")}</span><b>${sspEsc(x.v == null ? "—" : x.v)}${x.u ? " " + sspEsc(x.u) : ""}</b></div>`).join("")}
+      ${est ? `<div style="margin-top:6px;font-size:12px;font-weight:bold;color:${c}">● ${est}</div>` : ""}
+      ${p.obs ? `<div style="font-size:12px;color:#555;margin-top:4px">${sspEsc(p.obs)}</div>` : ""}
+    </div>`; }).join("") + `</div>`;
+}
 async function carregarTelemetria() {
   const box = document.getElementById("tel_box"); if (!box) return;
   try {
     const r = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "Telemetria" });
-    const l = r && r.dados ? r.dados.slice(1).find(x => x[0]) : null;
-    if (!l) { box.innerHTML = "<p>O link da telemetria ainda não foi cadastrado.</p>"; return; }
-    const [link, cust, usu, sen] = [0, 1, 2, 3].map(k => String(l[k] || "").trim()); // aba Telemetria: link | customer | usuario | senha
-    const copiar = v => `<button onclick="navigator.clipboard.writeText(${JSON.stringify(v).replace(/"/g, "&quot;")}).then(() => { this.textContent = '✔ Copiado'; }).catch(() => {})" style="padding:8px 12px;border-radius:8px;border:2px solid #0b5394;background:#fff;color:#0b5394;font-weight:bold">📋 Copiar</button>`;
-    const linha = (rot, v) => v ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f6f9fc;border-radius:8px;padding:10px 12px;margin:8px 0"><div><div style="font-size:13px;color:#555">${rot}</div><div style="font-size:20px;font-weight:bold;word-break:break-all">${sspEsc(v)}</div></div>${copiar(v)}</div>` : "";
-    // 09/11: dentro do painel o site não aceita o login (bloqueia a sessão). Abre em outra tela; os dados ficam grandes para ler e digitar.
-    const linhaG = (rot, v) => v ? `<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #cfd8dc;padding:10px 4px"><span style="font-size:15px;color:#555">${rot}</span><span style="font-size:24px;font-weight:bold;letter-spacing:.5px">${sspEsc(v)}</span></div>` : "";
-    box.innerHTML = `<div style="background:#fff;border:2px solid #0C447C;border-radius:12px;padding:8px 12px;margin-bottom:10px">
-        <div style="font-size:14px;color:#0C447C;font-weight:bold;margin:4px 0">Dados de acesso (veja e digite no site)</div>
-        ${linhaG("Customer", cust)}${linhaG("Login", usu)}${linhaG("Senha", sen)}</div>
-      <a href="${sspEsc(telLinkNavegador(link))}" class="acao" style="display:block;text-align:center;text-decoration:none;font-size:20px;padding:18px">Abrir a telemetria no navegador</a>
-      <div class="nota">Os dados são curtos: guarde de cabeça ou tire um print desta tela antes de abrir. A telemetria abre no navegador do celular (Chrome). Lá, se perguntar "Salvar senha?", toque em Salvar.</div>`;
+    const linhas = r && r.dados ? r.dados.slice(1) : [];
+    const l = linhas.find(x => x[0] && String(x[0]).trim() !== TEL_DADOS);
+    const ult = linhas.filter(x => String(x[0] || "").trim() === TEL_DADOS).pop();
+    const ger = window.MODO_GERENTE && !emPrevia();
+    let snap = null; try { snap = ult ? JSON.parse(String(ult[2] || "")) : null; } catch (e) {}
+    const cards = telCardsHtml(snap);
+    let topo = "";
+    if (cards) {
+      const q = Date.parse(String(ult[1] || "")), horas = isNaN(q) ? null : (Date.now() - q) / 36e5;
+      topo = `<div class="nota" style="margin-bottom:8px">Atualizado ${isNaN(q) ? "" : "em " + formatarQuando(new Date(q).toISOString())} · atualização automática a cada 4 horas.</div>` +
+        (horas !== null && horas > 6 ? `<div style="background:#fef3c7;color:#92400e;border-radius:8px;padding:8px;margin-bottom:8px;font-weight:bold">⚠ Dados atrasados: a última atualização foi há ${Math.round(horas)} horas.</div>` : "");
+    } else topo = `<div class="card" style="border-left:6px solid #b45309">Os dados da telemetria ainda não chegaram ao painel. A atualização é automática, a cada 4 horas.</div>`;
+    let acesso = "";
+    if (ger && l) {
+      const [link, cust, usu, sen] = [0, 1, 2, 3].map(k => String(l[k] || "").trim()); // aba Telemetria: link | customer | usuario | senha
+      const linhaG = (rot, v) => v ? `<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #cfd8dc;padding:10px 4px"><span style="font-size:15px;color:#555">${rot}</span><span style="font-size:20px;font-weight:bold;letter-spacing:.5px">${sspEsc(v)}</span></div>` : "";
+      acesso = `<details style="margin-top:12px"${cards ? "" : " open"}><summary style="font-weight:bold;color:#0C447C;font-size:15px;padding:6px 0">Acesso ao site da telemetria (só gerência)</summary>
+        <div style="background:#fff;border:2px solid #0C447C;border-radius:12px;padding:8px 12px;margin:8px 0">${linhaG("Customer", cust)}${linhaG("Login", usu)}${linhaG("Senha", sen)}</div>
+        <a href="${sspEsc(telLinkNavegador(link))}" class="acao" style="display:block;text-align:center;text-decoration:none;font-size:18px;padding:14px">Abrir a telemetria no navegador</a></details>`;
+    } else if (ger && !l) acesso = `<p class="nota">O link da telemetria ainda não foi cadastrado na aba Telemetria.</p>`;
+    box.innerHTML = topo + cards + acesso;
   } catch (e) { box.textContent = "Não consegui carregar a telemetria. Verifique a internet."; }
 }
 // 09/11: SS que precisam ser tramitadas no SCI para a unidade certa
@@ -9605,17 +9761,142 @@ function rgBaixar() {
 }
 
 // ===== ALMOXARIFADO: menu com as operações; cada uma abre na área abaixo =====
+// 12/12 (Deyse): almoxarifado simples para quem tem pouca familiaridade – só 3 botões grandes:
+// Adicionar produto, Retirar produto e Corrigir saldo (contagem). Estoque geral, pedido e histórico ficam em "Mais opções".
+// Mesma aba Almoxarifado de sempre: data_hora | usuario | local | tipo | "código – material" | quantidade | observação
+const ALMX_TXT = {
+  entrada: { t: "➕ Adicionar produto", cor: "#15803d", q: "Quantos chegaram?", b: "Confirmar entrada", tipo: "Entrada (acrescentar)", ok: "Entrada registrada" },
+  retirada: { t: "➖ Retirar produto", cor: "#c2410c", q: "Quantos vai retirar?", b: "Confirmar retirada", tipo: "Retirada", ok: "Retirada registrada" },
+  contagem: { t: "✏️ Corrigir saldo", cor: "#0b5394", q: "Quantos tem AGORA na prateleira? (conte tudo)", b: "Salvar saldo correto", tipo: "Contagem (correção de saldo)", ok: "Saldo corrigido" }
+};
 function telaAlmoxarifado() {
-  return `<h2>Almoxarifado – São Desidério</h2>
-    <select id="ac_local" class="campo" onchange="abrirAlmox(window.almoxAtual || 'saldo')">${(() => { const ls = locaisAlmoxDaPessoa(); const pre = ls.includes(window.almoxLocalPreset) ? window.almoxLocalPreset : (ls.length === 1 ? ls[0] : ""); return `<option value="">Local do almoxarifado…</option>` + ls.map(l => `<option ${pre === l ? "selected" : ""}>${l}</option>`).join(""); })()}</select>
-    <div class="nota">Qualquer pessoa consulta o saldo e faz pedido. Retirar e adicionar só para a equipe do local.</div>
-    <button class="acao" onclick="abrirAlmox('saldo')">Consultar saldo por item</button>
-    <button class="acao" onclick="abrirAlmox('geral')">Verificar estoque geral</button>
-    <button class="acao" onclick="abrirAlmox('adicionar')">Adicionar item</button>
-    <button class="acao" onclick="abrirAlmox('retirar')">Retirar item</button>
-    <button class="acao" onclick="abrirAlmox('pedido')">Solicitar material</button>
-    <button class="acao" style="background:#555" onclick="verHistorico('Almoxarifado')">Ver histórico</button>
+  const ls = locaisAlmoxDaPessoa();
+  const pre = ls.includes(window.almoxLocalPreset) ? window.almoxLocalPreset : ls.includes(window.almxLocal) ? window.almxLocal : (ls.length === 1 ? ls[0] : "");
+  window.almxLocal = pre; window.almxEstado = null;
+  setTimeout(almxCarregar, 0);
+  const seletor = ls.length > 1
+    ? `<select id="ac_local" class="campo" style="font-size:18px;font-weight:bold" onchange="window.almxLocal=this.value;almxCarregar()"><option value="">Escolha o almoxarifado…</option>${ls.map(l => `<option ${pre === l ? "selected" : ""}>${sspEsc(l)}</option>`).join("")}</select>`
+    : `<input type="hidden" id="ac_local" value="${sspEsc(pre)}"><div style="font-size:18px;font-weight:bold;margin-bottom:6px">${sspEsc(pre)}</div>`;
+  const b = (op) => `<button class="acao" style="background:${ALMX_TXT[op].cor};font-size:22px;padding:22px 12px;margin:10px 0;display:block;width:100%" onclick="almxAbrir('${op}')">${ALMX_TXT[op].t}</button>`;
+  return `<h2>Almoxarifado</h2>${seletor}
+    <div id="almx_inicio">
+      <div id="almx_status" class="nota"></div>
+      ${b("entrada")}${b("retirada")}${b("contagem")}
+      <details style="margin-top:16px"><summary style="font-size:15px;color:#555;padding:8px 0">Mais opções</summary>
+        <button class="acao" style="background:#555" onclick="abrirAlmox('geral')">Ver o estoque de tudo</button>
+        <button class="acao" style="background:#555" onclick="abrirAlmox('pedido')">Pedir material</button>
+        <button class="acao" style="background:#555" onclick="verHistorico('Almoxarifado')">Histórico</button>
+      </details>
+    </div>
+    <div id="almx_acao"></div>
     <div id="al_area" style="margin-top:12px"></div>`;
+}
+async function almxCarregar() {
+  const st = () => document.getElementById("almx_status"), local = window.almxLocal;
+  window.almxEstado = null;
+  if (!local) { if (st()) st().textContent = "Primeiro escolha o almoxarifado, acima."; return; }
+  if (st()) st().textContent = "Carregando o estoque…";
+  try {
+    const res = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "Almoxarifado" });
+    if (res.erro) { if (st()) st().textContent = res.erro; return; }
+    if (window.almxLocal !== local) return;
+    window.almxDados = res.dados; window.almxEstado = calcularSaldosAlmox(res.dados, local);
+    const cods = new Set(CATALOGO_ALMOX.map(i => i[0])), extras = {};
+    res.dados.slice(1).forEach(l => { if (l[2] !== local) return; const p = String(l[4] || "").split(" – "), c = p[0]; if (c && !cods.has(c)) extras[c] = p.slice(1).join(" – ") || c; });
+    window.almxCat = CATALOGO_ALMOX.concat(Object.keys(extras).map(c => [c, extras[c], 0]));
+    if (st()) st().textContent = podeMovimentarAlmox(local) ? "" : "Você pode ver o estoque daqui, mas adicionar, retirar e corrigir é só para a equipe de " + local + ".";
+    const busca = document.getElementById("almx_busca"); if (busca && !window.almxItem) almxBuscar(busca.value);
+  } catch (e) { if (st()) st().textContent = "Sem internet: não consegui carregar o estoque."; }
+}
+function almxSaldo(cod) {
+  const it = (window.almxCat || CATALOGO_ALMOX).find(i => i[0] === cod);
+  return saldoDoItem(window.almxEstado || {}, window.almxLocal, cod, it ? it[2] : 0);
+}
+function almxAbrir(op) {
+  const local = window.almxLocal;
+  if (!local) { alert("Primeiro escolha qual almoxarifado, na lista lá em cima."); return; }
+  if (!podeMovimentarAlmox(local)) { alert("Só a equipe de " + local + " pode adicionar, retirar ou corrigir neste almoxarifado."); return; }
+  window.almxOp = op; window.almxItem = null;
+  const x = ALMX_TXT[op];
+  document.getElementById("almx_inicio").style.display = "none";
+  document.getElementById("al_area").innerHTML = "";
+  document.getElementById("almx_acao").innerHTML = `<h3 style="color:${x.cor};font-size:22px;margin:8px 0">${x.t}</h3>
+    <input id="almx_busca" class="campo" style="font-size:18px;padding:14px" placeholder="🔎 Digite o nome do produto" oninput="window.almxItem=null;document.getElementById('almx_form').innerHTML='';almxBuscar(this.value)" autocomplete="off">
+    <div id="almx_res"></div><div id="almx_form"></div>
+    <button class="acao" style="background:#777" onclick="almxVoltar()">← Voltar</button>`;
+  almxBuscar("");
+  setTimeout(() => { const i = document.getElementById("almx_busca"); if (i) i.focus(); }, 50);
+}
+function almxVoltar() {
+  const a = document.getElementById("almx_acao"), i = document.getElementById("almx_inicio");
+  if (a) a.innerHTML = ""; if (i) i.style.display = ""; window.almxItem = null;
+}
+function almxBuscar(txt) {
+  const box = document.getElementById("almx_res"); if (!box) return;
+  const t = String(txt || "").trim(), cat = window.almxCat || CATALOGO_ALMOX;
+  const achados = t ? cat.filter(([c, d]) => buscaCasa(c + " – " + d, t)) : [];
+  const saldo = c => window.almxEstado ? almxSaldo(c) : "…";
+  box.innerHTML = (!t ? `<div class="nota">Digite parte do nome (ex.: luva 63, cola, registro).</div>`
+    : achados.length ? `<div style="max-height:380px;overflow-y:auto;border:1px solid #ddd;border-radius:8px">` + achados.slice(0, 60).map(([c, d]) =>
+        `<div onclick="almxEscolher('${String(c).replace(/['"\\]/g, "")}')" style="padding:12px;border-bottom:1px solid #eee;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <span style="font-size:16px"><b>${sspEsc(d)}</b><br><span style="font-size:12px;color:#666">${sspEsc(c)}</span></span>
+          <span style="font-size:14px;white-space:nowrap">tem <b style="font-size:18px">${saldo(c)}</b></span></div>`).join("") + `</div>`
+    : `<div class="nota">Nenhum produto com "${sspEsc(t)}".</div>`)
+    + (t && window.almxOp === "entrada" ? `<button class="acao" style="background:#555;font-size:15px" onclick="almxNovo()">Não achou? Cadastrar produto novo</button>` : "");
+}
+function almxEscolher(cod) {
+  const it = (window.almxCat || CATALOGO_ALMOX).find(i => i[0] === cod); if (!it) return;
+  window.almxItem = it;
+  const op = window.almxOp, x = ALMX_TXT[op], saldo = window.almxEstado ? almxSaldo(cod) : null, cont = op === "contagem";
+  const btnPasso = d => `<button type="button" onclick="almxPasso(${d})" style="font-size:30px;width:64px;height:58px;border-radius:10px;border:2px solid #999;background:#fff">${d > 0 ? "+" : "−"}</button>`;
+  document.getElementById("almx_res").innerHTML = "";
+  document.getElementById("almx_busca").value = it[1];
+  document.getElementById("almx_form").innerHTML = `<div class="card" style="border-left:6px solid ${x.cor};margin:8px 0">
+      <div style="font-size:18px;font-weight:bold">${sspEsc(it[1])}</div>
+      <div style="font-size:16px">Tem agora: <b style="font-size:24px">${saldo === null ? "?" : saldo}</b></div></div>
+    <div style="font-size:17px;font-weight:bold;margin-top:8px">${x.q}</div>
+    <div style="display:flex;gap:8px;align-items:center;margin:8px 0">
+      ${cont ? "" : btnPasso(-1)}
+      <input id="almx_qtd" type="number" inputmode="numeric" min="0" value="${cont ? (saldo === null ? "" : Math.max(0, saldo)) : 1}" style="font-size:30px;width:120px;text-align:center;padding:8px;border-radius:10px;border:2px solid #999">
+      ${cont ? "" : btnPasso(1)}
+    </div>
+    <input id="almx_obs" class="campo" placeholder="Observação (opcional)">
+    <button class="acao" style="background:${x.cor};font-size:20px;padding:18px" onclick="almxConfirmar(this)">${x.b}</button>`;
+}
+function almxPasso(d) { const i = document.getElementById("almx_qtd"); if (i) i.value = Math.max(1, (parseFloat(i.value) || 0) + d); }
+function almxNovo() {
+  document.getElementById("almx_res").innerHTML = "";
+  document.getElementById("almx_form").innerHTML = `<div class="card" style="margin:8px 0"><b>Produto novo</b>
+    <input id="almx_novo" class="campo" style="font-size:17px" placeholder="Nome do produto (ex.: Luva PVC 75 mm)" value="${sspEsc((document.getElementById("almx_busca") || {}).value || "")}">
+    <button class="acao" style="background:#15803d" onclick="almxNovoOk()">Continuar</button></div>`;
+}
+function almxNovoOk() {
+  const nome = String((document.getElementById("almx_novo") || {}).value || "").trim().replace(/\s+/g, " ").replace(/ – /g, " - ");
+  if (nome.length < 3) { alert("Escreva o nome do produto."); return; }
+  const cod = "N-" + String(nome).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 14);
+  window.almxCat = window.almxCat || CATALOGO_ALMOX.slice();
+  if (!window.almxCat.some(i => i[0] === cod)) window.almxCat.push([cod, nome, 0]);
+  almxEscolher(cod);
+}
+async function almxConfirmar(btn) {
+  const it = window.almxItem, op = window.almxOp, local = window.almxLocal, x = ALMX_TXT[op];
+  if (!it || !x) { alert("Escolha o produto."); return; }
+  const q = parseFloat(String((document.getElementById("almx_qtd") || {}).value || "").replace(",", "."));
+  if (isNaN(q) || q < 0 || (op !== "contagem" && q <= 0)) { alert("Informe a quantidade."); return; }
+  const saldo = window.almxEstado ? almxSaldo(it[0]) : null;
+  if (op === "retirada" && saldo !== null && q > saldo && !confirm("Tem " + saldo + " e você vai retirar " + q + ". O saldo vai ficar negativo. Confirma assim mesmo?")) return;
+  const linha = [new Date().toISOString(), window.credenciais.usuario, local, x.tipo, it[0] + " – " + it[1], q, String((document.getElementById("almx_obs") || {}).value || "").trim()];
+  sspTravar(btn, "Salvando…");
+  try {
+    const res = await chamarApi({ acao: "gravarVarias", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "Almoxarifado", linhas: [linha] });
+    if (res.erro) { alert(res.erro); sspDestravar(btn); return; }
+    if (window.almxDados) { window.almxDados.push(linha); window.almxEstado = calcularSaldosAlmox(window.almxDados, local); }
+    const novo = window.almxEstado ? almxSaldo(it[0]) : "?";
+    almxVoltar();
+    const st = document.getElementById("almx_status");
+    if (st) st.innerHTML = `<div style="background:#dcfce7;color:#14532d;border-radius:10px;padding:12px;font-size:17px;font-weight:bold">✔ ${x.ok}: ${sspEsc(it[1])}${op === "contagem" ? "" : " (" + q + ")"}. Agora tem ${novo}.</div>`;
+    window.scrollTo(0, 0);
+  } catch (e) { alert("Sem internet: não consegui salvar. Tente de novo quando tiver sinal."); sspDestravar(btn); }
 }
 function abrirAlmox(op) {
   window.almoxAtual = op;
@@ -9687,11 +9968,12 @@ async function estoqueGeral() {
     const res = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "Almoxarifado" });
     if (res.erro) { box.textContent = res.erro; return; }
     const estado = calcularSaldosAlmox(res.dados, local);
-    const linhas = CATALOGO_ALMOX.map(([c, d, sd]) => {
+    const cat = window.almxCat && window.almxLocal === local ? window.almxCat : CATALOGO_ALMOX;
+    const linhas = cat.map(([c, d, sd]) => {
       const saldo = saldoDoItem(estado, local, c, sd);
       return `<tr><td>${c}</td><td>${d}</td><td style="${saldo <= 0 ? "color:#0b5394;font-weight:bold" : ""}">${saldo}</td></tr>`;
     }).join("");
-    box.innerHTML = `<p>${local}: ${CATALOGO_ALMOX.length} itens. Saldo em vermelho = zerado ou negativo.</p>
+    box.innerHTML = `<p>${local}: ${cat.length} itens. Saldo em azul = zerado ou negativo.</p>
       <table><tr><th>Código</th><th>Material</th><th>Saldo</th></tr>${linhas}</table>`;
   } catch (e) { box.textContent = "Não consegui carregar. Verifique a internet."; }
 }
@@ -10841,7 +11123,7 @@ const PESSOAS = [
   ["Alan", "Operador Mozondó (Murilo)"],
   ["Juvenson", "Operador Mozondó (Murilo)"],
   ["Valdesandro", "Operador Mozondó (Murilo)"],
-  ["Sinval", "Leiturista (Sinval)"],
+  ["Matheus", "Leiturista (Matheus)"],
   ["Thiago", "Atendente (Thiago)"],
   ["Deyse", "Gerente (você)"]
 ];
@@ -10853,7 +11135,7 @@ const MAPA_PERFIS = {
   "operador_angico": "Operador Angico (Ramon ou Renato)",
   "operador_mozondo": "Operador Mozondó (Murilo)",
   "atendente": "Atendente (Thiago)",
-  "leiturista": "Leiturista (Sinval)",
+  "leiturista": "Leiturista (Matheus)",
   "gerente": "Gerente (você)"
 };
 
@@ -11230,7 +11512,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "10/12 07h45";
+const VERSAO_PAINEL = "12/12 11h56";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
@@ -11332,8 +11614,8 @@ function checarVersaoSilenciosa() {
   }).catch(() => {});
 }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checarVersaoSilenciosa(); });
-// ===== LEITURISTA (Sinval) e telas de leitura da gerência (16/11) =====================================
-// Grupos do Sinval. No 137 ele lê só algumas rotas; o resto é da equipe de Barreiras (Thiago marca quando ela descarregou).
+// ===== LEITURISTA (Matheus) e telas de leitura da gerência (16/11) =====================================
+// Grupos do Matheus. No 137 ele lê só algumas rotas; o resto é da equipe de Barreiras (Thiago marca quando ela descarregou).
 const LEIT_GRUPOS = {
   "137": { loc: "São Desidério", rotas: ["S1 R4", "S1 R7", "S2 R7", "S2 R12", "S2 R13", "S4 R7", "S5 R1", "S5 R3"], barreiras: true },
   "114": { loc: "Catolândia (setores 3 a 8) · Buriti Cortado (setor 1)" },
@@ -11344,7 +11626,7 @@ const LEIT_GRUPOS = {
 // Início da leitura combinado com a gerência (quando não houver, vale a data do roteiro gerado)
 const LEIT_INICIO = { "137|DEZ/26": "2026-11-20" };
 const LEIT_CRONO = [["161","JAN/27","2026-11-28","2026-12-10","","2026-11-18",""],["114","DEZ/26","2026-11-03","2026-11-05","2026-10-27","2026-11-11","2026-12-05"],["126","DEZ/26","2026-11-06","2026-11-10","2026-10-30","2026-11-16","2026-12-10"],["130","DEZ/26","2026-11-12","2026-11-16","2026-11-06","2026-11-23","2026-12-16"],["137","DEZ/26","2026-11-19","2026-11-24","2026-11-13","2026-11-30","2026-12-25"],["114","JAN/27","2026-12-02","2026-12-04","2026-11-26","2026-12-11","2027-01-05"],["126","JAN/27","2026-12-07","2026-12-10","2026-12-01","2026-12-16","2027-01-10"],["130","JAN/27","2026-12-14","2026-12-16","2026-12-07","2026-12-22","2027-01-16"],["137","JAN/27","2026-12-22","2026-12-24","2026-12-16","2026-12-31","2027-01-25"],["114","FEV/27","2026-12-31","2027-01-05","2026-12-24","2027-01-11","2027-02-05"],["126","FEV/27","2027-01-06","2027-01-08","2026-12-30","2027-01-14","2027-02-10"],["130","FEV/27","2027-01-12","2027-01-14","2027-01-06","2027-01-20","2027-02-16"],["137","FEV/27","2027-01-20","2027-01-22","2027-01-14","2027-01-28","2027-02-25"],["114","MAR/27","2027-02-01","2027-02-03","2027-01-26","2027-02-11","2027-03-05"],["126","MAR/27","2027-02-04","2027-02-07","2027-01-29","2027-02-15","2027-03-10"],["130","MAR/27","2027-02-11","2027-02-15","2027-02-03","2027-02-19","2027-03-16"],["137","MAR/27","2027-02-19","2027-02-23","2027-02-15","2027-03-01","2027-03-25"],["114","ABR/27","2027-03-02","2027-03-04","2027-02-24","2027-03-10","2027-04-05"],["126","ABR/27","2027-03-08","2027-03-10","2027-03-02","2027-03-16","2027-04-10"],["130","ABR/27","2027-03-12","2027-03-16","2027-03-08","2027-03-22","2027-04-16"],["137","ABR/27","2027-03-22","2027-03-24","2027-03-16","2027-03-31","2027-04-25"],["114","MAI/27","2027-04-01","2027-04-05","2027-03-25","2027-04-09","2027-05-05"],["126","MAI/27","2027-04-06","2027-04-08","2027-03-31","2027-04-14","2027-05-10"],["130","MAI/27","2027-04-12","2027-04-14","2027-04-06","2027-04-20","2027-05-16"],["137","MAI/27","2027-04-20","2027-04-23","2027-04-14","2027-04-29","2027-05-25"],["114","JUN/27","2027-05-03","2027-05-05","2027-04-27","2027-05-11","2027-06-05"],["126","JUN/27","2027-05-06","2027-05-10","2027-04-30","2027-05-14","2027-06-10"],["130","JUN/27","2027-05-12","2027-05-14","2027-05-06","2027-05-20","2027-06-16"],["137","JUN/27","2027-05-20","2027-05-24","2027-05-14","2027-05-31","2027-06-25"],["114","JUL/27","2027-06-02","2027-06-04","2027-05-26","2027-06-10","2027-07-05"],["126","JUL/27","2027-06-07","2027-06-09","2027-06-01","2027-06-15","2027-07-10"],["130","JUL/27","2027-06-11","2027-06-15","2027-06-07","2027-06-21","2027-07-16"],["137","JUL/27","2027-06-21","2027-06-23","2027-06-15","2027-06-30","2027-07-25"],["114","AGO/27","2027-07-01","2027-07-06","2027-06-25","2027-07-12","2027-08-05"],["126","AGO/27","2027-07-07","2027-07-09","2027-06-30","2027-07-15","2027-08-10"],["130","AGO/27","2027-07-13","2027-07-15","2027-07-07","2027-07-21","2027-08-16"],["137","AGO/27","2027-07-21","2027-07-23","2027-07-15","2027-07-29","2027-08-25"],["114","SET/27","2027-08-02","2027-08-04","2027-07-27","2027-08-10","2027-09-05"],["126","SET/27","2027-08-05","2027-08-09","2027-07-30","2027-08-13","2027-09-10"],["130","SET/27","2027-08-11","2027-08-13","2027-08-05","2027-08-19","2027-09-16"],["137","SET/27","2027-08-19","2027-08-23","2027-08-13","2027-08-27","2027-09-25"],["114","OUT/27","2027-08-31","2027-09-02","2027-08-25","2027-09-09","2027-10-05"],["126","OUT/27","2027-09-03","2027-09-08","2027-08-30","2027-09-14","2027-10-10"],["130","OUT/27","2027-09-10","2027-09-14","2027-09-03","2027-09-20","2027-10-16"],["137","OUT/27","2027-09-20","2027-09-22","2027-09-14","2027-09-28","2027-10-25"],["114","NOV/27","2027-09-30","2027-10-04","2027-09-24","2027-10-08","2027-11-05"],["126","NOV/27","2027-10-05","2027-10-07","2027-09-29","2027-10-14","2027-11-10"],["130","NOV/27","2027-10-11","2027-10-14","2027-10-05","2027-10-21","2027-11-16"],["137","NOV/27","2027-10-20","2027-10-22","2027-10-13","2027-10-28","2027-11-25"],["114","DEZ/27","2027-10-29","2027-11-03","2027-10-25","2027-11-09","2027-12-05"],["126","DEZ/27","2027-11-04","2027-11-08","2027-10-28","2027-11-12","2027-12-10"],["130","DEZ/27","2027-11-10","2027-11-12","2027-11-04","2027-11-19","2027-12-16"],["137","DEZ/27","2027-11-19","2027-11-23","2027-11-12","2027-11-29","2027-12-25"]]; // [grupo, referência, roteiro gerado, exportar (devolução inicial), proibido HD de, até, vencimento]
-const ehLeiturista = () => identidadeAtual().includes("sinval") || identidadeAtual().includes("cival") || /^Leiturista/.test(String(perfilAtual || ""));
+const ehLeiturista = () => identidadeAtual().includes("sinval") || identidadeAtual().includes("cival") || identidadeAtual().includes("matheus") || identidadeAtual().includes("mateus") || /^Leiturista/.test(String(perfilAtual || ""));
 const ehGerLeitura = () => (window.MODO_GERENTE && !emPrevia()) || ["deyse", "thiago", "tiago"].some(n => identidadeAtual().includes(n));
 const leitSemana = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 function leitData(iso) { if (!iso) return "—"; const [y, m, d] = iso.split("-").map(Number); const w = new Date(y, m - 1, d).getDay();
@@ -11382,7 +11664,7 @@ function leitPasso(st, g) { // em qual passo o grupo está (0 a 5)
   if (st.tem("leitura_descarregada") || (LEIT_GRUPOS[g].rotas && rotasOk)) return barrOk ? 2 : 1.5;
   return st.tem("iniciado") || st.e.some(l => l[5] === "rota_iniciada") ? 1 : 0;
 }
-// ---------- Sinval: Rotina do mês ----------
+// ---------- Matheus: Rotina do mês ----------
 Object.assign(TELAS, { leitRotina: () => { setTimeout(leitCarregarRotina, 0); return `<h2>Rotina do mês</h2><div class="nota">Leia cada grupo nas datas combinadas. Exporte só na data de exportação, nem antes nem depois.</div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0">
     <button class="acao" style="margin:0" onclick="abrirTela('leitEntregas')">Contas retidas a entregar</button>
@@ -11396,7 +11678,7 @@ async function leitCarregarRotina() {
   // 16/11: um botão por grupo no topo; a página mostra só o grupo escolhido (o primeiro ciclo ainda não exportado de cada grupo)
   const ciclos = {};
   leitCiclos().forEach(c => { if (ciclos[c[0]]) return; const st = leitEtapas(ev, c[0], c[1]); if (leitPasso(st, c[0]) < 5 || leitDias(c[3]) >= 0) ciclos[c[0]] = c; });
-  const grupos = Object.keys(ciclos).sort((a, b) => ciclos[a][3].localeCompare(ciclos[b][3])); // 16/11: grupo 161 retirado do Sinval
+  const grupos = Object.keys(ciclos).sort((a, b) => ciclos[a][3].localeCompare(ciclos[b][3])); // 16/11: grupo 161 retirado do Matheus
   if (window.leitGrupoSel && !grupos.includes(window.leitGrupoSel)) window.leitGrupoSel = null;
   const sel = window.leitGrupoSel; // 16/11: primeira tela = cronograma de todos os grupos; depois escolhe o grupo
   const chips = `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">${grupos.map(g => { const c = ciclos[g], st = c && leitEtapas(ev, g, c[1]), ps = c ? leitPasso(st, g) : 0;
@@ -11423,7 +11705,7 @@ async function leitCarregarRotina() {
   if (passo < 5) {
     if (info.rotas && passo < 2) { // grupo com rotas (137): rota a rota
       const feitas = info.rotas.filter(r => st.rotasFeitas.has(r)).length;
-      acoes += `<div style="margin-top:10px;font-weight:bold">${ger ? "Rotas do Sinval" : "Suas rotas"} · ${feitas} de ${info.rotas.length} descarregadas</div>` + info.rotas.map(r => {
+      acoes += `<div style="margin-top:10px;font-weight:bold">${ger ? "Rotas do Matheus" : "Suas rotas"} · ${feitas} de ${info.rotas.length} descarregadas</div>` + info.rotas.map(r => {
         const fz = st.rotasFeitas.has(r), in_ = rotasIni.has(r);
         const est = fz ? `<span style="color:#15803d;font-weight:bold">✅ descarregada</span>` : in_ ? `<span style="color:#b45309;font-weight:bold">▶ em leitura</span>` : `<span class="nota" style="margin:0">não iniciada</span>`;
         const bt = ger || fz ? "" : in_ ? `<button class="acao" style="width:auto;margin:0;padding:10px;background:#15803d" onclick="leitEvento('${k}','rota_descarregada','${r}',this)">Leitura descarregada</button>`
@@ -11432,15 +11714,15 @@ async function leitCarregarRotina() {
     } else {
       if (!ger && passo === 0) acoes += `<button class="acao" onclick="leitEvento('${k}','iniciado','',this)">▶ Iniciar grupo ${g}</button>`;
       if (!ger && passo >= 1 && passo < 2) acoes += `<div class="nota" style="color:#b45309;font-weight:bold">▶ Leitura em andamento</div><button class="acao" style="background:#15803d" onclick="leitEvento('${k}','leitura_descarregada','',this)">Leitura descarregada</button>`;
-      if (ger && passo < 2) acoes += `<div class="nota">${passo === 0 ? "⏳ O Sinval ainda não iniciou." : "▶ O Sinval está lendo."}</div>`;
+      if (ger && passo < 2) acoes += `<div class="nota">${passo === 0 ? "⏳ O Matheus ainda não iniciou." : "▶ O Matheus está lendo."}</div>`;
     }
     if (info.barreiras && passo < 2) acoes += `<div class="nota" style="margin-top:8px">Equipe de Barreiras (demais rotas): ${st.tem("barreiras_descarregou") ? "✅ descarregou" : "⏳ aguardando o Thiago marcar"}</div>`
       + (ger && !st.tem("barreiras_descarregou") ? `<button class="acao" onclick="leitEvento('${k}','barreiras_descarregou','',this)">Barreiras descarregou todas as contas</button>` : "");
     if (ger && passo < 3) acoes += `<button class="acao" onclick="leitEvento('${k}','impressao_liberada','',this)">Liberar roteiro de impressão (retidas analisadas)</button>`
-      + (passo < 2 ? `<div class="nota">A leitura deste grupo ainda não está marcada como descarregada no painel. Se o Sinval já avisou que terminou, pode liberar assim mesmo.</div>` : "");
+      + (passo < 2 ? `<div class="nota">A leitura deste grupo ainda não está marcada como descarregada no painel. Se o Matheus já avisou que terminou, pode liberar assim mesmo.</div>` : "");
     if (!ger && passo >= 2 && passo < 3) acoes += `<div class="nota">✅ Leitura descarregada. Aguarde a gerência analisar as retidas e liberar o roteiro de impressão.</div>`;
     if (!ger && passo >= 3 && passo < 4) acoes += `<div class="aviso" style="background:#fff7ed;border-left-color:#b45309"><b>Roteiro de impressão do grupo ${g} disponível.</b> Carregue, imprima as retidas e descarregue.</div><button class="acao" onclick="leitEvento('${k}','retidas_descarregadas','',this)">Retidas impressas e descarregadas</button>`;
-    if (ger && passo >= 3 && passo < 4) acoes += `<div class="nota">⏳ Aguardando o Sinval imprimir e descarregar as retidas.</div>`;
+    if (ger && passo >= 3 && passo < 4) acoes += `<div class="nota">⏳ Aguardando o Matheus imprimir e descarregar as retidas.</div>`;
     if (ger && passo > 0) acoes += `<button class="acao" style="background:#b00020" onclick="leitEvento('${k}','reiniciado','',this)">Voltar este grupo ao início (desfazer as etapas)</button>`;
     if (ger && passo >= 4) acoes += falta > 0 ? `<button class="acao" disabled style="background:#ccc">Exportar só em ${leitData(exp)}</button>` : `<button class="acao" onclick="leitEvento('${k}','exportado','',this)">Grupo exportado</button>`;
     if (!ger && passo >= 4) acoes += `<div class="nota">✅ Pronto. A gerência exporta em ${leitData(exp)}.</div>`;
@@ -11456,22 +11738,22 @@ async function leitCarregarRotina() {
       <div>Proibido trocar HD<br><b>${hd1 ? leitData(hd1) + " a " + leitData(hd2) : "até " + leitData(hd2)}</b></div><div>Vencimento<br><b>${leitData(venc)}</b></div></div>
     ${acoes}</div>${prox}`;
 }
-// 01/12: quando a gerência libera a impressão, o Sinval recebe o aviso nas demandas urgentes
+// 01/12: quando a gerência libera a impressão, o Matheus recebe o aviso nas demandas urgentes
 async function leitAvisarSinval(g, ref, obs) {
   const partes = ["[LEITURA] Roteiro de impressão LIBERADO – grupo " + g + " (" + (LEIT_GRUPOS[g] ? LEIT_GRUPOS[g].loc : "") + ")",
     "Referência: " + ref, "As contas já foram analisadas pela gerência; pode imprimir."];
   if (obs) partes.push("Obs.: " + obs);
   try {
     await chamarApi({ acao: "gravarVarias", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "ServicosUrgentes",
-      linhas: [[new Date().toISOString(), window.credenciais.usuario, "Sinval", partes.join(" | "), "pendente", "", ""]] });
+      linhas: [[new Date().toISOString(), window.credenciais.usuario, "Matheus", partes.join(" | "), "pendente", "", ""]] });
   } catch (e) {}
 }
 async function leitEvento(k, etapa, rota, btn) {
   const [g, ref] = k.split("|");
   const nomes = { iniciado: "Iniciar o grupo " + g + "?", leitura_descarregada: "Confirmar que a leitura do grupo " + g + " foi descarregada?", rota_descarregada: "Confirmar que a leitura da rota " + rota + " foi descarregada?", rota_iniciada: "Iniciar a leitura da rota " + rota + "?",
-    barreiras_descarregou: "Confirmar que a equipe de Barreiras descarregou todas as contas do grupo " + g + "?", impressao_liberada: "Liberar o roteiro de impressão do grupo " + g + "? O Sinval será avisado.",
+    barreiras_descarregou: "Confirmar que a equipe de Barreiras descarregou todas as contas do grupo " + g + "?", impressao_liberada: "Liberar o roteiro de impressão do grupo " + g + "? O Matheus será avisado.",
     retidas_descarregadas: "Confirmar que as retidas do grupo " + g + " foram impressas e descarregadas?", exportado: "Confirmar que o grupo " + g + " foi exportado?",
-    reiniciado: "Voltar o grupo " + g + " para o início? Todas as etapas já marcadas deixam de valer e o Sinval volta a ver \"Iniciar grupo\". Nada é apagado da planilha." };
+    reiniciado: "Voltar o grupo " + g + " para o início? Todas as etapas já marcadas deixam de valer e o Matheus volta a ver \"Iniciar grupo\". Nada é apagado da planilha." };
   if (!confirm(nomes[etapa] || "Confirmar?")) return;
   if (await leitGravar("LeituraEventos", [new Date().toISOString(), window.credenciais.usuario, nomesDoUsuario(), "'" + g, "'" + ref, etapa, rota || "", ""], btn)) { if (etapa === "impressao_liberada") await leitAvisarSinval(g, ref); if (etapa === "iniciado") alert("Grupo " + g + " iniciado. Quando terminar a leitura e descarregar, toque em \"Leitura descarregada\"."); leitCarregarRotina(); }
 }
@@ -11484,7 +11766,7 @@ Object.assign(TELAS, { cadMatriculas: () => { setTimeout(() => { location.href =
 // ---------- Rotas de leitura (mapa) ----------
 Object.assign(TELAS, { leitRotas: () => { setTimeout(() => { location.href = "rotas.html?v=" + Date.now(); }, 50); return `<h2>Rotas de leitura</h2><div class="nota">Abrindo o mapa...</div>`; } });
 // ---------- 25/11: Localização de contas a serem entregues (lista na aba ContasEntregar, na ordem da rota) ----------
-// Cada matrícula: o Sinval diz se a localização está correta (ou informa/corrige pelo LINK do Google Maps) e a FOTO DA FACHADA é obrigatória.
+// Cada matrícula: o Matheus diz se a localização está correta (ou informa/corrige pelo LINK do Google Maps) e a FOTO DA FACHADA é obrigatória.
 // Grava em LocalizacaoMatricula: [matrícula, link, data, usuário, obs "contas a entregar – ...", "São Desidério", url da foto].
 // Sem internet: a foto fica guardada no celular (IndexedDB) e vai sozinha quando pegar o Wi-Fi.
 Object.assign(TELAS, { leitLocContas: () => { setTimeout(locContasCarregar, 0); return `<h2>Localização de contas a serem entregues</h2><div class="nota">Na ordem das rotas. Em cada imóvel: confirme se a localização está certa e tire a foto da fachada (obrigatória).</div><div id="lc_box">Carregando...</div>`; } });
@@ -11597,8 +11879,8 @@ async function locContasEnviarFila() {
   for (const it of f) { try { const r = await chamarApi({ acao: "gravarVarias", ...leitCred(), aba: "LocalizacaoMatricula", linhas: [it.linha] }); if (!r || r.erro) resta.push(it); } catch (e) { resta.push(it); } }
   locContasFilaSalvar(resta); window.__lcEnviando = false;
 }
-// 25/11: Relatório da gerência – matrículas da lista "contas a entregar" já conferidas pelo Sinval (foto da fachada + localização)
-Object.assign(TELAS, { leitLocContasRel: () => { setTimeout(lcRelCarregar, 0); return `<h2>Relatório – fachadas e localizações conferidas</h2><div class="nota">O que o Sinval já conferiu na lista de contas a entregar. Use "Baixar planilha" para guardar na base do mapa.</div><div id="lcr_box">Carregando...</div>`; } });
+// 25/11: Relatório da gerência – matrículas da lista "contas a entregar" já conferidas pelo Matheus (foto da fachada + localização)
+Object.assign(TELAS, { leitLocContasRel: () => { setTimeout(lcRelCarregar, 0); return `<h2>Relatório – fachadas e localizações conferidas</h2><div class="nota">O que o Matheus já conferiu na lista de contas a entregar. Use "Baixar planilha" para guardar na base do mapa.</div><div id="lcr_box">Carregando...</div>`; } });
 async function lcRelCarregar() {
   const box = document.getElementById("lcr_box"); if (!box) return;
   let d = [], lm = [];
@@ -11640,7 +11922,7 @@ async function leitCarregarEntregas() {
     return `<div class="card" style="margin-bottom:10px;border-left:6px solid ${f ? (f[9] === "tudo" ? "#15803d" : "#b45309") : "#0b5394"}"><div style="font-size:13px;font-weight:bold;color:#0b5394">${sspEsc(l[7])}</div>
       <div style="font-size:19px;font-weight:bold">${sspEsc(l[5])}</div><div>${sspEsc(l[6])}</div><div class="nota" style="margin:2px 0">Com ajuda: <b>${sspEsc(l[8] || "—")}</b></div>
       ${f ? `<div style="font-weight:bold;color:${f[9] === "tudo" ? "#15803d" : "#b45309"}">${f[9] === "tudo" ? "✅ Entregou tudo" : "⚠ Entregou parte · faltaram " + sspEsc(f[10]) + (f[11] ? " · " + sspEsc(f[11]) : "")} · ${formatarQuando(f[0])} · ${sspEsc(sspNome(f[1]))}</div>`
-        : ger ? `<div class="nota">⏳ Aguardando o Sinval</div>` : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="acao" style="background:#15803d;margin:0" onclick="leitEntregar('${l[4]}','tudo',this)">Entreguei tudo</button><button class="acao" style="background:#555;margin:0" onclick="leitEntregar('${l[4]}','parte',this)">Entreguei parte</button></div>`}</div>`; };
+        : ger ? `<div class="nota">⏳ Aguardando o Matheus</div>` : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="acao" style="background:#15803d;margin:0" onclick="leitEntregar('${l[4]}','tudo',this)">Entreguei tudo</button><button class="acao" style="background:#555;margin:0" onclick="leitEntregar('${l[4]}','parte',this)">Entreguei parte</button></div>`}</div>`; };
   box.innerHTML = entLocaisHTML(d, ger) + entPorGrupo(d, ger) + `<h3 style="margin:16px 0 6px">📅 Programação combinada</h3>` + (prog.length ? prog.map(card).join("") : `<div class="nota">Nenhuma entrega programada.</div>`)
     + (ger ? `<details class="card"><summary><b>Programar nova entrega</b></summary><input id="ent_loc" class="campo" placeholder="Local (ex.: Mozondó)"><input id="ent_desc" class="campo" placeholder="O que entregar"><input id="ent_dia" class="campo" placeholder="Quando (ex.: 20/11 sex · manhã)"><input id="ent_aj" class="campo" placeholder="Quem ajuda"><button class="acao" onclick="leitProgramar(this)">Programar</button></details>` : "");
 }
@@ -11734,7 +12016,7 @@ async function leitCarregarPref() {
   const loc = l => { const e = d.filter(x => leitRefNorm(x[3]) === ref && x[4] === l), balcao = e.find(x => x[5] === "no_balcao"), ent = e.find(x => x[5] === "entregue"), id = l === "São Desidério" ? "sd" : "cat";
     return `<div class="card" style="margin-bottom:10px;border-left:6px solid ${ent ? "#15803d" : balcao ? "#b45309" : "#999"}"><div style="font-size:19px;font-weight:bold">${l}</div>
       ${ent ? `<div style="color:#15803d;font-weight:bold">✅ Entregue em ${formatarQuando(ent[0])} · recebido por ${sspEsc(ent[6])}</div>${ent[7] ? `<a href="${sspEsc(ent[7])}" target="_blank">Ver foto do protocolo</a>` : ""}`
-      : balcao ? `<div style="color:#14532d">Talões e protocolo no balcão de São Desidério · ${formatarQuando(balcao[0])}</div>` + (ger ? `<div class="nota">⏳ Aguardando o Sinval entregar.</div>` : `<label>Nome de quem recebeu na prefeitura<input id="pref_nome_${id}" class="campo"></label><label>Foto do protocolo assinado<input type="file" id="pref_foto_${id}" accept="image/*" capture="environment" class="campo"></label><button class="acao" style="background:#15803d" onclick="leitPrefEntregue('${l}','${id}',this)">Contas entregues</button>`)
+      : balcao ? `<div style="color:#14532d">Talões e protocolo no balcão de São Desidério · ${formatarQuando(balcao[0])}</div>` + (ger ? `<div class="nota">⏳ Aguardando o Matheus entregar.</div>` : `<label>Nome de quem recebeu na prefeitura<input id="pref_nome_${id}" class="campo"></label><label>Foto do protocolo assinado<input type="file" id="pref_foto_${id}" accept="image/*" capture="environment" class="campo"></label><button class="acao" style="background:#15803d" onclick="leitPrefEntregue('${l}','${id}',this)">Contas entregues</button>`)
       : ger ? `<button class="acao" onclick="leitPrefBalcao('${l}',this)">Talões e protocolo no balcão de São Desidério</button>` : `<div class="nota">⏳ Aguardando o Thiago imprimir os talões e o protocolo.</div>`}</div>`; };
   box.innerHTML = `<div class="aviso" style="background:#fdecea;border-left-color:#b00020"><b>Referência ${ref} · entregar até ${leitData(prazo)}</b><br>Sempre até o dia 5 (se cair no fim de semana, no dia útil antes).</div>` + loc("São Desidério") + loc("Catolândia")
     + `<details class="card"><summary><b>Entregas anteriores</b></summary>${d.filter(x => x[5] === "entregue").reverse().map(x => `<div style="padding:6px 0;border-bottom:1px solid #eee">${sspEsc(leitRefNorm(x[3]))} · ${sspEsc(x[4])} · ${sspEsc(x[6])} · ${formatarQuando(x[0])} ${x[7] ? `<a href="${sspEsc(x[7])}" target="_blank">foto</a>` : ""}</div>`).join("") || "Nenhuma ainda."}</details>`;
@@ -11788,7 +12070,7 @@ async function leitEnviarLocHid(btn) {
     document.getElementById("lh_res").innerHTML = `✅ Enviado. Você já cadastrou <b>${res.filter(l => normalizarNome(l[1]) === eu).length}</b> hidrômetro(s) no mapa. Pode enviar o próximo.`;
   } else sspDestravar(btn);
 }
-// ---------- Leitura projetada: Sinval repetiu a leitura do sistema; informa a leitura real para corrigir depois de exportar (16/11) ----------
+// ---------- Leitura projetada: Matheus repetiu a leitura do sistema; informa a leitura real para corrigir depois de exportar (16/11) ----------
 Object.assign(TELAS, { leitProjetada: () => { setTimeout(leitMinhasProjetadas, 0); setTimeout(ultCarregarTela, 0); return `<h2>Leitura projetada · leitura real</h2>
   <div class="card" style="margin-bottom:12px;border-left:6px solid #0b5394"><b>🔎 Consultar a última leitura</b>
     <input id="ult_q" class="campo" inputmode="numeric" placeholder="Digite a matrícula" oninput="document.getElementById('ult_res').innerHTML=ultHtml(this.value)">
@@ -11853,7 +12135,7 @@ async function leitMinhasProjetadas() { const box = document.getElementById("lp_
 // ---------- Gerência: Leitura e matrículas ----------
 Object.assign(TELAS, { gerLeitura: () => { setTimeout(gerCarregarAlteracoes, 0); return `<h2>Leitura e matrículas</h2>
   <div class="grid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-    <button class="btn" onclick="abrirTela('leitRotina')">Leitura dos grupos (Sinval)</button>
+    <button class="btn" onclick="abrirTela('leitRotina')">Leitura dos grupos (Matheus)</button>
     <button class="btn" onclick="abrirTela('leitPrefeitura')">Contas da prefeitura</button>
     <button class="btn" onclick="abrirTela('leitEntregas')">Retidas a entregar</button>
     <button class="btn" onclick="abrirTela('leitLocContas')">Localização de contas a serem entregues</button>
@@ -11925,9 +12207,9 @@ async function bobAlertaMenu() {
     if (reg) reg.showNotification(t, o); else new Notification(t, o); localStorage.setItem("bobAvisado", hoje); } } catch (e) {}
 }
 { const _mm = mostrarMenu; mostrarMenu = function (...a) { const r = _mm.apply(this, a); if (!pilha.length) setTimeout(bobAlertaMenu, 300); return r; }; }
-// ---------- menu do Sinval ----------
+// ---------- menu do Matheus ----------
 function menuLeiturista() {
-  // 20/11: menu enxuto do Sinval. O que saiu do menu continua dentro de "Rotina do mês".
+  // 20/11: menu enxuto do Matheus. O que saiu do menu continua dentro de "Rotina do mês".
   return [{ nome: "Rotina do mês", tela: "leitRotina", prioridade: true }, { nome: "Rotas de leitura (mapa)", tela: "leitRotas" }, { nome: "Localização de contas a serem entregues", tela: "leitLocContas" }, { nome: "Datas das leituras", tela: "leitDatas" },
     { nome: "Contas da prefeitura", tela: "leitPrefeitura" }, { nome: "Bobinas", tela: "bobinas" }, { nome: "Informar vazamento", tela: "pedirSS" }, { nome: "Abastecimento", tela: "abastecimento" },
   ];

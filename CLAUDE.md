@@ -59,3 +59,21 @@ Este painel é alterado a partir de MAIS DE UMA conta do Claude. Por isso:
   2026-11-10T23:21:00Z). Para zerar de novo, atualize a constante — não apague linhas da planilha.
 - Corte: em São Desidério só pelo Digiteam; Baianópolis/Catolândia podem encerrar pelo painel com
   leitura. Corte não pode ser encerrado em lote no SCI.
+
+## Mudanças de 12/12/2026 (conta nova do Claude)
+- Leiturista: **Matheus** (até 12/12 era o Sinval). O código aceita "matheus", "mateus" e os nomes antigos; demandas antigas
+  mandadas para "Sinval" aparecem para o Matheus. A linha da aba Usuarios deve ter usuário `matheus` e nome `Matheus`.
+- Telemetria: a equipe vê CARDS. A rotina grava na aba Telemetria a linha de controle
+  `__dados__ | quando ISO | {"pontos":[{"nome","local","estado":"ok|alerta|critico|sem_sinal","itens":[{"r","v","u"}],"obs"}]} | quem`.
+  Usuário e senha do site só aparecem para a gerência.
+- Localizações: `carregarBaseLocalizacao` junta a aba LocalizacaoMatricula. Com foto da fachada = confirmada (não pede de novo);
+  só coordenada = aparece e continua pedindo a foto; link curto do Google = a rotina diária converte e grava na BaseLocalizacao.
+- Mapas por localidade (mapa-*.html): canvas, botões de filtro ("com foto", "sem lote") e fotos ao vivo da planilha
+  (usam o login salvo do painel). Se algum mapa for gerado de novo no modelo antigo, rode `python3 ferramentas/melhorar_mapas.py` na pasta do repositório para aplicar o painel novo.
+- Almoxarifado: só 3 botões grandes (Adicionar, Retirar, Corrigir saldo = linha "Contagem (correção de saldo)").
+  Produto novo vira código "N-NOME". Estoque geral, pedido e histórico ficam em "Mais opções".
+- Uso do painel: uma linha por pessoa por dia na aba Historico ("uso do painel", JSON com toques por botão).
+- SS devolvida ao funcionário: linha de controle na EncerrarSS
+  `quando | __controle__ | SS | tipo | localidade | devolvida:<linha do pedido ou 0>:<observação> | controle | usuário do funcionário | ""`.
+  O funcionário vê um aviso vermelho no início do painel e responde; a resposta vira pedido novo "[CORREÇÃO DA DEVOLUÇÃO] …"
+  e a linha `respondida:<linha da devolução>` fecha a devolução. Função para a rotina: `devDevolver(ss, tipo, loc, linha, obs, usuario)`.
