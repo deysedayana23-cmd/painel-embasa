@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 12/12 12h39</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 12/12 17h43</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -8998,9 +8998,9 @@ async function carregarTelemetria() {
     let topo = "";
     if (cards) {
       const q = Date.parse(String(ult[1] || "")), horas = isNaN(q) ? null : (Date.now() - q) / 36e5;
-      topo = `<div class="nota" style="margin-bottom:8px">Atualizado ${isNaN(q) ? "" : "em " + formatarQuando(new Date(q).toISOString())} · atualização automática a cada 4 horas.</div>` +
-        (horas !== null && horas > 6 ? `<div style="background:#fef3c7;color:#92400e;border-radius:8px;padding:8px;margin-bottom:8px;font-weight:bold">⚠ Dados atrasados: a última atualização foi há ${Math.round(horas)} horas.</div>` : "");
-    } else topo = `<div class="card" style="border-left:6px solid #b45309">Os dados da telemetria ainda não chegaram ao painel. A atualização é automática, a cada 4 horas.</div>`;
+      topo = `<div class="nota" style="margin-bottom:8px">Atualizado ${isNaN(q) ? "" : "em " + formatarQuando(new Date(q).toISOString())} · atualização automática às 6h, 10h, 13h, 15h, 18h e 21h.</div>` +
+        (horas !== null && horas > 5 ? `<div style="background:#fef3c7;color:#92400e;border-radius:8px;padding:8px;margin-bottom:8px;font-weight:bold">⚠ Dados atrasados: a última atualização foi há ${Math.round(horas)} horas.</div>` : "");
+    } else topo = `<div class="card" style="border-left:6px solid #b45309">Os dados da telemetria ainda não chegaram ao painel. A atualização é automática, às 6h, 10h, 13h, 15h, 18h e 21h.</div>`;
     let acesso = "";
     if (ger && l) {
       const [link, cust, usu, sen] = [0, 1, 2, 3].map(k => String(l[k] || "").trim()); // aba Telemetria: link | customer | usuario | senha
@@ -11541,7 +11541,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "12/12 12h39";
+const VERSAO_PAINEL = "12/12 17h43";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
