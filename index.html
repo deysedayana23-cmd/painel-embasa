@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 14/12 09h28</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 14/12 10h58</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -4417,9 +4417,9 @@ function dd2aViaBotao(l, n) {
   const via = String((l || [])[11] || "").trim();
   if (!n || !/^https:\/\/drive\.google\.com\//.test(via)) return "";
   const mat = String(l[0] || "").replace(/^'/, ""), val = String(l[2] || ""), refs = String(l[6] || ""), nome = String(l[7] || "");
-  return `<button class="acao" style="display:block;width:100%;margin-top:8px;background:#15803d" data-url="${sspEsc(via)}" data-mat="${sspEsc(mat)}" data-val="${sspEsc(val)}" data-refs="${sspEsc(refs)}" data-nome="${sspEsc(nome)}" onclick="dd2aViaEnviar(this)">📄 Enviar 2ª via pelo WhatsApp</button><div style="font-size:12px;margin-top:4px;text-align:center"><a href="${sspEsc(dd2aViaLinkDireto(via))}" target="_blank" rel="noopener">abrir PDF da 2ª via</a></div>`;
+  return `<button class="acao" style="display:block;width:100%;margin-top:8px;background:#15803d" data-url="${sspEsc(via)}" data-mat="${sspEsc(mat)}" data-val="${sspEsc(val)}" data-refs="${sspEsc(refs)}" data-nome="${sspEsc(nome)}" onclick="dd2aViaEnviar(this)">📄 Enviar 2ª via pelo WhatsApp</button><div style="font-size:12px;margin-top:4px;text-align:center;color:#555">Vai o PDF anexado com a mensagem. Se a mensagem não aparecer no WhatsApp, é só colar: ela já fica copiada. · <a href="${sspEsc(dd2aViaLinkDireto(via))}" target="_blank" rel="noopener">abrir PDF</a></div>`;
 }
-function dd2aViaTexto(d) {
+function dd2aViaTexto(d, comAnexo) {
   const brl = x => "R$ " + x.toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   const venc = [], aVencer = []; let total = 0;
   String(d.refs || "").split("·").map(s => s.trim()).filter(Boolean).forEach(r => {
@@ -4435,12 +4435,52 @@ function dd2aViaTexto(d) {
   let t = "Olá! Aqui é da EMBASA.\nSegue a 2ª via da(s) conta(s) em atraso da matrícula " + d.mat + (d.nome ? " (" + d.nome + ")" : "") + ":\n\n";
   t += venc.length ? venc.join("\n") + "\nTotal em atraso: " + brl(total) + "\n" : (d.val ? "Total: " + d.val + "\n" : "");
   if (aVencer.length) t += "\nAinda vai vencer:\n" + aVencer.join("\n") + "\n";
-  t += "\nPara pagar, use o código de barras da 2ª via no banco, na lotérica ou no aplicativo do seu banco.\nSe já pagou, por favor desconsidere esta mensagem.\n\n2ª via (PDF): " + dd2aViaLinkDireto(d.url);
+  t += "\nPara pagar, use o código de barras da 2ª via no banco, na lotérica ou no aplicativo do seu banco.\nSe já pagou, por favor desconsidere esta mensagem." + (comAnexo ? "" : "\n\n2ª via (PDF): " + dd2aViaLinkDireto(d.url));
   return t;
 }
-function dd2aViaEnviar(b) {
-  const txt = dd2aViaTexto(b.dataset);
-  window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
+// 14/12 (Deyse): o PDF vai ANEXADO (menu Compartilhar do celular → WhatsApp). O arquivo vem do servidor do painel (ação baixarArquivo, versão 17 do Apps Script).
+// Se o celular não deixa anexar arquivo, vai pelo wa.me com a mensagem e o link direto do PDF (como antes).
+window.dd2aViaArq = window.dd2aViaArq || {};
+window.dd2aViaProm = window.dd2aViaProm || {};
+function dd2aViaId(url) { return (String(url || "").match(/\/d\/([\w-]{20,})/) || [])[1] || ""; }
+function dd2aViaPodeAnexar() { try { return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [new File(["x"], "x.pdf", { type: "application/pdf" })] })); } catch (e) { return false; } }
+function dd2aViaPreparar(b) {
+  const id = dd2aViaId(b && b.dataset.url);
+  if (!id || !dd2aViaPodeAnexar()) return Promise.resolve(null);
+  if (window.dd2aViaArq[id]) return Promise.resolve(window.dd2aViaArq[id]);
+  if (!window.dd2aViaProm[id]) {
+    window.dd2aViaProm[id] = (async () => {
+      const c = window.credenciais; if (!c) return null;
+      const r = await chamarApi({ acao: "baixarArquivo", usuario: c.usuario, senha: c.senha, id });
+      if (!r || r.erro || !r.base64) return null;
+      const bin = atob(r.base64), u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      const f = new File([u8], "2a via EMBASA matricula " + (b.dataset.mat || "") + ".pdf", { type: "application/pdf" });
+      window.dd2aViaArq[id] = f; return f;
+    })().catch(() => null).then(f => { if (!f) delete window.dd2aViaProm[id]; return f; });
+  }
+  return window.dd2aViaProm[id];
+}
+async function dd2aViaEnviar(b) {
+  const id = dd2aViaId(b.dataset.url), arq = window.dd2aViaArq[id];
+  const porLink = () => {
+    const w = window.open("https://wa.me/?text=" + encodeURIComponent(dd2aViaTexto(b.dataset, false)), "_blank");
+    if (!w) { b.dataset.soLink = "1"; b.innerHTML = "📄 Toque de novo para enviar a 2ª via"; }
+  };
+  if (b.dataset.soLink === "1" || !id || !dd2aViaPodeAnexar()) { porLink(); return; }
+  if (arq) {
+    const txt = dd2aViaTexto(b.dataset, true);
+    try { if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {}); } catch (e) {}
+    try { await navigator.share({ files: [arq], text: txt }); b.innerHTML = "📄 Enviar 2ª via pelo WhatsApp"; return; }
+    catch (e) { if (e && (e.name === "AbortError" || e.name === "InvalidStateError")) return; }
+    b.dataset.soLink = "1"; porLink(); return;
+  }
+  if (b.dataset.preparando === "1") return;
+  b.dataset.preparando = "1"; b.innerHTML = "⏳ Preparando o PDF…";
+  const f = await dd2aViaPreparar(b);
+  b.dataset.preparando = "";
+  if (f) { b.innerHTML = "📄 PDF pronto – toque de novo para enviar"; return; }
+  b.dataset.soLink = "1"; b.innerHTML = "📄 Não deu para anexar o PDF – toque de novo para mandar com o link";
 }
 // 14/12 (Deyse escolheu a opção 2): "SS de hoje" em lista compacta – uma linha por SS; ao tocar abre a SS inteira; só uma aberta por vez.
 function ddAcChip(tipo) {
@@ -4492,6 +4532,7 @@ function ddAcAbrir(w) {
   const b = w.querySelector(".ddRow"); b.setAttribute("aria-expanded", "true"); if (!b.dataset.bg) b.dataset.bg = b.style.background; b.style.background = "#eaf2fb";
   const s = b.querySelector(":scope > svg path"); if (s) s.setAttribute("d", "m18 15-6-6-6 6");
   w.lastElementChild.style.display = "";
+  const bv = w.querySelector('button[onclick^="dd2aViaEnviar"]'); if (bv) dd2aViaPreparar(bv);
 }
 function ddAcFechar(w) {
   w.classList.remove("ddAberto"); w.style.border = "1px solid #cbd5e1";
@@ -11642,7 +11683,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "14/12 09h28";
+const VERSAO_PAINEL = "14/12 10h58";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
