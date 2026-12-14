@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 14/12 11h34</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 14/12 11h56</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -4525,14 +4525,31 @@ Object.assign(TELAS, { pedido2aVia: () => { setTimeout(p2vCarregar, 0); const ge
     <label for="p2v_num" style="font-weight:bold;display:block">Matrícula ou número do hidrômetro</label>
     <input id="p2v_num" class="campo" style="font-size:18px" placeholder="Ex.: 163077410 ou A11S615172" autocomplete="off" autocapitalize="characters">
     <label for="p2v_tel" style="font-weight:bold;display:block;margin-top:8px">WhatsApp do cliente <span style="font-weight:normal">(opcional)</span></label>
-    <input id="p2v_tel" class="campo" style="font-size:18px" inputmode="tel" placeholder="Ex.: 77 99999-9999" autocomplete="off">
-    <div class="nota" style="margin-top:4px">Com o WhatsApp do cliente, o painel abre a conversa direto com ele, mesmo sem o número salvo no seu celular.</div>
+    <input id="p2v_tel" class="campo" style="font-size:18px" inputmode="tel" placeholder="Ex.: 77 99999-9999" autocomplete="off" oninput="window.p2vNomeContato=''">
+    <button type="button" id="p2v_contato" class="acao" style="display:none;width:100%;margin-top:6px;background:#475569" onclick="p2vEscolherContato()">📇 Escolher dos contatos do celular</button>
+    <div id="p2v_contato_nome" class="nota" style="margin-top:4px;font-weight:bold"></div>
+    <div class="nota" style="margin-top:4px">Pode digitar o número ou escolher dos contatos. Com o WhatsApp do cliente, o painel abre a conversa direto com ele, mesmo sem o número salvo. <b>Deixe em branco</b> para só pegar a 2ª via aqui no painel.</div>
     <div id="p2v_horario" class="aviso" style="margin-top:8px;background:#e8f1fb;border-left-color:#0b5394"></div>
     <button class="acao" style="display:block;width:100%;margin-top:8px" onclick="p2vPedir(this)">Pedir 2ª via</button>
     <div id="p2v_msg" style="margin-top:8px"></div>
   </div>
   <h3 style="margin-top:16px">${ger ? "Pedidos de 2ª via (todos)" : "Minhas 2ª vias"}</h3>
   <div id="p2v_lista">Carregando…</div>`; } });
+function p2vContatoOk() { try { return !!(navigator.contacts && navigator.contacts.select && window.ContactsManager); } catch (e) { return false; } }
+async function p2vEscolherContato() {
+  const msg = document.getElementById("p2v_msg"), nm = document.getElementById("p2v_contato_nome");
+  try {
+    const r = await navigator.contacts.select(["name", "tel"], { multiple: false });
+    if (!r || !r.length) return;
+    const c = r[0], tels = (c.tel || []).map(p2vTel).filter(Boolean);
+    const cel = tels.find(t => t.length === 11 && t[2] === "9") || tels[0];
+    if (!cel) { if (msg) msg.innerHTML = '<div class="aviso">Esse contato não tem um número de celular válido (com DDD). Digite o número.</div>'; return; }
+    document.getElementById("p2v_tel").value = p2vTelTxt(cel);
+    window.p2vNomeContato = String((c.name && c.name[0]) || "").trim();
+    if (nm) nm.textContent = window.p2vNomeContato ? "Contato: " + window.p2vNomeContato : "";
+    if (msg) msg.innerHTML = "";
+  } catch (e) { if (msg) msg.innerHTML = '<div class="aviso">Não deu para abrir os contatos. Digite o número.</div>'; }
+}
 function p2vTextoHorario() { return "A 2ª via fica pronta às <b>9h</b>, às <b>13h</b> e às <b>18h</b>, de segunda a sexta. Peça até meia hora antes do horário. Pedindo agora, fica pronta <b>" + p2vQuando(p2vProximo(Date.now())) + "</b>."; }
 async function p2vPedir(btn) {
   const msg = document.getElementById("p2v_msg"); if (!msg) return;
@@ -4547,17 +4564,17 @@ async function p2vPedir(btn) {
   btn.disabled = true; const rot = btn.textContent; btn.textContent = "Enviando…";
   const agora = new Date(), id = "2V" + agora.getTime().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
   try {
-    const r = await chamarApi({ acao: "gravarVarias", usuario: c.usuario, senha: c.senha, aba: "SegundaVia", linhas: [[id, "'" + p2vAgoraTxt(agora), c.usuario, bruto, tipo, tel, "", "Aguardando", "", "", "", "", "", "", "", ""]] });
+    const r = await chamarApi({ acao: "gravarVarias", usuario: c.usuario, senha: c.senha, aba: "SegundaVia", linhas: [[id, "'" + p2vAgoraTxt(agora), c.usuario, bruto, tipo, tel, (tel && window.p2vNomeContato) ? "Contato: " + window.p2vNomeContato : "", "Aguardando", "", "", "", "", "", "", "", ""]] });
     if (!r || r.erro) throw new Error((r && r.erro) || "sem resposta");
     msg.innerHTML = '<div class="card" style="border-left:6px solid #15803d">✅ <b>Pedido feito!</b> A 2ª via da ' + tipo + ' <b>' + sspEsc(bruto) + '</b> fica pronta <b>' + p2vQuando(p2vProximo(agora.getTime())) + '</b>. Volte aqui nesse horário para mandar ao cliente.</div>';
-    document.getElementById("p2v_num").value = ""; document.getElementById("p2v_tel").value = "";
+    document.getElementById("p2v_num").value = ""; document.getElementById("p2v_tel").value = ""; window.p2vNomeContato = ""; const nm5 = document.getElementById("p2v_contato_nome"); if (nm5) nm5.textContent = "";
     p2vCarregar();
   } catch (err) { msg.innerHTML = '<div class="aviso">Não consegui registrar o pedido (' + sspEsc(String(err && err.message || err)) + '). Veja a internet e tente de novo.</div>'; }
   btn.disabled = false; btn.textContent = rot;
 }
 async function p2vCarregar() {
   const box = document.getElementById("p2v_lista"); if (!box) return;
-  const hz = document.getElementById("p2v_horario"); if (hz) hz.innerHTML = p2vTextoHorario();
+  const hz = document.getElementById("p2v_horario"); if (hz) hz.innerHTML = p2vTextoHorario(); const bc = document.getElementById("p2v_contato"); if (bc && p2vContatoOk()) bc.style.display = "block";
   const c = window.credenciais; if (!c) { box.textContent = "Entre no painel para ver os pedidos."; return; }
   try {
     const r = await chamarApi({ acao: "listar", usuario: c.usuario, senha: c.senha, aba: "SegundaVia" });
@@ -4575,7 +4592,7 @@ async function p2vCarregar() {
 function p2vCartao(l) {
   const [id, quando, quem, num, tipo, tel, obsPed, sit0, mat, nome, end, contas, total, link, atendido, mensagem] = l;
   const sit = sit0 || "Aguardando", ger = window.MODO_GERENTE && !emPrevia(), matF = mat || (tipo === "matrícula" ? num : "");
-  const cab = '<div style="font-size:13px;color:#555">Pedido em ' + sspEsc(p2vFmt(quando)) + (ger ? ' · por ' + sspEsc(quem) : '') + (tel ? ' · cliente ' + sspEsc(p2vTelTxt(tel)) : '') + '</div>'
+  const cab = '<div style="font-size:13px;color:#555">Pedido em ' + sspEsc(p2vFmt(quando)) + (ger ? ' · por ' + sspEsc(quem) : '') + (tel ? ' · cliente ' + (String(obsPed || '').startsWith('Contato: ') ? sspEsc(String(obsPed).slice(9)) + ' ' : '') + sspEsc(p2vTelTxt(tel)) : '') + '</div>'
     + '<div style="font-size:17px;font-weight:bold">' + (tipo === "hidrômetro" ? "Hidrômetro " : "Matrícula ") + sspEsc(num) + (mat && mat !== num ? ' <span style="font-weight:normal">(matrícula ' + sspEsc(mat) + ')</span>' : '') + '</div>'
     + (nome ? '<div>' + sspEsc(nome) + '</div>' : '') + (end ? '<div style="font-size:13px;color:#555">' + sspEsc(end) + '</div>' : '');
   if (sit === "Pronta" && /^https:\/\/drive\.google\.com\//.test(link)) {
@@ -11805,7 +11822,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "14/12 11h34";
+const VERSAO_PAINEL = "14/12 11h56";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
