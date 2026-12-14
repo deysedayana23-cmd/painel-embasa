@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 14/12 10h58</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 14/12 11h26</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -1987,6 +1987,17 @@ function mostrarMenu(itens, titulo) {
     const princ = itens.filter(i => i.urgente || ord(i) >= 0).sort((a, b) => (a.urgente ? -1 : ord(a)) - (b.urgente ? -1 : ord(b)));
     const resto = []; itens.forEach(i => { if (i.urgente || ord(i) >= 0) return; if (i.nome === "Outros" && i.sub) resto.push(...i.sub); else resto.push(i); });
     itens = resto.length ? [...princ, { nome: "Outros", sub: resto.filter((x, k, a) => a.findIndex(y => y.nome === x.nome) === k) }] : princ;
+  }
+// 14/12 (Deyse): botões que a equipe não usa mais saem do painel de todos os funcionários (no modo gerente da Deyse ficam)
+  if (!(window.MODO_GERENTE && !emPrevia())) {
+    const leit14 = typeof ehLeiturista === "function" && ehLeiturista();
+    const tiraBotao = i => !!i && (["ssWhats", "locMatricula", "locHidrometro", "semLocal", "semLocalizacao", "solicitarSS", "segundaVia"].includes(i.tela) || /^ssVenc/.test(i.tela || "") || i.nome === "Solicitação no SCI" || (i.tela === "pedirSS" && !leit14));
+    itens = itens.filter(i => !tiraBotao(i)).map(i => i.sub ? Object.assign({}, i, { sub: i.sub.filter(j => !tiraBotao(j)) }) : i).filter(i => !(i.sub && !i.sub.length));
+    // Acácio, Jânio Lima e Eduardo Alexandre (operador próprio da ETA São Desidério): só estes botões
+    if (!pilha.length && typeof perfilAtual !== "undefined" && typeof MAPA_PERFIS !== "undefined" && perfilAtual === MAPA_PERFIS.operador_sd_proprio) {
+      const fica = i => ["telemetria", "mapaCompleto", "ferias", "pedidoUNBA", "aquisicao", "conserto"].includes(i.tela) || ["Serviços da ETA", "Escala de turno", "Hora extra"].includes(i.nome);
+      itens = itens.map(i => i.nome === "Outros" && i.sub ? Object.assign({}, i, { sub: i.sub.filter(fica) }) : i).filter(i => fica(i) || (i.nome === "Outros" && i.sub && i.sub.length));
+    }
   }
 window.menuNaTela = itens; // a lista exatamente como aparece na tela (abrir(i) usa esta lista)
   const app = document.getElementById("app");
@@ -11683,7 +11694,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "14/12 10h58";
+const VERSAO_PAINEL = "14/12 11h26";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
@@ -12482,6 +12493,48 @@ function instalarApp() {
   if (!p) { alert("No Chrome, toque nos três pontinhos (⋮) e depois em \"Instalar aplicativo\" ou \"Adicionar à tela inicial\"."); return; }
   p.prompt(); p.userChoice.finally(() => { window.pedidoInstalar = null; const b = document.getElementById("btnInstalar"); if (b) b.style.display = "none"; });
 }
+// 14/12 (Deyse): a setinha de VOLTAR do celular volta dentro do painel (igual ao "← Voltar"), em vez de sair e pedir a senha de novo.
+// Cada tela nova aberta por um toque cria uma entrada no histórico; o voltar do celular desfaz uma etapa. No menu principal, o 1º toque avisa e o 2º sai.
+(function () {
+  let antes = 0, pulando = false, ignorar = 0, marcou = false;
+  const nosso = () => (history.state && history.state.painelV) ? history.state : null;
+  function prof() {
+    let d = (typeof pilha !== "undefined" && pilha) ? pilha.length : 0;
+    const b = document.querySelector("#app > button.voltar");
+    if (b) { const oc = b.getAttribute("onclick") || ""; if (!/^\s*voltar\(\)/.test(oc)) d += /ilFechar|igFechar/.test(oc) ? 2 : 1; }
+    if (document.querySelector("#app .ddAc.ddAberto")) d += 1;
+    return d;
+  }
+  function marcar(d) { try { history.pushState({ painelV: 1, d: d }, ""); marcou = true; } catch (e) {} }
+  function aviso(t) {
+    let x = document.getElementById("pvAviso");
+    if (!x) { x = document.createElement("div"); x.id = "pvAviso"; x.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2937;color:#fff;padding:12px 18px;border-radius:22px;font-size:15px;z-index:99999;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:90%;text-align:center"; document.body.appendChild(x); }
+    x.textContent = t; x.style.display = "block"; clearTimeout(window.__pvT); window.__pvT = setTimeout(() => { x.style.display = "none"; }, 2500);
+  }
+  function umPasso() {
+    const w = document.querySelector("#app .ddAc.ddAberto");
+    if (w && typeof ddAcFechar === "function") { ddAcFechar(w); window.ddAcAberta = ""; try { w.scrollIntoView({ block: "center" }); } catch (e) {} return true; }
+    const b = document.querySelector("#app > button.voltar");
+    if (b) { pulando = true; try { b.click(); } finally { pulando = false; } return true; }
+    return false;
+  }
+  function conferir() {
+    if (pulando) return;
+    const d = prof(), st = nosso();
+    try {
+      if (d < antes) { if (st && st.d > d) { ignorar++; history.back(); } }
+      else if (!marcou && (!st || st.d < d)) marcar(d);
+    } catch (e) {}
+    antes = d;
+  }
+  document.addEventListener("click", function () { if (!pulando) { antes = prof(); marcou = false; } }, true);
+  window.addEventListener("click", function () { if (pulando) return; conferir(); setTimeout(conferir, 400); });
+  window.addEventListener("popstate", function () {
+    if (ignorar > 0) { ignorar--; return; }
+    if (umPasso()) { antes = prof(); if (antes === 0 && !nosso()) marcar(0); return; }
+    aviso("Para sair do painel, toque em voltar de novo.");
+  });
+})();
 // Entra sozinho com o login salvo no aparelho, para não precisar sair e entrar depois de cada atualização
 (function entrarAutomatico() {
   let s = null;
