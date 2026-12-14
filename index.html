@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 12/12 17h43</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 14/12 08h29</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -4404,7 +4404,20 @@ function ddBlocoDebito(l, tipo, enc) {
   const n = Number(g("contas")) || 0;
   const refs = String(l[6] || "").split("·").map(s => s.trim()).filter(Boolean);
   const lista = refs.length ? `<table style="font-size:15px;margin-top:4px">${refs.map(r => { const [ref, val] = r.split(/:\s*/); return `<tr><td style="padding-right:14px">Ref. <b>${sspEsc(ref)}</b></td><td><b>${sspEsc(val || "")}</b></td></tr>`; }).join("")}</table>` : `<div style="font-size:13px">Referências: ${sspEsc(g("referencias"))}</div>`;
-  return `<div style="background:${n ? "#fee2e2" : "#dcfce7"};border-radius:8px;padding:8px;margin-top:6px;font-size:15px"><b>💰 Débito:</b> ${n ? `${n} conta(s) em aberto · total <b>${sspEsc(g("valor_total"))}</b>${lista}<div style="font-size:12px;color:#555">Posição do SCI de ${sspEsc(g("atualizado_em"))}</div>` : "nenhuma conta em aberto (posição de " + sspEsc(g("atualizado_em")) + ")"}</div>`;
+  return `<div style="background:${n ? "#fee2e2" : "#dcfce7"};border-radius:8px;padding:8px;margin-top:6px;font-size:15px"><b>💰 Débito:</b> ${n ? `${n} conta(s) em aberto · total <b>${sspEsc(g("valor_total"))}</b>${lista}<div style="font-size:12px;color:#555">Posição do SCI de ${sspEsc(g("atualizado_em"))}</div>${dd2aViaBotao(l, n)}` : "nenhuma conta em aberto (posição de " + sspEsc(g("atualizado_em")) + ")"}</div>`;
+}
+// 14/12 (Deyse): botão da 2ª via (PDF do SCI salvo no Drive; link na coluna L da aba DebitoMatricula).
+// O funcionário toca, o WhatsApp abre com a mensagem e o link do PDF, e ele escolhe para quem mandar.
+function dd2aViaBotao(l, n) {
+  const via = String((l || [])[11] || "").trim();
+  if (!n || !/^https:\/\/drive\.google\.com\//.test(via)) return "";
+  const mat = String(l[0] || "").replace(/^'/, ""), val = String(l[2] || "");
+  return `<button class="acao" style="display:block;width:100%;margin-top:8px;background:#15803d" data-url="${sspEsc(via)}" data-mat="${sspEsc(mat)}" data-val="${sspEsc(val)}" onclick="dd2aViaEnviar(this)">📄 Enviar 2ª via pelo WhatsApp</button><div style="font-size:12px;margin-top:4px;text-align:center"><a href="${sspEsc(via)}" target="_blank" rel="noopener">abrir PDF da 2ª via</a></div>`;
+}
+function dd2aViaEnviar(b) {
+  const url = b.dataset.url, mat = b.dataset.mat, val = b.dataset.val;
+  const txt = "Olá! Aqui é da EMBASA. Segue a 2ª via da(s) conta(s) em aberto da matrícula " + mat + (val ? " (total " + val + ")" : "") + ": " + url;
+  window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
 }
 function ddBlocoExec(n, ss, tipo, feito) {
   if (feito && /^⏳/.test(feito)) return `<div style="background:#e8f1fb;color:#0b5394;border-radius:8px;padding:8px;margin-top:6px;font-weight:bold">⏳ Guardado no celular: ${sspEsc(feito.replace(/^⏳ /, ""))}<div style="font-weight:normal;font-size:13px">Será enviado sozinho quando tiver sinal.</div></div>`;
@@ -11541,7 +11554,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "12/12 17h43";
+const VERSAO_PAINEL = "14/12 08h29";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
