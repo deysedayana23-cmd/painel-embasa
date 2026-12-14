@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 14/12 11h26</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 14/12 11h34</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -1988,7 +1988,9 @@ function mostrarMenu(itens, titulo) {
     const resto = []; itens.forEach(i => { if (i.urgente || ord(i) >= 0) return; if (i.nome === "Outros" && i.sub) resto.push(...i.sub); else resto.push(i); });
     itens = resto.length ? [...princ, { nome: "Outros", sub: resto.filter((x, k, a) => a.findIndex(y => y.nome === x.nome) === k) }] : princ;
   }
-// 14/12 (Deyse): botões que a equipe não usa mais saem do painel de todos os funcionários (no modo gerente da Deyse ficam)
+// 14/12 (Deyse): 2ª via de conta de qualquer matrícula (pedido no painel; fica pronta às 9h, 13h e 18h)
+  if (!pilha.length && !itens.some(i => i.tela === "pedido2aVia" || (i.sub && i.sub.some(j => j.tela === "pedido2aVia")))) { const k2v = itens.findIndex(i => i.nome === "Outros"); const b2v = { nome: "📄 2ª via de conta", tela: "pedido2aVia" }; itens = k2v >= 0 ? [...itens.slice(0, k2v), b2v, ...itens.slice(k2v)] : [...itens, b2v]; }
+  // 14/12 (Deyse): botões que a equipe não usa mais saem do painel de todos os funcionários (no modo gerente da Deyse ficam)
   if (!(window.MODO_GERENTE && !emPrevia())) {
     const leit14 = typeof ehLeiturista === "function" && ehLeiturista();
     const tiraBotao = i => !!i && (["ssWhats", "locMatricula", "locHidrometro", "semLocal", "semLocalizacao", "solicitarSS", "segundaVia"].includes(i.tela) || /^ssVenc/.test(i.tela || "") || i.nome === "Solicitação no SCI" || (i.tela === "pedirSS" && !leit14));
@@ -4443,7 +4445,7 @@ function dd2aViaTexto(d, comAnexo) {
     if (aV) aVencer.push(linha);
     else { venc.push(linha); const num = Number(v.replace(/[^\d,]/g, "").replace(",", ".")); if (!isNaN(num)) total += num; }
   });
-  let t = "Olá! Aqui é da EMBASA.\nSegue a 2ª via da(s) conta(s) em atraso da matrícula " + d.mat + (d.nome ? " (" + d.nome + ")" : "") + ":\n\n";
+  let t = "Olá! Aqui é da EMBASA.\n" + (d.solicitado ? "Conforme solicitado, segue" : "Segue") + " a 2ª via da(s) conta(s) " + (d.solicitado || !venc.length ? "em aberto" : "em atraso") + " da matrícula " + d.mat + (d.nome ? " (" + d.nome + ")" : "") + ":\n\n";
   t += venc.length ? venc.join("\n") + "\nTotal em atraso: " + brl(total) + "\n" : (d.val ? "Total: " + d.val + "\n" : "");
   if (aVencer.length) t += "\nAinda vai vencer:\n" + aVencer.join("\n") + "\n";
   t += "\nPara pagar, use o código de barras da 2ª via no banco, na lotérica ou no aplicativo do seu banco.\nSe já pagou, por favor desconsidere esta mensagem." + (comAnexo ? "" : "\n\n2ª via (PDF): " + dd2aViaLinkDireto(d.url));
@@ -4473,16 +4475,18 @@ function dd2aViaPreparar(b) {
   return window.dd2aViaProm[id];
 }
 async function dd2aViaEnviar(b) {
-  const id = dd2aViaId(b.dataset.url), arq = window.dd2aViaArq[id];
+  const id = dd2aViaId(b.dataset.url), arq = window.dd2aViaArq[id], so = b.dataset.soArquivo === "1";
+  const rotulo = b.dataset.rotulo || "📄 Enviar 2ª via pelo WhatsApp";
   const porLink = () => {
-    const w = window.open("https://wa.me/?text=" + encodeURIComponent(dd2aViaTexto(b.dataset, false)), "_blank");
+    const tel = String(b.dataset.tel || "").replace(/\D/g, "");
+    const w = window.open((tel ? "https://wa.me/55" + tel : "https://wa.me/") + "?text=" + encodeURIComponent(dd2aViaTexto(b.dataset, false)), "_blank");
     if (!w) { b.dataset.soLink = "1"; b.innerHTML = "📄 Toque de novo para enviar a 2ª via"; }
   };
   if (b.dataset.soLink === "1" || !id || !dd2aViaPodeAnexar()) { porLink(); return; }
   if (arq) {
-    const txt = dd2aViaTexto(b.dataset, true);
-    try { if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {}); } catch (e) {}
-    try { await navigator.share({ files: [arq], text: txt }); b.innerHTML = "📄 Enviar 2ª via pelo WhatsApp"; return; }
+    const txt = so ? "" : dd2aViaTexto(b.dataset, true);
+    if (txt) { try { if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {}); } catch (e) {} }
+    try { await navigator.share(txt ? { files: [arq], text: txt } : { files: [arq] }); b.innerHTML = rotulo; return; }
     catch (e) { if (e && (e.name === "AbortError" || e.name === "InvalidStateError")) return; }
     b.dataset.soLink = "1"; porLink(); return;
   }
@@ -4492,6 +4496,113 @@ async function dd2aViaEnviar(b) {
   b.dataset.preparando = "";
   if (f) { b.innerHTML = "📄 PDF pronto – toque de novo para enviar"; return; }
   b.dataset.soLink = "1"; b.innerHTML = "📄 Não deu para anexar o PDF – toque de novo para mandar com o link";
+}
+// 14/12 (Deyse): PEDIDO DE 2ª VIA de qualquer matrícula. O funcionário pede (matrícula ou hidrômetro); a rotina agendada
+// (8h30, 12h30 e 17h30, seg a sex) emite no SCI a 2ª via de todas as contas em aberto e grava o resultado na aba SegundaVia
+// (A id | B pedido em | C quem pediu | D número | E tipo | F WhatsApp do cliente | G obs | H situação | I matrícula | J nome | K endereço | L contas | M total | N link do PDF | O atendido em | P mensagem).
+// Vale a última linha de cada id. Situação: Aguardando | Pronta | Sem débito | Não encontrada | Erro.
+const P2V_HORAS = [9, 13, 18];
+const P2V_SEMANA = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
+function p2vBase(ms) { const b = new Date(ms - 3 * 3600e3); return Date.UTC(b.getUTCFullYear(), b.getUTCMonth(), b.getUTCDate()); }
+function p2vAgoraTxt(d) { const b = new Date((d || new Date()).getTime() - 3 * 3600e3); const p = n => String(n).padStart(2, "0"); return p(b.getUTCDate()) + "/" + p(b.getUTCMonth() + 1) + "/" + b.getUTCFullYear() + " " + p(b.getUTCHours()) + ":" + p(b.getUTCMinutes()); }
+function p2vFmt(s) { const t = String(s || "").replace(/^'/, ""); if (/^\d{4}-\d{2}-\d{2}T/.test(t)) { const ms = Date.parse(t); if (!isNaN(ms)) return p2vAgoraTxt(new Date(ms)); } return t; }
+function p2vMs(s) { const m = String(s || "").match(/(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):(\d{2})/); if (!m) { const t = Date.parse(String(s || "")); return isNaN(t) ? 0 : t; } return Date.UTC(+m[3], +m[2] - 1, +m[1], +m[4] + 3, +m[5]); }
+function p2vProximo(ms) {
+  const b = new Date(ms - 3 * 3600e3), min = b.getUTCHours() * 60 + b.getUTCMinutes(), base = p2vBase(ms);
+  for (let k = 0; k < 9; k++) { const dow = new Date(base + k * 864e5).getUTCDay(); if (dow < 1 || dow > 5) continue;
+    for (const hh of P2V_HORAS) if (k > 0 || min <= hh * 60 - 30) return { ms: base + k * 864e5 + (hh + 3) * 3600e3, h: hh, dow: dow, base: base + k * 864e5 }; }
+  return null;
+}
+function p2vQuando(p) { if (!p) return "no próximo horário"; const d = Math.round((p.base - p2vBase(Date.now())) / 864e5); return (d === 0 ? "hoje" : d === 1 ? "amanhã" : P2V_SEMANA[p.dow]) + " às " + p.h + "h"; }
+function p2vTel(t) { let s = String(t || "").replace(/\D/g, ""); if (s.length >= 12 && s.startsWith("55")) s = s.slice(2); if (s.length === 8 || s.length === 9) s = "77" + s; return (s.length === 10 || s.length === 11) ? s : ""; }
+function p2vTelTxt(s) { return s ? "(" + s.slice(0, 2) + ") " + s.slice(2, s.length - 4) + "-" + s.slice(-4) : ""; }
+function p2vMeu(l) { const c = window.credenciais || {}; const q = normalizarNome(String(l[2] || "")); if (!q) return false; return emPrevia() ? identidadeAtual().includes(q) : q === normalizarNome(c.usuario); }
+Object.assign(TELAS, { pedido2aVia: () => { setTimeout(p2vCarregar, 0); const ger = window.MODO_GERENTE && !emPrevia();
+  clearInterval(window.__p2vInt); window.__p2vInt = setInterval(() => { if (document.getElementById("p2v_lista")) p2vCarregar(); else clearInterval(window.__p2vInt); }, 120000);
+  return `<h2>📄 2ª via de conta</h2>
+  <div class="nota">Serve para qualquer matrícula. A 2ª via sai com <b>todas as contas em aberto</b> (atrasadas e a vencer), num PDF só.</div>
+  <div class="card" style="padding:12px">
+    <label for="p2v_num" style="font-weight:bold;display:block">Matrícula ou número do hidrômetro</label>
+    <input id="p2v_num" class="campo" style="font-size:18px" placeholder="Ex.: 163077410 ou A11S615172" autocomplete="off" autocapitalize="characters">
+    <label for="p2v_tel" style="font-weight:bold;display:block;margin-top:8px">WhatsApp do cliente <span style="font-weight:normal">(opcional)</span></label>
+    <input id="p2v_tel" class="campo" style="font-size:18px" inputmode="tel" placeholder="Ex.: 77 99999-9999" autocomplete="off">
+    <div class="nota" style="margin-top:4px">Com o WhatsApp do cliente, o painel abre a conversa direto com ele, mesmo sem o número salvo no seu celular.</div>
+    <div id="p2v_horario" class="aviso" style="margin-top:8px;background:#e8f1fb;border-left-color:#0b5394"></div>
+    <button class="acao" style="display:block;width:100%;margin-top:8px" onclick="p2vPedir(this)">Pedir 2ª via</button>
+    <div id="p2v_msg" style="margin-top:8px"></div>
+  </div>
+  <h3 style="margin-top:16px">${ger ? "Pedidos de 2ª via (todos)" : "Minhas 2ª vias"}</h3>
+  <div id="p2v_lista">Carregando…</div>`; } });
+function p2vTextoHorario() { return "A 2ª via fica pronta às <b>9h</b>, às <b>13h</b> e às <b>18h</b>, de segunda a sexta. Peça até meia hora antes do horário. Pedindo agora, fica pronta <b>" + p2vQuando(p2vProximo(Date.now())) + "</b>."; }
+async function p2vPedir(btn) {
+  const msg = document.getElementById("p2v_msg"); if (!msg) return;
+  const bruto = String(document.getElementById("p2v_num").value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const telDig = String(document.getElementById("p2v_tel").value || "").replace(/\D/g, ""), tel = p2vTel(telDig);
+  let tipo = ""; if (/^\d{5,12}$/.test(bruto)) tipo = "matrícula"; else if (/^[A-Z][A-Z0-9]{5,15}$/.test(bruto) && /\d/.test(bruto)) tipo = "hidrômetro";
+  if (!tipo) { msg.innerHTML = '<div class="aviso">Digite a matrícula (só números) ou o número do hidrômetro (começa com letra, ex.: A11S615172).</div>'; return; }
+  if (telDig && !tel) { msg.innerHTML = '<div class="aviso">O WhatsApp do cliente parece incompleto. Use DDD + número (ex.: 77 99999-9999) ou deixe em branco.</div>'; return; }
+  const c = window.credenciais; if (!c) { msg.innerHTML = '<div class="aviso">Entre no painel de novo para pedir a 2ª via.</div>'; return; }
+  const ja = (window.p2vDados || []).find(l => String(l[3] || "") === bruto && String(l[7] || "Aguardando") === "Aguardando" && p2vMeu(l));
+  if (ja) { msg.innerHTML = '<div class="aviso">Já existe um pedido aguardando para este número. Ele fica pronto ' + p2vQuando(p2vProximo(p2vMs(ja[1]))) + '.</div>'; return; }
+  btn.disabled = true; const rot = btn.textContent; btn.textContent = "Enviando…";
+  const agora = new Date(), id = "2V" + agora.getTime().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
+  try {
+    const r = await chamarApi({ acao: "gravarVarias", usuario: c.usuario, senha: c.senha, aba: "SegundaVia", linhas: [[id, "'" + p2vAgoraTxt(agora), c.usuario, bruto, tipo, tel, "", "Aguardando", "", "", "", "", "", "", "", ""]] });
+    if (!r || r.erro) throw new Error((r && r.erro) || "sem resposta");
+    msg.innerHTML = '<div class="card" style="border-left:6px solid #15803d">✅ <b>Pedido feito!</b> A 2ª via da ' + tipo + ' <b>' + sspEsc(bruto) + '</b> fica pronta <b>' + p2vQuando(p2vProximo(agora.getTime())) + '</b>. Volte aqui nesse horário para mandar ao cliente.</div>';
+    document.getElementById("p2v_num").value = ""; document.getElementById("p2v_tel").value = "";
+    p2vCarregar();
+  } catch (err) { msg.innerHTML = '<div class="aviso">Não consegui registrar o pedido (' + sspEsc(String(err && err.message || err)) + '). Veja a internet e tente de novo.</div>'; }
+  btn.disabled = false; btn.textContent = rot;
+}
+async function p2vCarregar() {
+  const box = document.getElementById("p2v_lista"); if (!box) return;
+  const hz = document.getElementById("p2v_horario"); if (hz) hz.innerHTML = p2vTextoHorario();
+  const c = window.credenciais; if (!c) { box.textContent = "Entre no painel para ver os pedidos."; return; }
+  try {
+    const r = await chamarApi({ acao: "listar", usuario: c.usuario, senha: c.senha, aba: "SegundaVia" });
+    if (!r || r.erro) throw new Error((r && r.erro) || "sem resposta");
+    const porId = {}; (r.dados || []).slice(1).forEach(l => { if (l && l[0]) porId[String(l[0])] = l.map(v => String(v == null ? "" : v).replace(/^'/, "")); });
+    const ger = window.MODO_GERENTE && !emPrevia();
+    let lista = Object.values(porId).filter(l => ger || p2vMeu(l)).filter(l => Date.now() - p2vMs(l[1]) < 15 * 864e5);
+    lista.sort((a, b) => p2vMs(b[1]) - p2vMs(a[1]));
+    window.p2vDados = lista;
+    if (!document.getElementById("p2v_lista")) return;
+    box.innerHTML = lista.length ? lista.map(p2vCartao).join("") : '<div class="nota">Nenhum pedido nos últimos 15 dias.</div>';
+    [...box.querySelectorAll('button[data-prefetch="1"]')].slice(0, 3).forEach(b => dd2aViaPreparar(b));
+  } catch (err) { box.innerHTML = '<div class="aviso">Não consegui carregar os pedidos. Veja a internet e abra "2ª via de conta" de novo.</div>'; }
+}
+function p2vCartao(l) {
+  const [id, quando, quem, num, tipo, tel, obsPed, sit0, mat, nome, end, contas, total, link, atendido, mensagem] = l;
+  const sit = sit0 || "Aguardando", ger = window.MODO_GERENTE && !emPrevia(), matF = mat || (tipo === "matrícula" ? num : "");
+  const cab = '<div style="font-size:13px;color:#555">Pedido em ' + sspEsc(p2vFmt(quando)) + (ger ? ' · por ' + sspEsc(quem) : '') + (tel ? ' · cliente ' + sspEsc(p2vTelTxt(tel)) : '') + '</div>'
+    + '<div style="font-size:17px;font-weight:bold">' + (tipo === "hidrômetro" ? "Hidrômetro " : "Matrícula ") + sspEsc(num) + (mat && mat !== num ? ' <span style="font-weight:normal">(matrícula ' + sspEsc(mat) + ')</span>' : '') + '</div>'
+    + (nome ? '<div>' + sspEsc(nome) + '</div>' : '') + (end ? '<div style="font-size:13px;color:#555">' + sspEsc(end) + '</div>' : '');
+  if (sit === "Pronta" && /^https:\/\/drive\.google\.com\//.test(link)) {
+    const itens = String(contas || "").split("·").map(s => s.trim()).filter(Boolean).map(s => '<div style="font-size:14px">• ' + sspEsc(s) + '</div>').join("");
+    const dados = 'data-url="' + sspEsc(link) + '" data-mat="' + sspEsc(matF) + '" data-val="' + sspEsc(total) + '" data-refs="' + sspEsc(contas) + '" data-nome="' + sspEsc(nome) + '" data-tel="' + sspEsc(tel) + '" data-solicitado="1" data-prefetch="1"';
+    let bts;
+    if (tel) {
+      const txt = dd2aViaTexto({ mat: matF, nome: nome, refs: contas, val: total, url: link, solicitado: "1" }, true) + "\n\nA 2ª via em PDF vai na próxima mensagem.";
+      bts = '<a class="acao" style="display:block;text-align:center;margin-top:8px;background:#15803d;color:#fff;text-decoration:none" href="https://wa.me/55' + tel + '?text=' + encodeURIComponent(txt) + '" target="_blank" rel="noopener">1️⃣ Mandar a mensagem para ' + sspEsc(p2vTelTxt(tel)) + '</a>'
+        + '<button class="acao" style="display:block;width:100%;margin-top:8px;background:#15803d" ' + dados + ' data-so-arquivo="1" data-rotulo="2️⃣ Mandar o PDF (escolha a conversa do cliente)" onclick="dd2aViaEnviar(this)">2️⃣ Mandar o PDF (escolha a conversa do cliente)</button>'
+        + '<div style="font-size:12px;margin-top:4px;text-align:center;color:#555">Primeiro a mensagem; depois o PDF: a conversa do cliente aparece no alto da lista do WhatsApp.</div>';
+    } else {
+      bts = '<button class="acao" style="display:block;width:100%;margin-top:8px;background:#15803d" ' + dados + ' onclick="dd2aViaEnviar(this)">📄 Enviar 2ª via pelo WhatsApp</button>'
+        + '<div style="font-size:12px;margin-top:4px;text-align:center;color:#555">Vai o PDF anexado com a mensagem. Se a mensagem não aparecer no WhatsApp, é só colar: ela já fica copiada.</div>';
+    }
+    bts += '<div style="font-size:12px;margin-top:4px;text-align:center"><a href="' + sspEsc(dd2aViaLinkDireto(link)) + '" target="_blank" rel="noopener">abrir PDF</a></div>';
+    return '<div class="card" style="border-left:6px solid #15803d">' + cab + '<div style="margin:6px 0;color:#15803d;font-weight:bold">✅ 2ª via pronta' + (atendido ? ' (' + sspEsc(p2vFmt(atendido)) + ')' : '') + '</div>' + itens + (total ? '<div style="font-weight:bold;margin-top:4px">Total em aberto: ' + sspEsc(total) + '</div>' : '') + bts + '</div>';
+  }
+  if (sit === "Sem débito") {
+    const txt = "Olá! Aqui é da EMBASA. Conforme solicitado, consultamos a matrícula " + (matF || num) + (nome ? " (" + nome + ")" : "") + " e não há conta em aberto no momento. Obrigado!";
+    return '<div class="card" style="border-left:6px solid #0b5394">' + cab + '<div style="margin-top:6px;font-weight:bold;color:#0b5394">✔️ Sem débito: esta matrícula não tem conta em aberto no SCI' + (atendido ? ' (consulta de ' + sspEsc(p2vFmt(atendido)) + ')' : '') + '.</div>'
+      + '<a class="acao" style="display:block;text-align:center;margin-top:8px;text-decoration:none;color:#fff" href="https://wa.me/' + (tel ? '55' + tel : '') + '?text=' + encodeURIComponent(txt) + '" target="_blank" rel="noopener">Avisar o cliente pelo WhatsApp</a></div>';
+  }
+  if (sit === "Não encontrada") return '<div class="card" style="border-left:6px solid #b45309">' + cab + '<div style="margin-top:6px;font-weight:bold;color:#b45309">⚠️ Não encontrada no SCI. Confira o número e peça de novo.</div>' + (mensagem ? '<div class="nota">' + sspEsc(mensagem) + '</div>' : '') + '</div>';
+  const px = p2vProximo(p2vMs(quando)), atrasou = px && Date.now() > px.ms + 60 * 60e3;
+  if (sit === "Erro") return '<div class="card" style="border-left:6px solid #b45309">' + cab + '<div style="margin-top:6px;font-weight:bold;color:#b45309">⚠️ Ainda não deu para gerar. Vai de novo no próximo horário.</div>' + (mensagem ? '<div class="nota">' + sspEsc(mensagem) + '</div>' : '') + '</div>';
+  return '<div class="card" style="border-left:6px solid #94a3b8">' + cab + '<div style="margin-top:6px;font-weight:bold;color:#475569">⏳ Aguardando: ' + (atrasou ? 'sai no próximo horário' : 'fica pronta ' + p2vQuando(px)) + '</div></div>';
 }
 // 14/12 (Deyse escolheu a opção 2): "SS de hoje" em lista compacta – uma linha por SS; ao tocar abre a SS inteira; só uma aberta por vez.
 function ddAcChip(tipo) {
@@ -11694,7 +11805,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "14/12 11h26";
+const VERSAO_PAINEL = "14/12 11h34";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
