@@ -1979,7 +1979,7 @@ function mostrarMenu(itens, titulo) {
   }
   if (!pilha.length) itens = itens.map(i => i.tela === "roteiroLiberado" ? Object.assign({}, i, { nome: "Liberar roteiro de impressão (" + (window.riQtd === undefined ? "…" : window.riQtd) + ")" }) : i);
   if (!pilha.length && itens.some(i => i.tela === "roteiroLiberado")) setTimeout(riContar, 0);
-  (function(){try{var __w=(typeof identidadeAtual==='function')?String(identidadeAtual()):'';if(/francisco|joaquim|luzenildo/i.test(__w)&&Array.isArray(itens)){for(var __k=itens.length-1;__k>=0;__k--){var __x=JSON.stringify(itens[__k])||'';if(__x.indexOf('despachoDia')>=0||__x.indexOf('servicosUrgentes')>=0){itens.splice(__k,1);}}}}catch(e){}})();
+  (function(){try{var __w=(typeof identidadeAtual==='function')?String(identidadeAtual()):'';if(/francisco|joaquim|luzenildo/i.test(__w)&&Array.isArray(itens)){for(var __k=itens.length-1;__k>=0;__k--){var __x=JSON.stringify(itens[__k])||'';if(__x.indexOf('servicosUrgentes')>=0){itens.splice(__k,1);}}}}catch(e){}})();
   // 12/12 (Deyse): painel do Matheus (leiturista) com só o que ele usa no dia; o resto fica em "Outros"
   if (!pilha.length && typeof ehLeiturista === "function" && ehLeiturista() && !(window.MODO_GERENTE && !emPrevia())) {
     const PRINC_LEIT = [/^Rotina do mês/, /^Entrega de contas/, /^Localização de contas a serem entregues/, /^Rotas de leitura/, /^Informar vazamento/];
