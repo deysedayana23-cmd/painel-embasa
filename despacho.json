@@ -1,365 +1,5841 @@
 {
  "joaquim": {
-  "data": "02/12/2026",
+  "data": "15/12/2026",
   "turno": "Dia",
   "loc": "São Desidério",
+  "encerrar": true,
   "itens": [
    [
-    "1060037295",
-    "CONSUMO - REVISAO DE CONTA",
-    "184876311",
-    "Centro",
-    "-12.366646,-44.975872"
+    "1061016436",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "179729381",
+    "APARECIDA",
+    "",
+    "São Desidério"
    ],
    [
-    "1059960651",
-    "REVISAO DE LIGACAO CORTADA",
-    "74707906",
-    "Alto Do Cristo",
-    "-12.368097,-44.97684"
+    "1061023625",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74699814",
+    "CENTRO",
+    "",
+    "São Desidério"
    ],
    [
-    "1060031973",
-    "RELIGACAO NORMAL",
-    "74707906",
-    "Alto Do Cristo",
-    "-12.368097,-44.97684"
+    "1061023624",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74693794",
+    "CENTRO",
+    "",
+    "São Desidério"
    ],
    [
-    "1059960650",
-    "REVISAO DE LIGACAO CORTADA",
-    "74704575",
-    "Tangara",
-    "-12.36832,-44.976476"
+    "1061016410",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74694405",
+    "CENTRO",
+    "",
+    "São Desidério"
    ],
    [
-    "1060025123",
-    "VAZAMENTO NO HIDROMETRO",
-    "184468159",
-    "Alto Do Cristo",
-    "-12.368631,-44.97749"
+    "1061016431",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74719360",
+    "CENTRO",
+    "",
+    "São Desidério"
    ],
    [
-    "1060067761",
-    "RELIGACAO INATIVA",
-    "74696009",
-    "Centro",
-    "-12.362781,-44.975574"
+    "1061016432",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74720198",
+    "CENTRO",
+    "",
+    "São Desidério"
    ],
    [
-    "1059974514",
-    "VAZAMENTO NO HIDROMETRO",
-    "74702530",
-    "Centro",
-    ""
+    "1061016435",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "178947750",
+    "CENTRO",
+    "",
+    "São Desidério"
    ],
    [
-    "1060018370",
-    "CONSUMO - REVISAO DE CONTA",
-    "74695169",
-    "Centro",
-    "-12.36282,-44.976693"
+    "1061016443",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184493293",
+    "CENTRO",
+    "",
+    "São Desidério"
    ],
    [
-    "1059664949",
-    "REVISAO DE LIGACAO CORTADA",
-    "185191967",
-    "Ponte De Terra",
-    ""
+    "1061016441",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "182926575",
+    "CENTRO",
+    "",
+    "São Desidério"
    ],
    [
-    "1059960646",
-    "REVISAO DE LIGACAO CORTADA",
+    "1061016412",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74699849",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016411",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74694723",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023626",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "181269511",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016419",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74705431",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112719",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "182340023",
+    "CIDADE SANTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332796",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "182340155",
+    "CIDADE SANTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332797",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "188024956",
+    "CIDADE SANTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954328",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "183391632",
+    "CIDADE SANTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113253",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "182339882",
+    "CIDADE SANTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016439",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "182342190",
+    "CIDADE SANTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059800220",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "187381852",
+    "CIDADE SANTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016445",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "187061025",
+    "CIDADE SANTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016440",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "182646181",
+    "CIDADE SANTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954330",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "188288120",
+    "CIDADE SANTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016447",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "188192212",
+    "CIDADE SANTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113244",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "181717743",
+    "CIDADE SANTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332798",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "188633308",
+    "FELISBERTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059800219",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74719980",
+    "FELISBERTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112722",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74720937",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332788",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74707027",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112723",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "177950790",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016433",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "177909978",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909455",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
     "74716832",
-    "Tangara",
-    "-12.363826,-44.981213"
+    "TANGARA",
+    "",
+    "São Desidério"
    ],
    [
-    "1059960644",
-    "REVISAO DE LIGACAO CORTADA",
-    "74703552",
-    "Tangara",
-    ""
+    "1060113250",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74712381",
+    "TANGARA",
+    "",
+    "São Desidério"
    ],
    [
-    "1059664934",
-    "REVISAO DE LIGACAO CORTADA",
-    "74710656",
-    "Tangara",
-    "-12.360971,-44.983699"
+    "1060113248",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "181878976",
+    "TANGARA",
+    "",
+    "São Desidério"
    ],
    [
-    "1059983662",
-    "RELIGACAO INATIVA",
-    "179092197",
-    "Tangara",
-    "-12.361479,-44.98412"
+    "1060555419",
+    "26 - MANUTENCAO DE HIDROMETRO · 8 - TRANSFERENCIA DE HIDROMETRO",
+    "74715739",
+    "TANGARA",
+    "",
+    "São Desidério"
    ],
    [
-    "1059735181",
-    "REVISAO DE LIGACAO CORTADA",
-    "74710800",
-    "Tangara",
-    "-12.361922,-44.983976"
+    "1060909459",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74715739",
+    "TANGARA",
+    "",
+    "São Desidério"
    ],
    [
-    "1059664937",
-    "REVISAO DE LIGACAO CORTADA",
-    "181404389",
-    "Tangara",
-    "-12.362299,-44.985058"
+    "1060113251",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "181818590",
+    "TANGARA",
+    "",
+    "São Desidério"
    ],
    [
-    "1059735180",
-    "REVISAO DE LIGACAO CORTADA",
-    "74710745",
-    "Tangara",
-    "-12.361385,-44.984572"
+    "1060909454",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "182023842",
+    "TANGARA",
+    "",
+    "São Desidério"
    ],
    [
-    "1059664933",
-    "REVISAO DE LIGACAO CORTADA",
-    "74710532",
-    "Tangara",
-    "-12.361572,-44.984853"
+    "1061016420",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74705997",
+    "TANGARA",
+    "",
+    "São Desidério"
    ],
    [
-    "1059735182",
-    "REVISAO DE LIGACAO CORTADA",
-    "184380413",
-    "Tangara",
-    ""
+    "1059800218",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74708880",
+    "TANGARA",
+    "",
+    "São Desidério"
    ],
    [
-    "1059664931",
-    "REVISAO DE LIGACAO CORTADA",
-    "74705210",
-    "Tangara",
-    "-12.3604,-44.984741"
+    "1061016429",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74717952",
+    "TANGARA",
+    "",
+    "São Desidério"
    ],
    [
-    "1059960648",
-    "REVISAO DE LIGACAO CORTADA",
-    "189332557",
-    "Cidade Santa",
-    ""
+    "1060112718",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74711997",
+    "TANGARA",
+    "",
+    "São Desidério"
    ],
    [
-    "1060039679",
-    "RELIGACAO INATIVA",
-    "74719556",
-    "Aparecida",
-    "-12.353174,-44.983317"
+    "1060332789",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74707710",
+    "TANGARA",
+    "",
+    "São Desidério"
    ],
    [
-    "1059960649",
-    "REVISAO DE LIGACAO CORTADA",
-    "188394079",
-    "Aparecida",
-    ""
+    "1059954322",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74714503",
+    "TANGARA",
+    "",
+    "São Desidério"
    ],
    [
-    "1059987582",
-    "RELIGACAO INATIVA",
-    "74710915",
-    "Tangara",
-    "-12.357111,-44.980735"
+    "1059954318",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74711083",
+    "TANGARA",
+    "",
+    "São Desidério"
    ],
    [
-    "1059980301",
-    "RELIGACAO INATIVA",
-    "179732013",
-    "Barragem",
-    "-12.357991,-44.97382"
+    "1061016426",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74710150",
+    "TANGARA",
+    "",
+    "São Desidério"
    ],
    [
-    "1060001687",
-    "RELIGACAO INATIVA",
-    "183091680",
-    "Porto Rico",
-    "-12.354761,-44.972855"
+    "1061016422",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74706454",
+    "TANGARA",
+    "",
+    "São Desidério"
    ],
    [
-    "1059985968",
-    "VAZAMENTO NO HIDROMETRO",
-    "188558810",
-    "Porto Rico",
-    ""
+    "1060764564",
+    "36 - RECLAMACAO · 4 - CONSUMO - REVISAO DE CONTA",
+    "74702424",
+    "TANGARA",
+    "",
+    "São Desidério"
    ],
    [
-    "1060024377",
-    "RELIGACAO NORMAL",
-    "180275100",
-    "Porto Rico",
-    "-12.353726,-44.970923"
+    "1061016413",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74702084",
+    "TANGARA",
+    "",
+    "São Desidério"
    ],
    [
-    "1059982551",
-    "PEDIDO DE TARIFA SOCIAL",
-    "179081161",
-    "Ponte De Terra",
-    "-12.355207,-44.959562"
+    "1061016416",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74703170",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954320",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74712101",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954326",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74719270",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332792",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74712080",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909474",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "183386078",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016430",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74718762",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332786",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74703595",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332799",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189082666",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113245",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74713701",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332793",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74718215",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332787",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74704028",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909470",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74703536",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332790",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74708970",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112716",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74707639",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016424",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74707736",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016434",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "178927368",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016428",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74714805",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954317",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74704079",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016444",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "186433115",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016446",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "187988480",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954324",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74716778",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332791",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74710478",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113247",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "181818876",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016448",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "188785809",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332795",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "181817403",
+    "VAQUEJADA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016437",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "181268825",
+    "VAQUEJADA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016438",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "181817977",
+    "VAQUEJADA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016421",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74706306",
+    "VILA DO PADRE",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016425",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74708759",
+    "VILA DO PADRE",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016418",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74705270",
+    "VILA DO PADRE",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016423",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74707418",
+    "VILA DO PADRE",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016414",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74702211",
+    "VILA DO PADRE",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016427",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74711644",
+    "VILA DO PADRE",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016442",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "183599748",
+    "VILA DO PADRE",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016417",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74703803",
+    "VILA DO PADRE",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016415",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74702319",
+    "VILA DO PADRE",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954335",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74709038",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954338",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74714457",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112724",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74714457",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016464",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74718010",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016462",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74717529",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016465",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74718576",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113263",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "178476706",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112731",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74714392",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112728",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74710940",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016479",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189681462",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112726",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74708996",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332802",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74708988",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016458",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74710370",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954336",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74709879",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332810",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184284520",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332811",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184284570",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954340",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74716409",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332807",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "183396014",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954344",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184795656",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016473",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "183099427",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909466",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74714171",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332803",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74717146",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060544919",
+    "21 - LIGACAO DE AGUA · 1 - LIGACAO NOVA DE AGUA",
+    "",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909469",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74716611",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016467",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74719629",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332815",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189683309",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112727",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74708864",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016474",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "183386299",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332814",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189021950",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909473",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "188123610",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059800221",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74710990",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332806",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "181661411",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016476",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184243530",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113257",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74711458",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060509089",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74715011",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016461",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74717430",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016459",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74716140",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332812",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "186089031",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954337",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74710133",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332805",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "181480590",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016471",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "181890747",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113260",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74693476",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016457",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74710303",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016475",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "183973828",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023627",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74694260",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060681224",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74703811",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016468",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "179330837",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016466",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74718908",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112725",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74715917",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016452",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74698559",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060540792",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74698281",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016478",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189153440",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016454",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74702335",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016451",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74698419",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016460",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74716751",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112729",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74711768",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113262",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74719840",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016450",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74696840",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016449",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74696505",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016477",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "185793304",
+    "CIDADE SANTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954332",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74703420",
+    "FELISBERTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909458",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74700340",
+    "FELISBERTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016455",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74708147",
+    "FELISBERTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016453",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74700227",
+    "FELISBERTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016472",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "182294560",
+    "FELISBERTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332801",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74700324",
+    "FELISBERTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954333",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74703439",
+    "FELISBERTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016470",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "181269120",
+    "JUAZEIRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023628",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "187690910",
+    "ROCADO VELHO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113254",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "181818060",
+    "ROCADO VELHO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909460",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74714520",
+    "ROCADO VELHO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909472",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74718622",
+    "ROCADO VELHO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909457",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "183518063",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909462",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "188143505",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332808",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "183664337",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016480",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189731346",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060928723",
+    "38 - RESTABELEC DE ABASTEC DE AGUA · 1 - RELIGACAO NORMAL",
+    "185699413",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016456",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74708937",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332813",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "186649452",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016469",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "181267764",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113261",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74708961",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909477",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74690353",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060951858",
+    "36 - RECLAMACAO · 4 - CONSUMO - REVISAO DE CONTA",
+    "74690639",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023629",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74690515",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911949",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74694049",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016484",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74694596",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016482",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74692380",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023634",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74713515",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016497",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74714252",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911930",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74690841",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911932",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74690876",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911957",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74691112",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023631",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74705407",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911933",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "187410070",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016505",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "186947909",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911922",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "182583260",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911934",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74691007",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911947",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74691066",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911912",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74690833",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911941",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74690787",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016481",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74691082",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911918",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "187410054",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909456",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "183696077",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911917",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74715003",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016492",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74697986",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016499",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74716018",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016498",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74714953",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911927",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "184493285",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060780518",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74704486",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911955",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74704346",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909463",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74704443",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911958",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74691716",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911936",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74704001",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060681225",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74717359",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911960",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74692062",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911911",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74708830",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911919",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74691910",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911924",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74694120",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909465",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74692372",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909471",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74708295",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016503",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "183391500",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016487",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74695533",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016504",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "185191509",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016485",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74694839",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060716024",
+    "36 - RECLAMACAO · 4 - CONSUMO - REVISAO DE CONTA",
+    "74695169",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016486",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74695215",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911921",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74712063",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911935",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74695541",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060780519",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74716263",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911925",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74713396",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911944",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74696114",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016496",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74709470",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016488",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74695797",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911939",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "183340639",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016490",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74696181",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911920",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74695770",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911943",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74695851",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911928",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "186628200",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911946",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "186628226",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911953",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74718983",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016489",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74695800",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016502",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "181235951",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911931",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "186268866",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911948",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74692658",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911961",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74692569",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016483",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74693395",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911923",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74692798",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911914",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74692925",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911942",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74692895",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911915",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74693018",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023633",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74712306",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911950",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74710176",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016494",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74705385",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016500",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74717740",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911937",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74716115",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911938",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74716123",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911952",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74716131",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911910",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74711695",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911945",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74706985",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911916",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74708414",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016495",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74705466",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016493",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74704958",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911954",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74720970",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023635",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74716700",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016491",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74697595",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023632",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74709305",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023636",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "183872541",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911956",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74705334",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060509090",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74697382",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023630",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74697277",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016501",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "179061623",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016521",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74719483",
+    "ALTO DO CRISTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332833",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74699628",
+    "ALTO DO CRISTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016512",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74708341",
+    "ALTO DO CRISTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016522",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74720058",
+    "ALTO DO CRISTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060938872",
+    "43 - VAZAMENTO DE AGUA · 2 - VAZAMENTO NO RAMAL",
+    "188610847",
+    "ALTO DO CRISTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112745",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74714147",
+    "ALTO DO CRISTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016517",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74714147",
+    "ALTO DO CRISTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332836",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74716468",
+    "ALTO DO CRISTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060780521",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74714996",
+    "BELA VISTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016516",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74713469",
+    "BELA VISTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016525",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "183642864",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016528",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "185794823",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909476",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74705512",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016511",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74706950",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016513",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74710346",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909464",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74713698",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016518",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74717006",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016507",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74702157",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016509",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74706055",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016527",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184795699",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060780520",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74705601",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016519",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74718738",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016523",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "181570726",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016515",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74713183",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016506",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74691503",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016508",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74705920",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016524",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "183328663",
+    "POV PALMEIRAS",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016526",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184358574",
+    "POV PALMEIRAS",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016510",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74706209",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016514",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74712225",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016520",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74719068",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016552",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184094054",
+    "BARRAGEM",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016530",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74714732",
+    "BARRAGEM",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909461",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74713663",
+    "BARRAGEM",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016529",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74709330",
+    "BARRAGEM",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113275",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74709070",
+    "BARRAGEM",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332837",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74713361",
+    "BARRAGEM",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060509091",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74713353",
+    "BARRAGEM",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332838",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74718100",
+    "BARRAGEM",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016540",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "179330217",
+    "BARRAGEM",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332840",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74721038",
+    "BARRAGEM",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060780522",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74713280",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016535",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74720236",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016532",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74716344",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016538",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "177760834",
+    "CIDADE ALTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112749",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "179081861",
+    "CIDADE ALTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909475",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "187381445",
+    "CIDADE ALTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016537",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "177603208",
+    "CIDADE ALTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113271",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74720678",
+    "CIDADE ALTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113278",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "178475858",
+    "CIDADE ALTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332842",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "179092162",
+    "CIDADE ALTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016562",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189426136",
+    "CIDADE ALTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016541",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "179729241",
+    "CIDADE ALTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113267",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "179133411",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016547",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "181269082",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112762",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "187988447",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112754",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "178410161",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113279",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74717308",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016563",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189619880",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113270",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74719335",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023639",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "181235846",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016553",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184094224",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016548",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "181660830",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023637",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74715437",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023638",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74720597",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060984536",
+    "38 - RESTABELEC DE ABASTEC DE AGUA · 5 - RESTABELECIMENTO DE LIG INATIVA",
+    "189426276",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016555",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184380480",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016539",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "178475807",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016554",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184359201",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016560",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "188421424",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112759",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "179219324",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113274",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74716646",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909467",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "178556581",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016543",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "180275356",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016533",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74717189",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060926671",
+    "38 - RESTABELEC DE ABASTEC DE AGUA · 1 - RELIGACAO NORMAL",
+    "189731508",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016534",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74717880",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016545",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "180533800",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016549",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "182197948",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023640",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "188752820",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060937214",
+    "21 - LIGACAO DE AGUA · 1 - LIGACAO NOVA DE AGUA",
+    "",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016550",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "182982068",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016531",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74716328",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113273",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74718339",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112746",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "187061009",
+    "PONTE DE TERRA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112752",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "187061017",
+    "PONTE DE TERRA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060780523",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "185995047",
+    "PONTE DE TERRA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332841",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "178204293",
+    "PONTE DE TERRA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112761",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "177950005",
+    "PONTE DE TERRA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113276",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "181818728",
+    "PONTE DE TERRA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016536",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "177587831",
+    "PONTE DE TERRA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060921932",
+    "45 - VERIFICACAO DE FALTA DE AGUA · 1 - FALTA DE AGUA NO IMOVEL",
+    "178441716",
+    "PONTE DE TERRA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061028395",
+    "45 - VERIFICACAO DE FALTA DE AGUA · 1 - FALTA DE AGUA NO IMOVEL",
+    "177594021",
+    "PONTE DE TERRA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016542",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "180119176",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016551",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "182982122",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060945053",
+    "27 - MANUTENCAO DE RAMAL DE AGUA · 2 - LEVANTAMENTO OU REBAIXAMENTO RAMAL AGUA",
+    "180533410",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016556",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184789885",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954375",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "186433557",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060985257",
+    "38 - RESTABELEC DE ABASTEC DE AGUA · 5 - RESTABELECIMENTO DE LIG INATIVA",
+    "185481566",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016557",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "185136290",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954371",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "182767973",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016544",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "180325159",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016558",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "185699588",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060529725",
+    "26 - MANUTENCAO DE HIDROMETRO · 8 - TRANSFERENCIA DE HIDROMETRO",
+    "188993010",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016546",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "180750410",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332843",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "181207214",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016559",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "186002424",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016561",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189371366",
+    "PORTO RICO",
+    "",
+    "São Desidério"
    ]
   ]
  },
  "luzenildo": {
-  "data": "02/12/2026",
+  "data": "15/12/2026",
   "turno": "Dia",
   "loc": "São Desidério",
+  "encerrar": true,
   "itens": [
    [
+    "1061016436",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "179729381",
+    "APARECIDA",
     "",
-    "ENTREGA DE CONTAS",
-    "185699510",
-    "",
-    ""
+    "São Desidério"
    ],
    [
+    "1061023625",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74699814",
+    "CENTRO",
     "",
-    "ENTREGA DE CONTAS",
+    "São Desidério"
+   ],
+   [
+    "1061023624",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74693794",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016410",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74694405",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016431",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74719360",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016432",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74720198",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016435",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "178947750",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016443",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184493293",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016441",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "182926575",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016412",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74699849",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016411",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74694723",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023626",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "181269511",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016419",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74705431",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112719",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "182340023",
+    "CIDADE SANTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332796",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "182340155",
+    "CIDADE SANTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332797",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "188024956",
+    "CIDADE SANTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954328",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "183391632",
+    "CIDADE SANTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113253",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "182339882",
+    "CIDADE SANTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016439",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "182342190",
+    "CIDADE SANTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059800220",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "187381852",
+    "CIDADE SANTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016445",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "187061025",
+    "CIDADE SANTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016440",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "182646181",
+    "CIDADE SANTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954330",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "188288120",
+    "CIDADE SANTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016447",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "188192212",
+    "CIDADE SANTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113244",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "181717743",
+    "CIDADE SANTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332798",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "188633308",
+    "FELISBERTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059800219",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74719980",
+    "FELISBERTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112722",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74720937",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332788",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74707027",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112723",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "177950790",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016433",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "177909978",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909455",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74716832",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113250",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74712381",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113248",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "181878976",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060555419",
+    "26 - MANUTENCAO DE HIDROMETRO · 8 - TRANSFERENCIA DE HIDROMETRO",
+    "74715739",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909459",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74715739",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113251",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "181818590",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909454",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
     "182023842",
+    "TANGARA",
     "",
-    ""
+    "São Desidério"
    ],
    [
+    "1061016420",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74705997",
+    "TANGARA",
     "",
-    "ENTREGA DE CONTAS",
-    "189617349",
-    "",
-    ""
+    "São Desidério"
    ],
    [
+    "1059800218",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74708880",
+    "TANGARA",
     "",
-    "ENTREGA DE CONTAS",
-    "188610707",
-    "",
-    ""
+    "São Desidério"
    ],
    [
+    "1061016429",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74717952",
+    "TANGARA",
     "",
-    "ENTREGA DE CONTAS",
-    "178556581",
-    "",
-    ""
+    "São Desidério"
    ],
    [
+    "1060112718",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74711997",
+    "TANGARA",
     "",
-    "ENTREGA DE CONTAS",
-    "189620129",
-    "",
-    ""
+    "São Desidério"
    ],
    [
+    "1060332789",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74707710",
+    "TANGARA",
     "",
-    "ENTREGA DE CONTAS",
-    "178328405",
-    "",
-    ""
+    "São Desidério"
    ],
    [
+    "1059954322",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74714503",
+    "TANGARA",
     "",
-    "ENTREGA DE CONTAS",
-    "177587741",
-    "",
-    ""
+    "São Desidério"
    ],
    [
+    "1059954318",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74711083",
+    "TANGARA",
     "",
-    "ENTREGA DE CONTAS",
-    "184125170",
-    "",
-    ""
+    "São Desidério"
    ],
    [
+    "1061016426",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74710150",
+    "TANGARA",
     "",
-    "ENTREGA DE CONTAS",
-    "184795788",
-    "",
-    ""
+    "São Desidério"
    ],
    [
+    "1061016422",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74706454",
+    "TANGARA",
     "",
-    "ENTREGA DE CONTAS",
-    "186948522",
-    "",
-    ""
+    "São Desidério"
    ],
    [
+    "1060764564",
+    "36 - RECLAMACAO · 4 - CONSUMO - REVISAO DE CONTA",
+    "74702424",
+    "TANGARA",
     "",
-    "ENTREGA DE CONTAS",
-    "189296313",
-    "",
-    ""
+    "São Desidério"
    ],
    [
+    "1061016413",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74702084",
+    "TANGARA",
     "",
-    "ENTREGA DE CONTAS",
+    "São Desidério"
+   ],
+   [
+    "1061016416",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74703170",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954320",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74712101",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954326",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74719270",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332792",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74712080",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909474",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "183386078",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016430",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74718762",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332786",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74703595",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332799",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189082666",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113245",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74713701",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332793",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74718215",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332787",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74704028",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909470",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74703536",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332790",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74708970",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112716",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74707639",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016424",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74707736",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016434",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "178927368",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016428",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74714805",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954317",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74704079",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016444",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "186433115",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016446",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "187988480",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954324",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74716778",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332791",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74710478",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113247",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "181818876",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016448",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "188785809",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332795",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "181817403",
+    "VAQUEJADA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016437",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "181268825",
+    "VAQUEJADA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016438",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "181817977",
+    "VAQUEJADA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016421",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74706306",
+    "VILA DO PADRE",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016425",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74708759",
+    "VILA DO PADRE",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016418",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74705270",
+    "VILA DO PADRE",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016423",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74707418",
+    "VILA DO PADRE",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016414",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74702211",
+    "VILA DO PADRE",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016427",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74711644",
+    "VILA DO PADRE",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016442",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "183599748",
+    "VILA DO PADRE",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016417",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74703803",
+    "VILA DO PADRE",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016415",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74702319",
+    "VILA DO PADRE",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954335",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74709038",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954338",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74714457",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112724",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74714457",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016464",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74718010",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016462",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74717529",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016465",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74718576",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113263",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "178476706",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112731",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74714392",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112728",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74710940",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016479",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189681462",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112726",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74708996",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332802",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74708988",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016458",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74710370",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954336",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74709879",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332810",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184284520",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332811",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184284570",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954340",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74716409",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332807",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "183396014",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954344",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184795656",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016473",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "183099427",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909466",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74714171",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332803",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74717146",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060544919",
+    "21 - LIGACAO DE AGUA · 1 - LIGACAO NOVA DE AGUA",
+    "",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909469",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74716611",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016467",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74719629",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332815",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189683309",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112727",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74708864",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016474",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "183386299",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332814",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189021950",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909473",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "188123610",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059800221",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74710990",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332806",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "181661411",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016476",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184243530",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113257",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74711458",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060509089",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74715011",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016461",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74717430",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016459",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74716140",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332812",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "186089031",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954337",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74710133",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332805",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "181480590",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016471",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "181890747",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113260",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74693476",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016457",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74710303",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016475",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "183973828",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023627",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74694260",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060681224",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74703811",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016468",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "179330837",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016466",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74718908",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112725",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74715917",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016452",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74698559",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060540792",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74698281",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016478",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189153440",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016454",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74702335",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016451",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74698419",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016460",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74716751",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112729",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74711768",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113262",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74719840",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016450",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74696840",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016449",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74696505",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016477",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "185793304",
+    "CIDADE SANTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954332",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74703420",
+    "FELISBERTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909458",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74700340",
+    "FELISBERTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016455",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74708147",
+    "FELISBERTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016453",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74700227",
+    "FELISBERTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016472",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "182294560",
+    "FELISBERTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332801",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74700324",
+    "FELISBERTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954333",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74703439",
+    "FELISBERTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016470",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "181269120",
+    "JUAZEIRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023628",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "187690910",
+    "ROCADO VELHO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113254",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "181818060",
+    "ROCADO VELHO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909460",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74714520",
+    "ROCADO VELHO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909472",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74718622",
+    "ROCADO VELHO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909457",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "183518063",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909462",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "188143505",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332808",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "183664337",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016480",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189731346",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060928723",
+    "38 - RESTABELEC DE ABASTEC DE AGUA · 1 - RELIGACAO NORMAL",
+    "185699413",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016456",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74708937",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332813",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "186649452",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016469",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "181267764",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113261",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74708961",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909477",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74690353",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060951858",
+    "36 - RECLAMACAO · 4 - CONSUMO - REVISAO DE CONTA",
+    "74690639",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023629",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74690515",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911949",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74694049",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016484",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74694596",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016482",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74692380",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023634",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74713515",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016497",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74714252",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911930",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74690841",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911932",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74690876",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911957",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74691112",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023631",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74705407",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911933",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "187410070",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016505",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "186947909",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911922",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "182583260",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911934",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74691007",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911947",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74691066",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911912",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74690833",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911941",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74690787",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016481",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74691082",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911918",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "187410054",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909456",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "183696077",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911917",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74715003",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016492",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74697986",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016499",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74716018",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016498",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74714953",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911927",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "184493285",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060780518",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74704486",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911955",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74704346",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909463",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74704443",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911958",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74691716",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911936",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74704001",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060681225",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74717359",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911960",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74692062",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911911",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74708830",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911919",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74691910",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911924",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74694120",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909465",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74692372",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909471",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74708295",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016503",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "183391500",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016487",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74695533",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016504",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "185191509",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016485",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74694839",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060716024",
+    "36 - RECLAMACAO · 4 - CONSUMO - REVISAO DE CONTA",
+    "74695169",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016486",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74695215",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911921",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74712063",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911935",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74695541",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060780519",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74716263",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911925",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74713396",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911944",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74696114",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016496",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74709470",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016488",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74695797",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911939",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "183340639",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016490",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74696181",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911920",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74695770",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911943",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74695851",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911928",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "186628200",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911946",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "186628226",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911953",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74718983",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016489",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74695800",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016502",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "181235951",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911931",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "186268866",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911948",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74692658",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911961",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74692569",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016483",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74693395",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911923",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74692798",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911914",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74692925",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911942",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74692895",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911915",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74693018",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023633",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74712306",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911950",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74710176",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016494",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74705385",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016500",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74717740",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911937",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74716115",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911938",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74716123",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911952",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74716131",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911910",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74711695",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911945",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74706985",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911916",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74708414",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016495",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74705466",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016493",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74704958",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911954",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74720970",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023635",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74716700",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016491",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74697595",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023632",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74709305",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023636",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "183872541",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911956",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74705334",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060509090",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74697382",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023630",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74697277",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016501",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "179061623",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016521",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74719483",
+    "ALTO DO CRISTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332833",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74699628",
+    "ALTO DO CRISTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016512",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74708341",
+    "ALTO DO CRISTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016522",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74720058",
+    "ALTO DO CRISTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060938872",
+    "43 - VAZAMENTO DE AGUA · 2 - VAZAMENTO NO RAMAL",
+    "188610847",
+    "ALTO DO CRISTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112745",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74714147",
+    "ALTO DO CRISTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016517",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74714147",
+    "ALTO DO CRISTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332836",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74716468",
+    "ALTO DO CRISTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060780521",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74714996",
+    "BELA VISTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016516",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74713469",
+    "BELA VISTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016525",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "183642864",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016528",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "185794823",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909476",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74705512",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016511",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74706950",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016513",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74710346",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909464",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74713698",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016518",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74717006",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016507",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74702157",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016509",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74706055",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016527",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184795699",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060780520",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74705601",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016519",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74718738",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016523",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "181570726",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016515",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74713183",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016506",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74691503",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016508",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74705920",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016524",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "183328663",
+    "POV PALMEIRAS",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016526",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184358574",
+    "POV PALMEIRAS",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016510",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74706209",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016514",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74712225",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016520",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74719068",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016552",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184094054",
+    "BARRAGEM",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016530",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74714732",
+    "BARRAGEM",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909461",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74713663",
+    "BARRAGEM",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016529",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74709330",
+    "BARRAGEM",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113275",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74709070",
+    "BARRAGEM",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332837",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74713361",
+    "BARRAGEM",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060509091",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74713353",
+    "BARRAGEM",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332838",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74718100",
+    "BARRAGEM",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016540",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "179330217",
+    "BARRAGEM",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332840",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74721038",
+    "BARRAGEM",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060780522",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74713280",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016535",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74720236",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016532",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74716344",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016538",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "177760834",
+    "CIDADE ALTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112749",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "179081861",
+    "CIDADE ALTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909475",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
     "187381445",
+    "CIDADE ALTA",
     "",
-    ""
+    "São Desidério"
    ],
    [
+    "1061016537",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "177603208",
+    "CIDADE ALTA",
     "",
-    "ENTREGA DE CONTAS",
-    "178521680",
-    "",
-    ""
+    "São Desidério"
    ],
    [
+    "1060113271",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74720678",
+    "CIDADE ALTA",
     "",
-    "ENTREGA DE CONTAS",
-    "188142053",
-    "",
-    ""
+    "São Desidério"
    ],
    [
+    "1060113278",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "178475858",
+    "CIDADE ALTA",
     "",
-    "ENTREGA DE CONTAS",
-    "180815830",
-    "",
-    ""
+    "São Desidério"
    ],
    [
+    "1060332842",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "179092162",
+    "CIDADE ALTA",
     "",
-    "ENTREGA DE CONTAS",
-    "181480565",
-    "",
-    ""
+    "São Desidério"
    ],
    [
+    "1061016562",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189426136",
+    "CIDADE ALTA",
     "",
-    "ENTREGA DE CONTAS",
-    "177726857",
-    "",
-    ""
+    "São Desidério"
    ],
    [
+    "1061016541",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "179729241",
+    "CIDADE ALTA",
     "",
-    "ENTREGA DE CONTAS",
-    "188737588",
-    "",
-    ""
+    "São Desidério"
    ],
    [
+    "1060113267",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "179133411",
+    "LOT CIDADE NOVA",
     "",
-    "ENTREGA DE CONTAS",
-    "189303298",
-    "",
-    ""
+    "São Desidério"
    ],
    [
+    "1061016547",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "181269082",
+    "LOT CIDADE NOVA",
     "",
-    "ENTREGA DE CONTAS",
-    "74716565",
-    "",
-    ""
+    "São Desidério"
    ],
    [
+    "1060112762",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "187988447",
+    "LOT CIDADE NOVA",
     "",
-    "ENTREGA DE CONTAS",
-    "189548649",
+    "São Desidério"
+   ],
+   [
+    "1060112754",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "178410161",
+    "LOT CIDADE NOVA",
     "",
-    ""
+    "São Desidério"
+   ],
+   [
+    "1060113279",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74717308",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016563",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189619880",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113270",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74719335",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023639",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "181235846",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016553",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184094224",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016548",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "181660830",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023637",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74715437",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023638",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74720597",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060984536",
+    "38 - RESTABELEC DE ABASTEC DE AGUA · 5 - RESTABELECIMENTO DE LIG INATIVA",
+    "189426276",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016555",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184380480",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016539",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "178475807",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016554",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184359201",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016560",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "188421424",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112759",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "179219324",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113274",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74716646",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909467",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "178556581",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016543",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "180275356",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016533",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74717189",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060926671",
+    "38 - RESTABELEC DE ABASTEC DE AGUA · 1 - RELIGACAO NORMAL",
+    "189731508",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016534",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74717880",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016545",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "180533800",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016549",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "182197948",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023640",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "188752820",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060937214",
+    "21 - LIGACAO DE AGUA · 1 - LIGACAO NOVA DE AGUA",
+    "",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016550",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "182982068",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016531",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74716328",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113273",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74718339",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112746",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "187061009",
+    "PONTE DE TERRA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112752",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "187061017",
+    "PONTE DE TERRA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060780523",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "185995047",
+    "PONTE DE TERRA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332841",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "178204293",
+    "PONTE DE TERRA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112761",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "177950005",
+    "PONTE DE TERRA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113276",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "181818728",
+    "PONTE DE TERRA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016536",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "177587831",
+    "PONTE DE TERRA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060921932",
+    "45 - VERIFICACAO DE FALTA DE AGUA · 1 - FALTA DE AGUA NO IMOVEL",
+    "178441716",
+    "PONTE DE TERRA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061028395",
+    "45 - VERIFICACAO DE FALTA DE AGUA · 1 - FALTA DE AGUA NO IMOVEL",
+    "177594021",
+    "PONTE DE TERRA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016542",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "180119176",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016551",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "182982122",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060945053",
+    "27 - MANUTENCAO DE RAMAL DE AGUA · 2 - LEVANTAMENTO OU REBAIXAMENTO RAMAL AGUA",
+    "180533410",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016556",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184789885",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954375",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "186433557",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060985257",
+    "38 - RESTABELEC DE ABASTEC DE AGUA · 5 - RESTABELECIMENTO DE LIG INATIVA",
+    "185481566",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016557",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "185136290",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954371",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "182767973",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016544",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "180325159",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016558",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "185699588",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060529725",
+    "26 - MANUTENCAO DE HIDROMETRO · 8 - TRANSFERENCIA DE HIDROMETRO",
+    "188993010",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016546",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "180750410",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332843",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "181207214",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016559",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "186002424",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016561",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189371366",
+    "PORTO RICO",
+    "",
+    "São Desidério"
    ]
   ]
  },
@@ -5416,6 +10892,2926 @@
     "VILA ANGICO",
     "",
     "Angico"
+   ]
+  ]
+ },
+ "francisco": {
+  "data": "15/12/2026",
+  "turno": "Dia",
+  "loc": "São Desidério",
+  "encerrar": true,
+  "itens": [
+   [
+    "1061016436",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "179729381",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023625",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74699814",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023624",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74693794",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016410",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74694405",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016431",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74719360",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016432",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74720198",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016435",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "178947750",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016443",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184493293",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016441",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "182926575",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016412",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74699849",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016411",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74694723",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023626",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "181269511",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016419",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74705431",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112719",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "182340023",
+    "CIDADE SANTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332796",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "182340155",
+    "CIDADE SANTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332797",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "188024956",
+    "CIDADE SANTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954328",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "183391632",
+    "CIDADE SANTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113253",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "182339882",
+    "CIDADE SANTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016439",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "182342190",
+    "CIDADE SANTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059800220",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "187381852",
+    "CIDADE SANTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016445",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "187061025",
+    "CIDADE SANTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016440",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "182646181",
+    "CIDADE SANTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954330",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "188288120",
+    "CIDADE SANTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016447",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "188192212",
+    "CIDADE SANTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113244",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "181717743",
+    "CIDADE SANTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332798",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "188633308",
+    "FELISBERTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059800219",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74719980",
+    "FELISBERTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112722",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74720937",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332788",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74707027",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112723",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "177950790",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016433",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "177909978",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909455",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74716832",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113250",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74712381",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113248",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "181878976",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060555419",
+    "26 - MANUTENCAO DE HIDROMETRO · 8 - TRANSFERENCIA DE HIDROMETRO",
+    "74715739",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909459",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74715739",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113251",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "181818590",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909454",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "182023842",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016420",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74705997",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059800218",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74708880",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016429",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74717952",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112718",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74711997",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332789",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74707710",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954322",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74714503",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954318",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74711083",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016426",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74710150",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016422",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74706454",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060764564",
+    "36 - RECLAMACAO · 4 - CONSUMO - REVISAO DE CONTA",
+    "74702424",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016413",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74702084",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016416",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74703170",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954320",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74712101",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954326",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74719270",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332792",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74712080",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909474",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "183386078",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016430",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74718762",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332786",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74703595",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332799",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189082666",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113245",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74713701",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332793",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74718215",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332787",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74704028",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909470",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74703536",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332790",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74708970",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112716",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74707639",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016424",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74707736",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016434",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "178927368",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016428",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74714805",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954317",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74704079",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016444",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "186433115",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016446",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "187988480",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954324",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74716778",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332791",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74710478",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113247",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "181818876",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016448",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "188785809",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332795",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "181817403",
+    "VAQUEJADA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016437",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "181268825",
+    "VAQUEJADA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016438",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "181817977",
+    "VAQUEJADA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016421",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74706306",
+    "VILA DO PADRE",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016425",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74708759",
+    "VILA DO PADRE",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016418",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74705270",
+    "VILA DO PADRE",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016423",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74707418",
+    "VILA DO PADRE",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016414",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74702211",
+    "VILA DO PADRE",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016427",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74711644",
+    "VILA DO PADRE",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016442",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "183599748",
+    "VILA DO PADRE",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016417",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74703803",
+    "VILA DO PADRE",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016415",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74702319",
+    "VILA DO PADRE",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954335",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74709038",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954338",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74714457",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112724",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74714457",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016464",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74718010",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016462",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74717529",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016465",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74718576",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113263",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "178476706",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112731",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74714392",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112728",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74710940",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016479",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189681462",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112726",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74708996",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332802",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74708988",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016458",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74710370",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954336",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74709879",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332810",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184284520",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332811",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184284570",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954340",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74716409",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332807",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "183396014",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954344",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184795656",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016473",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "183099427",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909466",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74714171",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332803",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74717146",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060544919",
+    "21 - LIGACAO DE AGUA · 1 - LIGACAO NOVA DE AGUA",
+    "",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909469",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74716611",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016467",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74719629",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332815",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189683309",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112727",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74708864",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016474",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "183386299",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332814",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189021950",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909473",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "188123610",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059800221",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74710990",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332806",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "181661411",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016476",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184243530",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113257",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74711458",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060509089",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74715011",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016461",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74717430",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016459",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74716140",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332812",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "186089031",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954337",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74710133",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332805",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "181480590",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016471",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "181890747",
+    "APARECIDA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113260",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74693476",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016457",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74710303",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016475",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "183973828",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023627",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74694260",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060681224",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74703811",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016468",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "179330837",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016466",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74718908",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112725",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74715917",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016452",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74698559",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060540792",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74698281",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016478",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189153440",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016454",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74702335",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016451",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74698419",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016460",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74716751",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112729",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74711768",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113262",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74719840",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016450",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74696840",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016449",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74696505",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016477",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "185793304",
+    "CIDADE SANTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954332",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74703420",
+    "FELISBERTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909458",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74700340",
+    "FELISBERTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016455",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74708147",
+    "FELISBERTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016453",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74700227",
+    "FELISBERTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016472",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "182294560",
+    "FELISBERTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332801",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74700324",
+    "FELISBERTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954333",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74703439",
+    "FELISBERTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016470",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "181269120",
+    "JUAZEIRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023628",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "187690910",
+    "ROCADO VELHO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113254",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "181818060",
+    "ROCADO VELHO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909460",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74714520",
+    "ROCADO VELHO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909472",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74718622",
+    "ROCADO VELHO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909457",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "183518063",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909462",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "188143505",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332808",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "183664337",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016480",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189731346",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060928723",
+    "38 - RESTABELEC DE ABASTEC DE AGUA · 1 - RELIGACAO NORMAL",
+    "185699413",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016456",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74708937",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332813",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "186649452",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016469",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "181267764",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113261",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74708961",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909477",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74690353",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060951858",
+    "36 - RECLAMACAO · 4 - CONSUMO - REVISAO DE CONTA",
+    "74690639",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023629",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74690515",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911949",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74694049",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016484",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74694596",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016482",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74692380",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023634",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74713515",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016497",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74714252",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911930",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74690841",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911932",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74690876",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911957",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74691112",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023631",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74705407",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911933",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "187410070",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016505",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "186947909",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911922",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "182583260",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911934",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74691007",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911947",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74691066",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911912",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74690833",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911941",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74690787",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016481",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74691082",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911918",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "187410054",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909456",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "183696077",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911917",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74715003",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016492",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74697986",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016499",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74716018",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016498",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74714953",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911927",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "184493285",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060780518",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74704486",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911955",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74704346",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909463",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74704443",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911958",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74691716",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911936",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74704001",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060681225",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74717359",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911960",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74692062",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911911",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74708830",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911919",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74691910",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911924",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74694120",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909465",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74692372",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909471",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74708295",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016503",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "183391500",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016487",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74695533",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016504",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "185191509",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016485",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74694839",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060716024",
+    "36 - RECLAMACAO · 4 - CONSUMO - REVISAO DE CONTA",
+    "74695169",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016486",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74695215",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911921",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74712063",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911935",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74695541",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060780519",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74716263",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911925",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74713396",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911944",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74696114",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016496",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74709470",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016488",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74695797",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911939",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "183340639",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016490",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74696181",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911920",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74695770",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911943",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74695851",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911928",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "186628200",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911946",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "186628226",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911953",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74718983",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016489",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74695800",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016502",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "181235951",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911931",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "186268866",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911948",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74692658",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911961",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74692569",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016483",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74693395",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911923",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74692798",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911914",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74692925",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911942",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74692895",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911915",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74693018",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023633",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74712306",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911950",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74710176",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016494",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74705385",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016500",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74717740",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911937",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74716115",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911938",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74716123",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911952",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74716131",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911910",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74711695",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911945",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74706985",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911916",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74708414",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016495",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74705466",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016493",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74704958",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911954",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74720970",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023635",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74716700",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016491",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74697595",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023632",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74709305",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023636",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "183872541",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060911956",
+    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
+    "74705334",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060509090",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74697382",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023630",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74697277",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016501",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "179061623",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016521",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74719483",
+    "ALTO DO CRISTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332833",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74699628",
+    "ALTO DO CRISTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016512",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74708341",
+    "ALTO DO CRISTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016522",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74720058",
+    "ALTO DO CRISTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060938872",
+    "43 - VAZAMENTO DE AGUA · 2 - VAZAMENTO NO RAMAL",
+    "188610847",
+    "ALTO DO CRISTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112745",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74714147",
+    "ALTO DO CRISTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016517",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74714147",
+    "ALTO DO CRISTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332836",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74716468",
+    "ALTO DO CRISTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060780521",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74714996",
+    "BELA VISTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016516",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74713469",
+    "BELA VISTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016525",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "183642864",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016528",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "185794823",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909476",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74705512",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016511",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74706950",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016513",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74710346",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909464",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74713698",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016518",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74717006",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016507",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74702157",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016509",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74706055",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016527",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184795699",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060780520",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74705601",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016519",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74718738",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016523",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "181570726",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016515",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74713183",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016506",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74691503",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016508",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74705920",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016524",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "183328663",
+    "POV PALMEIRAS",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016526",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184358574",
+    "POV PALMEIRAS",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016510",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74706209",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016514",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74712225",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016520",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74719068",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016552",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184094054",
+    "BARRAGEM",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016530",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74714732",
+    "BARRAGEM",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909461",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "74713663",
+    "BARRAGEM",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016529",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74709330",
+    "BARRAGEM",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113275",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74709070",
+    "BARRAGEM",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332837",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74713361",
+    "BARRAGEM",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060509091",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74713353",
+    "BARRAGEM",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332838",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74718100",
+    "BARRAGEM",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016540",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "179330217",
+    "BARRAGEM",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332840",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74721038",
+    "BARRAGEM",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060780522",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74713280",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016535",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74720236",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016532",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74716344",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016538",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "177760834",
+    "CIDADE ALTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112749",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "179081861",
+    "CIDADE ALTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909475",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "187381445",
+    "CIDADE ALTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016537",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "177603208",
+    "CIDADE ALTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113271",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74720678",
+    "CIDADE ALTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113278",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "178475858",
+    "CIDADE ALTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332842",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "179092162",
+    "CIDADE ALTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016562",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189426136",
+    "CIDADE ALTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016541",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "179729241",
+    "CIDADE ALTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113267",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "179133411",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016547",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "181269082",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112762",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "187988447",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112754",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "178410161",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113279",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74717308",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016563",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189619880",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113270",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74719335",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023639",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "181235846",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016553",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184094224",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016548",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "181660830",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023637",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74715437",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023638",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "74720597",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060984536",
+    "38 - RESTABELEC DE ABASTEC DE AGUA · 5 - RESTABELECIMENTO DE LIG INATIVA",
+    "189426276",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016555",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184380480",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016539",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "178475807",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016554",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184359201",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016560",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "188421424",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112759",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "179219324",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113274",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74716646",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060909467",
+    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
+    "178556581",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016543",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "180275356",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016533",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74717189",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060926671",
+    "38 - RESTABELEC DE ABASTEC DE AGUA · 1 - RELIGACAO NORMAL",
+    "189731508",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016534",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74717880",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016545",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "180533800",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016549",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "182197948",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061023640",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "188752820",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060937214",
+    "21 - LIGACAO DE AGUA · 1 - LIGACAO NOVA DE AGUA",
+    "",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016550",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "182982068",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016531",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "74716328",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113273",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "74718339",
+    "LOT CIDADE NOVA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112746",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "187061009",
+    "PONTE DE TERRA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112752",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "187061017",
+    "PONTE DE TERRA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060780523",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "185995047",
+    "PONTE DE TERRA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332841",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "178204293",
+    "PONTE DE TERRA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060112761",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "177950005",
+    "PONTE DE TERRA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060113276",
+    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
+    "181818728",
+    "PONTE DE TERRA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016536",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "177587831",
+    "PONTE DE TERRA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060921932",
+    "45 - VERIFICACAO DE FALTA DE AGUA · 1 - FALTA DE AGUA NO IMOVEL",
+    "178441716",
+    "PONTE DE TERRA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061028395",
+    "45 - VERIFICACAO DE FALTA DE AGUA · 1 - FALTA DE AGUA NO IMOVEL",
+    "177594021",
+    "PONTE DE TERRA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016542",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "180119176",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016551",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "182982122",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060945053",
+    "27 - MANUTENCAO DE RAMAL DE AGUA · 2 - LEVANTAMENTO OU REBAIXAMENTO RAMAL AGUA",
+    "180533410",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016556",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184789885",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954375",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "186433557",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060985257",
+    "38 - RESTABELEC DE ABASTEC DE AGUA · 5 - RESTABELECIMENTO DE LIG INATIVA",
+    "185481566",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016557",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "185136290",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1059954371",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "182767973",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016544",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "180325159",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016558",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "185699588",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060529725",
+    "26 - MANUTENCAO DE HIDROMETRO · 8 - TRANSFERENCIA DE HIDROMETRO",
+    "188993010",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016546",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "180750410",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060332843",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "181207214",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016559",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "186002424",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061016561",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189371366",
+    "PORTO RICO",
+    "",
+    "São Desidério"
    ]
   ]
  }
