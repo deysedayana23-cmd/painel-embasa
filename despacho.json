@@ -364,43 +364,11 @@
   ]
  },
  "isaque": {
-  "data": "14/12/2026",
+  "data": "15/12/2026",
   "turno": "Dia",
   "encerrar": true,
   "loc": "Catolândia",
   "itens": [
-   [
-    "1059494568",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "163081050",
-    "ZONA RURAL",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1059602658",
-    "21 - LIGACAO DE AGUA · 1 - LIGACAO NOVA DE AGUA",
-    "",
-    "CENTRO",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060112196",
-    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
-    "163074844",
-    "SANTANA II",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060112866",
-    "26 - MANUTENCAO DE HIDROMETRO · 2 - INSTALACAO DE HIDROMETRO",
-    "163073775",
-    "CENTRO",
-    "",
-    "Catolândia"
-   ],
    [
     "1060245554",
     "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
@@ -414,14 +382,6 @@
     "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
     "163079498",
     "ZONA RURAL",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060332971",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "163074801",
-    "CENTRO",
     "",
     "Catolândia"
    ],
@@ -453,14 +413,6 @@
     "1060332980",
     "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
     "181126958",
-    "CENTRO",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060332981",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "181689030",
     "CENTRO",
     "",
     "Catolândia"
@@ -506,33 +458,9 @@
     "Catolândia"
    ],
    [
-    "1060909683",
-    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
-    "163074895",
-    "CENTRO",
-    "",
-    "Catolândia"
-   ],
-   [
     "1060911722",
     "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
     "163074860",
-    "CENTRO",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060644792",
-    "38 - RESTABELEC DE ABASTEC DE AGUA · 5 - RESTABELECIMENTO DE LIG INATIVA",
-    "182891453",
-    "CENTRO",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060911717",
-    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
-    "182891453",
     "CENTRO",
     "",
     "Catolândia"
@@ -578,25 +506,9 @@
     "Catolândia"
    ],
    [
-    "1060909681",
-    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
-    "163078033",
-    "CENTRO",
-    "",
-    "Catolândia"
-   ],
-   [
     "1060911752",
     "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
     "163075310",
-    "CENTRO",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060619320",
-    "36 - RECLAMACAO · 4 - CONSUMO - REVISAO DE CONTA",
-    "163073520",
     "CENTRO",
     "",
     "Catolândia"
@@ -629,14 +541,6 @@
     "1060911740",
     "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
     "163082391",
-    "CENTRO",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060857671",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "163072973",
     "CENTRO",
     "",
     "Catolândia"
@@ -690,14 +594,6 @@
     "Catolândia"
    ],
    [
-    "1060897427",
-    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
-    "163073732",
-    "CENTRO",
-    "",
-    "Catolândia"
-   ],
-   [
     "1060911726",
     "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
     "163073635",
@@ -710,102 +606,6 @@
     "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
     "163073856",
     "CENTRO",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060911724",
-    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
-    "163078904",
-    "CENTRO",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060911750",
-    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
-    "163073511",
-    "CENTRO",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060909682",
-    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
-    "163078068",
-    "CENTRO",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060911745",
-    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
-    "163073600",
-    "CENTRO",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060911751",
-    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
-    "163073716",
-    "CENTRO",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060911758",
-    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
-    "178448516",
-    "LOT SANTANA",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060909684",
-    "57 - ANALISE ANORMALIDADE LEIT/CONS · 2 - REVISAO DE LEITURA",
-    "163074666",
-    "LOT SANTANA",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060911748",
-    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
-    "177241101",
-    "LOT SANTANA",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060911749",
-    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
-    "182851222",
-    "LOT STA HELENA",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060911738",
-    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
-    "163079382",
-    "POV BOQUEIRAO",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060911718",
-    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
-    "183328620",
-    "POV CABECEIRA",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060911741",
-    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
-    "179614673",
-    "POV CABECEIRA",
     "",
     "Catolândia"
    ],
@@ -826,73 +626,9 @@
     "Catolândia"
    ],
    [
-    "1060911732",
-    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
-    "163075158",
-    "SANTANA II",
-    "",
-    "Catolândia"
-   ],
-   [
     "1060857672",
     "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
     "163079480",
-    "ZONA RURAL",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060911719",
-    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
-    "163079447",
-    "ZONA RURAL",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060911753",
-    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
-    "163079188",
-    "ZONA RURAL",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060911754",
-    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
-    "163079196",
-    "ZONA RURAL",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060911755",
-    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
-    "163079404",
-    "ZONA RURAL",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060911747",
-    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
-    "163080844",
-    "ZONA RURAL",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060911730",
-    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
-    "163079145",
-    "ZONA RURAL",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060911734",
-    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
-    "163081611",
     "ZONA RURAL",
     "",
     "Catolândia"
@@ -906,17 +642,169 @@
     "Catolândia"
    ],
    [
-    "1060911756",
-    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
-    "163081093",
+    "1061016631",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "163075433",
+    "CENTRO",
+    "",
+    "Catolândia"
+   ],
+   [
+    "1061016640",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "177949961",
+    "CENTRO",
+    "",
+    "Catolândia"
+   ],
+   [
+    "1061016635",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "163082022",
+    "CENTRO",
+    "",
+    "Catolândia"
+   ],
+   [
+    "1061023735",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "163074801",
+    "CENTRO",
+    "",
+    "Catolândia"
+   ],
+   [
+    "1061016641",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "182982408",
+    "CENTRO",
+    "",
+    "Catolândia"
+   ],
+   [
+    "1061016634",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "163081956",
+    "CENTRO",
+    "",
+    "Catolândia"
+   ],
+   [
+    "1061016638",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "177364955",
+    "CENTRO",
+    "",
+    "Catolândia"
+   ],
+   [
+    "1061016628",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "163072884",
+    "CENTRO",
+    "",
+    "Catolândia"
+   ],
+   [
+    "1061016633",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "163081077",
+    "CENTRO",
+    "",
+    "Catolândia"
+   ],
+   [
+    "1061016642",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "185136257",
+    "CENTRO",
+    "",
+    "Catolândia"
+   ],
+   [
+    "1061016632",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "163078998",
+    "LOT SANTANA",
+    "",
+    "Catolândia"
+   ],
+   [
+    "1061016637",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "163082502",
+    "LOT SANTANA",
+    "",
+    "Catolândia"
+   ],
+   [
+    "1061016639",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "177405708",
+    "POV CABECEIRA",
+    "",
+    "Catolândia"
+   ],
+   [
+    "1061016629",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "163074976",
+    "SANTANA II",
+    "",
+    "Catolândia"
+   ],
+   [
+    "1061016627",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "163072639",
+    "SANTANA II",
+    "",
+    "Catolândia"
+   ],
+   [
+    "1061016636",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "163082367",
+    "SANTANA II",
+    "",
+    "Catolândia"
+   ],
+   [
+    "1061016630",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "163075409",
+    "SANTANA II",
+    "",
+    "Catolândia"
+   ],
+   [
+    "1061023736",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "163081050",
     "ZONA RURAL",
     "",
     "Catolândia"
    ],
    [
-    "1060911737",
-    "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
-    "163079323",
+    "1061016643",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "163079218",
+    "ZONA RURAL",
+    "",
+    "Catolândia"
+   ],
+   [
+    "1061016645",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "163079331",
+    "ZONA RURAL",
+    "",
+    "Catolândia"
+   ],
+   [
+    "1061016644",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "163079226",
     "ZONA RURAL",
     "",
     "Catolândia"
@@ -924,7 +812,7 @@
   ]
  },
  "genildo": {
-  "data": "14/12/2026",
+  "data": "15/12/2026",
   "turno": "Dia",
   "encerrar": true,
   "loc": "Catolândia",
@@ -936,30 +824,6 @@
     "POV FUNIL",
     "",
     "Catolândia"
-   ],
-   [
-    "1058476374",
-    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
-    "163080160",
-    "AGUA B ARLINDO",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1058828081",
-    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
-    "180067362",
-    "JOAO RODRIGUES",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1058828088",
-    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
-    "163081131",
-    "CENTRO",
-    "",
-    "Mozondó"
    ],
    [
     "1059954393",
@@ -1010,25 +874,9 @@
     "Catolândia"
    ],
    [
-    "1060332991",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "163075891",
-    "POV CAPIVARA",
-    "",
-    "Catolândia"
-   ],
-   [
     "1060333001",
     "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
     "163076944",
-    "CENTRO",
-    "",
-    "Mozondó"
-   ],
-   [
-    "1060333002",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "163077525",
     "CENTRO",
     "",
     "Mozondó"
@@ -1042,26 +890,10 @@
     "Mozondó"
    ],
    [
-    "1060333005",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "185613276",
-    "CENTRO",
-    "",
-    "Mozondó"
-   ],
-   [
     "1060509094",
     "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
     "163077460",
     "POV TAMANDUA",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060509097",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "163080348",
-    "POV CAPIVARA",
     "",
     "Catolândia"
    ],
@@ -1085,14 +917,6 @@
     "1060509101",
     "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
     "163076863",
-    "CENTRO",
-    "",
-    "Mozondó"
-   ],
-   [
-    "1060857703",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "188755055",
     "CENTRO",
     "",
     "Mozondó"
@@ -1210,14 +1034,6 @@
     "Buriti Cortado"
    ],
    [
-    "1060868941",
-    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
-    "78443016",
-    "CENTRO",
-    "",
-    "Buriti Cortado"
-   ],
-   [
     "1060911776",
     "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
     "179347667",
@@ -1285,14 +1101,6 @@
     "1060911821",
     "74 - REV PERDA APARENTE · 1 - PERDA APARENTE INATIVA",
     "163082928",
-    "CENTRO",
-    "",
-    "Mozondó"
-   ],
-   [
-    "1060777971",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "185259804",
     "CENTRO",
     "",
     "Mozondó"
@@ -1404,14 +1212,6 @@
    [
     "1060918234",
     "37 - RECOMPOSICAO DE PAVIMENTO · 1 - RECOMPOSICAO DE PAVIMENTO - AGUA",
-    "163077266",
-    "CENTRO",
-    "",
-    "Mozondó"
-   ],
-   [
-    "1060921789",
-    "43 - VAZAMENTO DE AGUA · 3 - VAZAMENTO NO HIDROMETRO",
     "163077266",
     "CENTRO",
     "",
@@ -1602,54 +1402,6 @@
     "Mozondó"
    ],
    [
-    "1060868940",
-    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
-    "163081530",
-    "POV AREIAO",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060857674",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "163076057",
-    "POV FUNIL",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060857675",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "163076146",
-    "POV FUNIL",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060857678",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "163081174",
-    "POV FUNIL",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060857676",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "163080240",
-    "POV FUNIL",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060857679",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "163083002",
-    "POV FUNIL",
-    "",
-    "Catolândia"
-   ],
-   [
     "1060857680",
     "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
     "178447021",
@@ -1706,54 +1458,6 @@
     "Catolândia"
    ],
    [
-    "1060857694",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "184094348",
-    "POV CAPIVARA",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060857692",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "182518116",
-    "POV CAPIVARA",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060857686",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "163075727",
-    "POV CAPIVARA",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060857689",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "163075980",
-    "POV CAPIVARA",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060857688",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "163075930",
-    "POV CAPIVARA",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060857693",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "183386558",
-    "POV CAPIVARA",
-    "",
-    "Catolândia"
-   ],
-   [
     "1060857695",
     "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
     "189395338",
@@ -1762,9 +1466,81 @@
     "Catolândia"
    ],
    [
-    "1060857691",
+    "1061016663",
     "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "181876132",
+    "184206138",
+    "CENTRO",
+    "",
+    "Buriti Cortado"
+   ],
+   [
+    "1061016662",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "163078610",
+    "CENTRO",
+    "",
+    "Buriti Cortado"
+   ],
+   [
+    "1061016661",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "163078483",
+    "CENTRO",
+    "",
+    "Buriti Cortado"
+   ],
+   [
+    "1061016646",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "163077649",
+    "POV BOQUEIRAO",
+    "",
+    "Catolândia"
+   ],
+   [
+    "1061016647",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184795834",
+    "POV CABECEIRA",
+    "",
+    "Catolândia"
+   ],
+   [
+    "1061016649",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "163081522",
+    "JOAO RODRIGUES",
+    "",
+    "Catolândia"
+   ],
+   [
+    "1061016648",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "163081107",
+    "JOAO RODRIGUES",
+    "",
+    "Catolândia"
+   ],
+   [
+    "1061016650",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184135338",
+    "LAGOA DO SIMAO",
+    "",
+    "Catolândia"
+   ],
+   [
+    "1061016652",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "163075840",
+    "POV CAPIVARA",
+    "",
+    "Catolândia"
+   ],
+   [
+    "1061016655",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "163079803",
     "POV CAPIVARA",
     "",
     "Catolândia"
@@ -1772,31 +1548,15 @@
   ]
  },
  "ivo": {
-  "data": "14/12/2026",
+  "data": "15/12/2026",
   "turno": "Dia",
   "encerrar": true,
   "loc": "Baianópolis",
   "itens": [
    [
-    "1060245559",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "163077819",
-    "POV SAO MARCOS",
-    "",
-    "Catolândia"
-   ],
-   [
     "1060245560",
     "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
     "163077924",
-    "POV SAO MARCOS",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060245561",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "163078114",
     "POV SAO MARCOS",
     "",
     "Catolândia"
@@ -1818,106 +1578,10 @@
     "Catolândia"
    ],
    [
-    "1060112765",
-    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
-    "78431654",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060112775",
-    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
-    "78431212",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
     "1060112777",
     "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
     "78431530",
     "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060112778",
-    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
-    "78440912",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060112781",
-    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
-    "180351117",
-    "VITORIA",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060157595",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78431883",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060157596",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78432936",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060157598",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78434335",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060157599",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78434408",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060157601",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78437024",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060245539",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78433541",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060245540",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78435781",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060245545",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78439027",
-    "VITORIA",
     "",
     "Baianópolis"
    ],
@@ -2002,14 +1666,6 @@
     "Baianópolis"
    ],
    [
-    "1060332860",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78431727",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
     "1060332862",
     "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
     "78432057",
@@ -2018,89 +1674,9 @@
     "Baianópolis"
    ],
    [
-    "1060332863",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78432197",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060332864",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78432219",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060332865",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78432367",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
     "1060332868",
     "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
     "78433126",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060332869",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78433193",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060332870",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78433550",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060332872",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78434785",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060332873",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78434882",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060332874",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78434890",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060332875",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78435099",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060332876",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78435242",
     "CENTRO",
     "",
     "Baianópolis"
@@ -2122,14 +1698,6 @@
     "Baianópolis"
    ],
    [
-    "1060332882",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78436273",
-    "MARIO BORGES",
-    "",
-    "Baianópolis"
-   ],
-   [
     "1060332883",
     "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
     "78436311",
@@ -2141,22 +1709,6 @@
     "1060332884",
     "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
     "78436583",
-    "MARIO BORGES",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060332885",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78436621",
-    "MARIO BORGES",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060332887",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78437121",
     "MARIO BORGES",
     "",
     "Baianópolis"
@@ -3229,6 +2781,582 @@
     "1060857699",
     "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
     "180271091",
+    "PASSAGEM PEDRA",
+    "",
+    "Catolândia"
+   ],
+   [
+    "1061016599",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "178445291",
+    "BENEDITO GOMES",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016609",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "187910944",
+    "BENEDITO GOMES",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016615",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189734205",
+    "BENEDITO GOMES",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016568",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78432707",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016570",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78433118",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016571",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78433177",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061023651",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "78433193",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016566",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78432227",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016588",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78437385",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016608",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "187797080",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016574",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78433592",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016567",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78432421",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016592",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78438217",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016586",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78437342",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061023654",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "78435781",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016564",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78431271",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016565",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78431905",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016611",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "188737979",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016576",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78434610",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016577",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78434637",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016582",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78435730",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016587",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78437377",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016583",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78435870",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016610",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "188204024",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016614",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189734175",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016602",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "182670198",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016600",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "179076647",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016575",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78434440",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061023652",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "78434335",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016578",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78435102",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061023653",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "78435099",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016579",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78435129",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016580",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78435404",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016594",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78438756",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016573",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78433444",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016572",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78433436",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016593",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78438322",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016590",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78437636",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061023656",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "78437024",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016601",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "180698800",
+    "MARIO BORGES",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016607",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "185909280",
+    "MARIO BORGES",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016591",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78437814",
+    "MARIO BORGES",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061023655",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "78436273",
+    "MARIO BORGES",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016585",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78436931",
+    "MARIO BORGES",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016581",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78435579",
+    "MARIO BORGES",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016612",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189703857",
+    "MARIO BORGES",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016584",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78436613",
+    "MARIO BORGES",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016589",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78437539",
+    "MARIO BORGES",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016606",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "185257305",
+    "MARIO BORGES",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016604",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "183650964",
+    "SOSSEGO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016616",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189800925",
+    "SOSSEGO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016595",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78439680",
+    "VITORIA",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016605",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184930340",
+    "VITORIA",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016598",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "178012386",
+    "VITORIA",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016613",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189704098",
+    "VITORIA",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016596",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78440653",
+    "VITORIA",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061023657",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "78439027",
+    "VITORIA",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016597",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78442982",
+    "VITORIA",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016623",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184653002",
+    "ALTO BELA VISTA",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016617",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78442028",
+    "ALTO BELA VISTA",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016620",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "177993910",
+    "ALTO BELA VISTA",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016624",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184930430",
+    "ALTO BELA VISTA",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016619",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78442737",
+    "ALTO BELA VISTA",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016618",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78442605",
+    "ALTO BELA VISTA",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016622",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184474388",
+    "IPANEMA",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016625",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189731907",
+    "IPANEMA",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016626",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189801093",
+    "IPANEMA",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016621",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "182341070",
+    "IPANEMA",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016657",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "163078157",
+    "POV SAO MARCOS",
+    "",
+    "Catolândia"
+   ],
+   [
+    "1061016658",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "163079927",
+    "POV SAO MARCOS",
+    "",
+    "Catolândia"
+   ],
+   [
+    "1061016659",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189395206",
+    "POV SAO MARCOS",
+    "",
+    "Catolândia"
+   ],
+   [
+    "1061016660",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "163083134",
     "PASSAGEM PEDRA",
     "",
     "Catolândia"
@@ -3236,31 +3364,15 @@
   ]
  },
  "janiogualberto": {
-  "data": "14/12/2026",
+  "data": "15/12/2026",
   "turno": "Dia",
   "encerrar": true,
   "loc": "Baianópolis",
   "itens": [
    [
-    "1060245559",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "163077819",
-    "POV SAO MARCOS",
-    "",
-    "Catolândia"
-   ],
-   [
     "1060245560",
     "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
     "163077924",
-    "POV SAO MARCOS",
-    "",
-    "Catolândia"
-   ],
-   [
-    "1060245561",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "163078114",
     "POV SAO MARCOS",
     "",
     "Catolândia"
@@ -3282,106 +3394,10 @@
     "Catolândia"
    ],
    [
-    "1060112765",
-    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
-    "78431654",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060112775",
-    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
-    "78431212",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
     "1060112777",
     "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
     "78431530",
     "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060112778",
-    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
-    "78440912",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060112781",
-    "26 - MANUTENCAO DE HIDROMETRO · 4 - SUBSTITUICAO DE HIDROMETRO",
-    "180351117",
-    "VITORIA",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060157595",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78431883",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060157596",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78432936",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060157598",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78434335",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060157599",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78434408",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060157601",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78437024",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060245539",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78433541",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060245540",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78435781",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060245545",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78439027",
-    "VITORIA",
     "",
     "Baianópolis"
    ],
@@ -3466,14 +3482,6 @@
     "Baianópolis"
    ],
    [
-    "1060332860",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78431727",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
     "1060332862",
     "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
     "78432057",
@@ -3482,89 +3490,9 @@
     "Baianópolis"
    ],
    [
-    "1060332863",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78432197",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060332864",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78432219",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060332865",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78432367",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
     "1060332868",
     "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
     "78433126",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060332869",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78433193",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060332870",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78433550",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060332872",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78434785",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060332873",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78434882",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060332874",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78434890",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060332875",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78435099",
-    "CENTRO",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060332876",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78435242",
     "CENTRO",
     "",
     "Baianópolis"
@@ -3586,14 +3514,6 @@
     "Baianópolis"
    ],
    [
-    "1060332882",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78436273",
-    "MARIO BORGES",
-    "",
-    "Baianópolis"
-   ],
-   [
     "1060332883",
     "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
     "78436311",
@@ -3605,22 +3525,6 @@
     "1060332884",
     "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
     "78436583",
-    "MARIO BORGES",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060332885",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78436621",
-    "MARIO BORGES",
-    "",
-    "Baianópolis"
-   ],
-   [
-    "1060332887",
-    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
-    "78437121",
     "MARIO BORGES",
     "",
     "Baianópolis"
@@ -4696,11 +4600,587 @@
     "PASSAGEM PEDRA",
     "",
     "Catolândia"
+   ],
+   [
+    "1061016599",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "178445291",
+    "BENEDITO GOMES",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016609",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "187910944",
+    "BENEDITO GOMES",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016615",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189734205",
+    "BENEDITO GOMES",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016568",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78432707",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016570",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78433118",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016571",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78433177",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061023651",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "78433193",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016566",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78432227",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016588",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78437385",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016608",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "187797080",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016574",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78433592",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016567",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78432421",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016592",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78438217",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016586",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78437342",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061023654",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "78435781",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016564",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78431271",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016565",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78431905",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016611",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "188737979",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016576",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78434610",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016577",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78434637",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016582",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78435730",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016587",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78437377",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016583",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78435870",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016610",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "188204024",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016614",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189734175",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016602",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "182670198",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016600",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "179076647",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016575",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78434440",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061023652",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "78434335",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016578",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78435102",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061023653",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "78435099",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016579",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78435129",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016580",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78435404",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016594",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78438756",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016573",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78433444",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016572",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78433436",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016593",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78438322",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016590",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78437636",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061023656",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "78437024",
+    "CENTRO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016601",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "180698800",
+    "MARIO BORGES",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016607",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "185909280",
+    "MARIO BORGES",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016591",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78437814",
+    "MARIO BORGES",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061023655",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "78436273",
+    "MARIO BORGES",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016585",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78436931",
+    "MARIO BORGES",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016581",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78435579",
+    "MARIO BORGES",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016612",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189703857",
+    "MARIO BORGES",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016584",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78436613",
+    "MARIO BORGES",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016589",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78437539",
+    "MARIO BORGES",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016606",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "185257305",
+    "MARIO BORGES",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016604",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "183650964",
+    "SOSSEGO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016616",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189800925",
+    "SOSSEGO",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016595",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78439680",
+    "VITORIA",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016605",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184930340",
+    "VITORIA",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016598",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "178012386",
+    "VITORIA",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016613",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189704098",
+    "VITORIA",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016596",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78440653",
+    "VITORIA",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061023657",
+    "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA",
+    "78439027",
+    "VITORIA",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016597",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78442982",
+    "VITORIA",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016623",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184653002",
+    "ALTO BELA VISTA",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016617",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78442028",
+    "ALTO BELA VISTA",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016620",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "177993910",
+    "ALTO BELA VISTA",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016624",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184930430",
+    "ALTO BELA VISTA",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016619",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78442737",
+    "ALTO BELA VISTA",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016618",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "78442605",
+    "ALTO BELA VISTA",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016622",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "184474388",
+    "IPANEMA",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016625",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189731907",
+    "IPANEMA",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016626",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189801093",
+    "IPANEMA",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016621",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "182341070",
+    "IPANEMA",
+    "",
+    "Baianópolis"
+   ],
+   [
+    "1061016657",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "163078157",
+    "POV SAO MARCOS",
+    "",
+    "Catolândia"
+   ],
+   [
+    "1061016658",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "163079927",
+    "POV SAO MARCOS",
+    "",
+    "Catolândia"
+   ],
+   [
+    "1061016659",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "189395206",
+    "POV SAO MARCOS",
+    "",
+    "Catolândia"
+   ],
+   [
+    "1061016660",
+    "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO",
+    "163083134",
+    "PASSAGEM PEDRA",
+    "",
+    "Catolândia"
    ]
   ]
  },
  "ramon": {
-  "data": "14/12/2026",
+  "data": "15/12/2026",
   "turno": "Dia",
   "encerrar": true,
   "loc": "Angico",
@@ -4820,7 +5300,7 @@
   ]
  },
  "renato": {
-  "data": "14/12/2026",
+  "data": "15/12/2026",
   "turno": "Dia",
   "encerrar": true,
   "loc": "Angico",
