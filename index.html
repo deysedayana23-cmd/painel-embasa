@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 16/12 09h15</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 16/12 09h25</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -4187,11 +4187,24 @@ Object.assign(TELAS, { despachoDia: () => { setTimeout(ddCarregar, 0); const d =
 async function ddCarregar() {
   const box = document.getElementById("dd_box"); if (!box) return;
   await ddBaixarJson();
-  const d = ddDoUsuario(); if (!d) { box.innerHTML = "<p>Nenhuma SS do dia lançada para você no momento.</p>"; return; }
+  let d = ddDoUsuario(); if (!d) { box.innerHTML = "<p>Nenhuma SS do dia lançada para você no momento.</p>"; return; }
   ddEnviarFila(); ddEnviarExecFila(); ddEnviarTelFila();
-  if (!window.ddObsSSA && d.itens.some(x => !x[6])) try { // 16/12: observação da SS (fallback pela SSAbertas)
+  // 16/12 (Deyse): a lista acompanha a SSAbertas (atualizada a cada importação do SCI pela rotina):
+  // SS que saiu do SCI some, SS nova da área do funcionário entra, e a observação da SS vem junto.
+  try {
     const r = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "SSAbertas" });
-    const m = {}; ((r && r.dados) || []).slice(1).forEach(l => { const s = String(l[0] || "").replace(/^'/, ""); if (s && l[12]) m[s] = String(l[12]); }); window.ddObsSSA = m;
+    const linhas = ((r && r.dados) || []).slice(1).filter(l => String(l[0] || "").trim());
+    if (linhas.length > 50) {
+      const m = {}, abertas = {};
+      linhas.forEach(l => { const s = String(l[0]).replace(/^'/, "").trim(); m[s] = String(l[12] || ""); if (!/Saiu do SCI|Encerrada/i.test(String(l[5] || ""))) abertas[s] = l; });
+      window.ddObsSSA = m;
+      const area = ddAreaDoUsuario(d.quem);
+      if (area) {
+        const novos = Object.keys(abertas).filter(s => area(abertas[s]) && !d.itens.some(x => String(x[0]) === s)).map(s => { const l = abertas[s];
+          return [s, String(l[1] || "") + (l[15] ? " · " + l[15] : ""), String(l[7] || "").replace(/^'/, ""), String(l[9] || ""), "", String(l[2] || ""), String(l[12] || "")]; });
+        d = Object.assign({}, d, { itens: d.itens.filter(x => abertas[String(x[0])] || !/^\d{9,}$/.test(String(x[0]))).concat(novos) });
+      }
+    }
   } catch (e) {}
   let base = {};
   try { await lmBaixar(); } catch (e) {}
@@ -4351,6 +4364,16 @@ async function ddDadosEncerrar(d) {
     ((r && r.dados) || []).forEach(l => { const s = String(l[2] || "").replace(/^'/, ""); if (ss.has(s) && !exe[s]) exe[s] = String(l[5] || "informado").replace(/ – matrícula .*$/, ""); });
   } catch (e) {}
   return { deb, exe };
+}
+// 16/12: área de cada funcionário na lista "SS de hoje" (SSAbertas: loc = col C, setor = col V)
+function ddAreaDoUsuario(quem) {
+  const q = String(quem || ""), loc = l => String(l[2] || ""), setor = l => parseInt(String(l[21] || ""), 10);
+  if (["joaquim", "luzenildo", "francisco", "carlito"].includes(q)) return l => /Desid/i.test(loc(l));
+  if (q === "isaque" || q === "isaac") return l => /Catol/i.test(loc(l)) && [1, 2].includes(setor(l));
+  if (["ivo", "janiogualberto"].includes(q)) return l => /Baian/i.test(loc(l)) || (/Catol/i.test(loc(l)) && [14, 16].includes(setor(l)));
+  if (q === "genildo") return l => /Mozond|Buriti/i.test(loc(l)) || (/Catol/i.test(loc(l)) && ![1, 2, 14, 16].includes(setor(l)));
+  if (["ramon", "renato"].includes(q)) return l => /Angico/i.test(loc(l));
+  return null;
 }
 // 16/12 (Deyse): observação completa da SS (o que o cliente pede) em todas as SS, menos corte e revisão de corte.
 // Vem no 7º campo do item do despacho.json (x[6]); se faltar, usa a observação da SSAbertas já carregada.
@@ -11836,7 +11859,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "16/12 09h15";
+const VERSAO_PAINEL = "16/12 09h25";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
