@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 16/12 10h05</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 16/12 10h15</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -4457,7 +4457,7 @@ function ddBlocoDebito(l, tipo, enc) {
   const n = Number(g("contas")) || 0;
   const refs = String(l[6] || "").split("·").map(s => s.trim()).filter(Boolean);
   const lista = refs.length ? `<table style="font-size:15px;margin-top:4px">${refs.map(r => { const [ref, val] = r.split(/:\s*/); return `<tr><td style="padding-right:14px">Ref. <b>${sspEsc(ref)}</b></td><td><b>${sspEsc(val || "")}</b></td></tr>`; }).join("")}</table>` : `<div style="font-size:13px">Referências: ${sspEsc(g("referencias"))}</div>`;
-  return `<div style="background:${n ? "#fee2e2" : "#dcfce7"};border-radius:8px;padding:8px;margin-top:6px;font-size:15px"><b>💰 Débito:</b> ${n ? `${n} conta(s) em aberto · total <b>${sspEsc(g("valor_total"))}</b>${lista}<div style="font-size:12px;color:#555">Posição do SCI de ${sspEsc(g("atualizado_em"))}</div>${dd2aViaBotao(l, n)}` : "nenhuma conta em aberto (posição de " + sspEsc(g("atualizado_em")) + ")"}</div>`;
+  return `<div style="background:${n ? "#fee2e2" : "#dcfce7"};border-radius:8px;padding:8px;margin-top:6px;font-size:15px"><b>💰 Débito:</b> ${n ? `${n} conta(s) em aberto · total <b>${sspEsc(g("valor_total"))}</b>${lista}<div style="font-size:12px;color:#555">Posição do SCI de ${sspEsc(g("atualizado_em"))}</div>${dd2aViaBotao(l, n, tipo)}` : "nenhuma conta em aberto (posição de " + sspEsc(g("atualizado_em")) + ")"}</div>`;
 }
 // 14/12 (Deyse): botão da 2ª via (PDF do SCI salvo no Drive; link na coluna L da aba DebitoMatricula).
 // O funcionário toca, o WhatsApp abre com a mensagem (referências, vencimentos, total em atraso) e o link direto do PDF.
@@ -4465,11 +4465,27 @@ function dd2aViaLinkDireto(url) {
   const id = (String(url || "").match(/\/d\/([\w-]{20,})/) || [])[1];
   return id ? "https://drive.google.com/uc?export=download&id=" + id : String(url || "");
 }
-function dd2aViaBotao(l, n) {
+function dd2aViaBotao(l, n, tipo) {
   const via = String((l || [])[11] || "").trim();
   if (!n || !/^https:\/\/drive\.google\.com\//.test(via)) return "";
   const mat = String(l[0] || "").replace(/^'/, ""), val = String(l[2] || ""), refs = String(l[6] || ""), nome = String(l[7] || "");
-  return `<button class="acao" style="display:block;width:100%;margin-top:8px;background:#15803d" data-url="${sspEsc(via)}" data-mat="${sspEsc(mat)}" data-val="${sspEsc(val)}" data-refs="${sspEsc(refs)}" data-nome="${sspEsc(nome)}" onclick="dd2aViaEnviar(this)">📄 Enviar 2ª via pelo WhatsApp</button><div style="font-size:12px;margin-top:4px;text-align:center;color:#555">Vai o PDF anexado com a mensagem. Se a mensagem não aparecer no WhatsApp, é só colar: ela já fica copiada. · <a href="${sspEsc(dd2aViaLinkDireto(via))}" target="_blank" rel="noopener">abrir PDF</a></div>`;
+  const tel = (String(l[10] || "").match(/\d[\d\s().-]{7,}\d/) || [""])[0].replace(/\D/g, "").replace(/^0+/, "").replace(/^55(?=\d{10,11}$)/, "");
+  const telOk = /^\d{10,11}$/.test(tel) ? tel : "";
+  // 16/12 (Deyse): aviso da SS aberta no texto (corte = suspensão do abastecimento em aberto; revisão = ligação já suspensa)
+  const aviso = /REVISAO DE LIGACAO CORTADA|REV LIG CORT/i.test(String(tipo || "")) ? "Atenção: o abastecimento deste imóvel está suspenso (cortado) por falta de pagamento. Depois de pagar, envie o comprovante para pedirmos a religação."
+    : /CORTE|SUSPENSAO/i.test(String(tipo || "")) ? "Atenção: existe uma Solicitação de Serviço aberta de SUSPENSÃO DO ABASTECIMENTO (corte) para este imóvel por falta de pagamento. Para evitar o corte, regularize o débito o quanto antes." : "";
+  const dados = `data-url="${sspEsc(via)}" data-mat="${sspEsc(mat)}" data-val="${sspEsc(val)}" data-refs="${sspEsc(refs)}" data-nome="${sspEsc(nome)}" data-aviso="${sspEsc(aviso)}" data-tel="${sspEsc(telOk)}"`;
+  // 16/12 (Deyse): o WhatsApp descarta o texto quando vai junto com o PDF; por isso são 2 toques: 1º a mensagem (com os débitos), 2º o PDF.
+  return `<button class="acao" style="display:block;width:100%;margin-top:8px;background:#15803d" ${dados} onclick="dd2aViaMensagem(this)">1️⃣ Mandar a mensagem dos débitos${telOk ? " para " + sspEsc(telOk.replace(/^(\d{2})(\d+)(\d{4})$/, "($1) $2-$3")) : ""}</button>
+    <button class="acao" style="display:block;width:100%;margin-top:8px;background:#15803d" ${dados} data-so-arquivo="1" data-rotulo="2️⃣ Mandar o PDF da 2ª via" onclick="dd2aViaEnviar(this)">2️⃣ Mandar o PDF da 2ª via</button>
+    <div style="font-size:12px;margin-top:4px;text-align:center;color:#555">Primeiro a mensagem; depois o PDF (escolha a conversa do cliente, que fica no alto da lista do WhatsApp). · <a href="${sspEsc(dd2aViaLinkDireto(via))}" target="_blank" rel="noopener">abrir PDF</a></div>`;
+}
+function dd2aViaMensagem(b) {
+  const tel = String(b.dataset.tel || "").replace(/\D/g, "");
+  const txt = dd2aViaTexto(b.dataset, true);
+  try { if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {}); } catch (e) {}
+  window.open((tel ? "https://wa.me/55" + tel : "https://wa.me/") + "?text=" + encodeURIComponent(txt), "_blank");
+  const b2 = b.nextElementSibling; if (b2 && b2.dataset && b2.dataset.url) dd2aViaPreparar(b2);
 }
 function dd2aViaTexto(d, comAnexo) {
   const brl = x => "R$ " + x.toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
@@ -4487,7 +4503,8 @@ function dd2aViaTexto(d, comAnexo) {
   let t = "Olá! Aqui é da EMBASA.\n" + (d.solicitado ? "Conforme solicitado, segue" : "Segue") + " a 2ª via da(s) conta(s) " + (d.solicitado || !venc.length ? "em aberto" : "em atraso") + " da matrícula " + d.mat + (d.nome ? " (" + d.nome + ")" : "") + ":\n\n";
   t += venc.length ? venc.join("\n") + "\nTotal em atraso: " + brl(total) + "\n" : (d.val ? "Total: " + d.val + "\n" : "");
   if (aVencer.length) t += "\nAinda vai vencer:\n" + aVencer.join("\n") + "\n";
-  t += "\nPara pagar, use o código de barras da 2ª via no banco, na lotérica ou no aplicativo do seu banco.\nSe já pagou, por favor desconsidere esta mensagem." + (comAnexo ? "" : "\n\n2ª via (PDF): " + dd2aViaLinkDireto(d.url));
+  if (d.aviso) t += "\n" + d.aviso + "\n";
+  t += "\nPara pagar, use o código de barras da 2ª via no banco, na lotérica ou no aplicativo do seu banco.\nSe já pagou, por favor desconsidere esta mensagem." + (comAnexo ? "\n\nA 2ª via em PDF vai na próxima mensagem." : "\n\n2ª via (PDF): " + dd2aViaLinkDireto(d.url));
   return t;
 }
 // 14/12 (Deyse): o PDF vai ANEXADO (menu Compartilhar do celular → WhatsApp). O arquivo vem do servidor do painel (ação baixarArquivo, versão 17 do Apps Script).
@@ -11861,7 +11878,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "16/12 10h05";
+const VERSAO_PAINEL = "16/12 10h15";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
