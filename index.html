@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 16/12 10h30</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 16/12 10h40</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -4253,7 +4253,7 @@ async function ddCarregar() {
       ${ddBlocoObs(x, tipo)}
       ${ddBlocoCliente(mat ? deb[lmNorm(mat)] || deb[mat] : deb[lmNorm(ss)], cli[sspLimpo(String(mat || ""))])}
       ${ddBlocoTelefone(n, ss)}
-      ${mat ? ddBlocoDebito(deb[lmNorm(mat)] || deb[mat], tipo, enc) : ""}
+      ${mat ? ddBlocoDebito(deb[lmNorm(mat)] || deb[mat], tipo, enc, ss) : ""}
       ${pend ? `<div class="nota" style="color:#0b5394">⏳ Localização guardada no celular – será enviada quando tiver internet.</div>`
         : confirmado ? `<div style="background:#dcfce7;color:#15803d;border-radius:8px;padding:8px;margin-top:6px;font-weight:bold">✅ Concluído – localização e foto da fachada enviadas${l && l[2] && /^\d{4}-/.test(l[2]) ? " em " + formatarQuando(l[2]) : ""}</div>
           <a class="acao" style="display:block;text-align:center;text-decoration:none;background:#15803d;margin-top:6px" href="${sspEsc(confirmado)}" target="_blank" rel="noopener">📍 Abrir no Google Maps</a>`
@@ -4459,7 +4459,7 @@ function ddBlocoCliente(l, b) {
   const telLink = tel ? `<div><span style="color:#555">Telefone:</span> <a href="tel:${sspEsc(String(tel).replace(/\D/g, ""))}"><b>${sspEsc(String(tel))}</b></a></div>` : "";
   return `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px;margin-top:6px;font-size:15px;line-height:1.4">${li("Cliente", nome)}${li("Endereço", end)}${li("Hidrômetro", hid)}${telLink}</div>`;
 }
-function ddBlocoDebito(l, tipo, enc) {
+function ddBlocoDebito(l, tipo, enc, ss) {
   // 07/12 (Deyse): débito só aparece em SS de corte e de revisão de corte.
   if (tipo && !/CORT/i.test(String(tipo))) return "";
   if (!l || l[1] === undefined || l[1] === "") return enc && /CORTE/i.test(tipo) ? `<div class="nota" style="margin-top:6px">Débito: sem informação no painel – confira no SCI/Digiteam.</div>` : "";
@@ -4467,7 +4467,7 @@ function ddBlocoDebito(l, tipo, enc) {
   const n = Number(g("contas")) || 0;
   const refs = String(l[6] || "").split("·").map(s => s.trim()).filter(Boolean);
   const lista = refs.length ? `<table style="font-size:15px;margin-top:4px">${refs.map(r => { const [ref, val] = r.split(/:\s*/); return `<tr><td style="padding-right:14px">Ref. <b>${sspEsc(ref)}</b></td><td><b>${sspEsc(val || "")}</b></td></tr>`; }).join("")}</table>` : `<div style="font-size:13px">Referências: ${sspEsc(g("referencias"))}</div>`;
-  return `<div style="background:${n ? "#fee2e2" : "#dcfce7"};border-radius:8px;padding:8px;margin-top:6px;font-size:15px"><b>💰 Débito:</b> ${n ? `${n} conta(s) em aberto · total <b>${sspEsc(g("valor_total"))}</b>${lista}<div style="font-size:12px;color:#555">Posição do SCI de ${sspEsc(g("atualizado_em"))}</div>${dd2aViaBotao(l, n, tipo)}` : "nenhuma conta em aberto (posição de " + sspEsc(g("atualizado_em")) + ")"}</div>`;
+  return `<div style="background:${n ? "#fee2e2" : "#dcfce7"};border-radius:8px;padding:8px;margin-top:6px;font-size:15px"><b>💰 Débito:</b> ${n ? `${n} conta(s) em aberto · total <b>${sspEsc(g("valor_total"))}</b>${lista}<div style="font-size:12px;color:#555">Posição do SCI de ${sspEsc(g("atualizado_em"))}</div>${dd2aViaBotao(l, n, tipo, ss)}` : "nenhuma conta em aberto (posição de " + sspEsc(g("atualizado_em")) + ")"}</div>`;
 }
 // 14/12 (Deyse): botão da 2ª via (PDF do SCI salvo no Drive; link na coluna L da aba DebitoMatricula).
 // O funcionário toca, o WhatsApp abre com a mensagem (referências, vencimentos, total em atraso) e o link direto do PDF.
@@ -4475,27 +4475,40 @@ function dd2aViaLinkDireto(url) {
   const id = (String(url || "").match(/\/d\/([\w-]{20,})/) || [])[1];
   return id ? "https://drive.google.com/uc?export=download&id=" + id : String(url || "");
 }
-function dd2aViaBotao(l, n, tipo) {
+function dd2aViaBotao(l, n, tipo, ss) {
   const via = String((l || [])[11] || "").trim();
   if (!n || !/^https:\/\/drive\.google\.com\//.test(via)) return "";
   const mat = String(l[0] || "").replace(/^'/, ""), val = String(l[2] || ""), refs = String(l[6] || ""), nome = String(l[7] || "");
   const tel = (String(l[10] || "").match(/\d[\d\s().-]{7,}\d/) || [""])[0].replace(/\D/g, "").replace(/^0+/, "").replace(/^55(?=\d{10,11}$)/, "");
   const telOk = /^\d{10,11}$/.test(tel) ? tel : "";
-  // 16/12 (Deyse): aviso da SS aberta no texto (corte = suspensão do abastecimento em aberto; revisão = ligação já suspensa)
-  const aviso = /REVISAO DE LIGACAO CORTADA|REV LIG CORT/i.test(String(tipo || "")) ? "Atenção: o abastecimento deste imóvel está suspenso (cortado) por falta de pagamento. Depois de pagar, envie o comprovante para pedirmos a religação."
-    : /CORTE|SUSPENSAO/i.test(String(tipo || "")) ? "Atenção: existe uma Solicitação de Serviço aberta de SUSPENSÃO DO ABASTECIMENTO (corte) para este imóvel por falta de pagamento. Para evitar o corte, regularize o débito o quanto antes." : "";
-  const dados = `data-url="${sspEsc(via)}" data-mat="${sspEsc(mat)}" data-val="${sspEsc(val)}" data-refs="${sspEsc(refs)}" data-nome="${sspEsc(nome)}" data-aviso="${sspEsc(aviso)}" data-tel="${sspEsc(telOk)}"`;
-  // 16/12 (Deyse): o WhatsApp descarta o texto quando vai junto com o PDF; por isso são 2 toques: 1º a mensagem (com os débitos), 2º o PDF.
-  return `<button class="acao" style="display:block;width:100%;margin-top:8px;background:#15803d" ${dados} onclick="dd2aViaMensagem(this)">1️⃣ Mandar a mensagem dos débitos${telOk ? " para " + sspEsc(telOk.replace(/^(\d{2})(\d+)(\d{4})$/, "($1) $2-$3")) : ""}</button>
-    <button class="acao" style="display:block;width:100%;margin-top:8px;background:#15803d" ${dados} data-so-arquivo="1" data-rotulo="2️⃣ Mandar o PDF da 2ª via" onclick="dd2aViaEnviar(this)">2️⃣ Mandar o PDF da 2ª via</button>
-    <div style="font-size:12px;margin-top:4px;text-align:center;color:#555">Primeiro a mensagem; depois o PDF (escolha a conversa do cliente, que fica no alto da lista do WhatsApp). · <a href="${sspEsc(dd2aViaLinkDireto(via))}" target="_blank" rel="noopener">abrir PDF</a></div>`;
+  const rev = /REVISAO DE LIGACAO CORTADA|REV LIG CORT/i.test(String(tipo || "")) ? "1" : "";
+  const dados = `data-url="${sspEsc(via)}" data-mat="${sspEsc(mat)}" data-val="${sspEsc(val)}" data-refs="${sspEsc(refs)}" data-nome="${sspEsc(nome)}" data-tel="${sspEsc(telOk)}" data-ss="${sspEsc(ss || "")}" data-rev="${rev}"`;
+  // 16/12 (Deyse): mensagem CURTA (SS aberta + faturas + PDF) num toque só; o PDF vai no próprio texto (link direto).
+  // O 2º botão manda o PDF como arquivo, se o cliente preferir.
+  return `<button class="acao" style="display:block;width:100%;margin-top:8px;background:#15803d" ${dados} onclick="dd2aViaMensagem(this)">📄 Enviar mensagem + PDF pelo WhatsApp${telOk ? " (" + sspEsc(telOk.replace(/^(\d{2})(\d+)(\d{4})$/, "($1) $2-$3")) + ")" : ""}</button>
+    <button class="acao" style="display:block;width:100%;margin-top:6px;background:#0f766e;font-size:14px" ${dados} data-so-arquivo="1" data-rotulo="📎 Mandar também o PDF como arquivo" onclick="dd2aViaEnviar(this)">📎 Mandar também o PDF como arquivo</button>
+    <div style="font-size:12px;margin-top:4px;text-align:center;color:#555"><a href="${sspEsc(dd2aViaLinkDireto(via))}" target="_blank" rel="noopener">abrir PDF</a></div>`;
+}
+function dd2aViaCurto(d) {
+  const brl = x => "R$ " + x.toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const venc = []; let total = 0;
+  String(d.refs || "").split("·").map(x => x.trim()).filter(Boolean).forEach(r => {
+    if (/a vencer/i.test(r)) return;
+    const i = r.indexOf(":"); const ref = (i >= 0 ? r.slice(0, i) : r).replace(/\(.*\)/, "").trim(), v = i >= 0 ? r.slice(i + 1).trim() : "";
+    venc.push(ref); const num = Number(v.replace(/[^\d,]/g, "").replace(",", ".")); if (!isNaN(num)) total += num;
+  });
+  const fat = venc.length ? (venc.length > 1 ? "das faturas " + venc.slice(0, -1).join(", ") + " e " + venc.slice(-1) : "da fatura " + venc[0]) + (total ? " (total " + brl(total) + ")" : "") : "das faturas em aberto";
+  const ssTxt = d.ss ? "nº " + d.ss + " " : "";
+  let t = d.rev === "1"
+    ? "Olá! Aqui é da EMBASA. O abastecimento do imóvel da matrícula " + d.mat + " está suspenso (SS " + ssTxt + "em aberto) devido ao não pagamento " + fat + ". Segue o PDF com as faturas. Após o pagamento, envie o comprovante para solicitarmos a religação."
+    : "Olá! Aqui é da EMBASA. Está aberta a SS " + ssTxt + "de suspensão do abastecimento do imóvel da matrícula " + d.mat + ", devido ao não pagamento " + fat + ". Segue o PDF com as faturas.";
+  return t + "\n" + dd2aViaLinkDireto(d.url);
 }
 function dd2aViaMensagem(b) {
   const tel = String(b.dataset.tel || "").replace(/\D/g, "");
-  const txt = dd2aViaTexto(b.dataset, true);
+  const txt = dd2aViaCurto(b.dataset);
   try { if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {}); } catch (e) {}
   window.open((tel ? "https://wa.me/55" + tel : "https://wa.me/") + "?text=" + encodeURIComponent(txt), "_blank");
-  const b2 = b.nextElementSibling; if (b2 && b2.dataset && b2.dataset.url) dd2aViaPreparar(b2);
 }
 function dd2aViaTexto(d, comAnexo) {
   const brl = x => "R$ " + x.toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
@@ -11888,7 +11901,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "16/12 10h30";
+const VERSAO_PAINEL = "16/12 10h40";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
