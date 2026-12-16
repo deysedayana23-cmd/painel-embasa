@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 16/12 10h40</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 16/12 11h25</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -4500,8 +4500,8 @@ function dd2aViaCurto(d) {
   const fat = venc.length ? (venc.length > 1 ? "das faturas " + venc.slice(0, -1).join(", ") + " e " + venc.slice(-1) : "da fatura " + venc[0]) + (total ? " (total " + brl(total) + ")" : "") : "das faturas em aberto";
   const ssTxt = d.ss ? "nº " + d.ss + " " : "";
   let t = d.rev === "1"
-    ? "Olá! Aqui é da EMBASA. O abastecimento do imóvel da matrícula " + d.mat + " está suspenso (SS " + ssTxt + "em aberto) devido ao não pagamento " + fat + ". Segue o PDF com as faturas. Após o pagamento, envie o comprovante para solicitarmos a religação."
-    : "Olá! Aqui é da EMBASA. Está aberta a SS " + ssTxt + "de suspensão do abastecimento do imóvel da matrícula " + d.mat + ", devido ao não pagamento " + fat + ". Segue o PDF com as faturas.";
+    ? "Olá! Aqui é da EMBASA. O abastecimento do imóvel da matrícula " + d.mat + " está suspenso (SS " + ssTxt + "em aberto) devido ao não pagamento " + fat + ". Segue o PDF com as faturas. Após o pagamento, envie o comprovante para solicitarmos a religação. Confirme os talões no WhatsApp oficial da Embasa: 0800 0555 195. Este WhatsApp não recebe áudio nem vídeo; envie sua mensagem por escrito ou imagem."
+    : "Olá! Aqui é da EMBASA. Está aberta a SS " + ssTxt + "de suspensão do abastecimento do imóvel da matrícula " + d.mat + ", devido ao não pagamento " + fat + ". Segue o PDF com as faturas. Confirme os talões no WhatsApp oficial da Embasa: 0800 0555 195. Este WhatsApp não recebe áudio nem vídeo; envie sua mensagem por escrito ou imagem.";
   return t + "\n" + dd2aViaLinkDireto(d.url);
 }
 function dd2aViaMensagem(b) {
@@ -11901,7 +11901,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "16/12 10h40";
+const VERSAO_PAINEL = "16/12 11h25";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
