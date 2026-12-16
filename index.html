@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 14/12 11h56</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 16/12 09h15</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -4189,6 +4189,10 @@ async function ddCarregar() {
   await ddBaixarJson();
   const d = ddDoUsuario(); if (!d) { box.innerHTML = "<p>Nenhuma SS do dia lançada para você no momento.</p>"; return; }
   ddEnviarFila(); ddEnviarExecFila(); ddEnviarTelFila();
+  if (!window.ddObsSSA && d.itens.some(x => !x[6])) try { // 16/12: observação da SS (fallback pela SSAbertas)
+    const r = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "SSAbertas" });
+    const m = {}; ((r && r.dados) || []).slice(1).forEach(l => { const s = String(l[0] || "").replace(/^'/, ""); if (s && l[12]) m[s] = String(l[12]); }); window.ddObsSSA = m;
+  } catch (e) {}
   let base = {};
   try { await lmBaixar(); } catch (e) {}
   try { base = await carregarBaseLocalizacao(); } catch (e) {}
@@ -4233,6 +4237,7 @@ async function ddCarregar() {
       <b style="font-size:18px">${n + 1}º · ${ehConta ? "Conta retida a entregar" : "SS " + sspEsc(ss)}</b>
       <div style="font-weight:600;color:#0b5394">${sspEsc(tipo)}</div>
       <div style="font-size:15px">Matrícula <b>${sspEsc(mat)}</b> · ${sspEsc(bairro)}</div>
+      ${ddBlocoObs(x, tipo)}
       ${ddBlocoCliente(mat ? deb[lmNorm(mat)] || deb[mat] : deb[lmNorm(ss)], cli[sspLimpo(String(mat || ""))])}
       ${ddBlocoTelefone(n, ss)}
       ${mat ? ddBlocoDebito(deb[lmNorm(mat)] || deb[mat], tipo, enc) : ""}
@@ -4346,6 +4351,15 @@ async function ddDadosEncerrar(d) {
     ((r && r.dados) || []).forEach(l => { const s = String(l[2] || "").replace(/^'/, ""); if (ss.has(s) && !exe[s]) exe[s] = String(l[5] || "informado").replace(/ – matrícula .*$/, ""); });
   } catch (e) {}
   return { deb, exe };
+}
+// 16/12 (Deyse): observação completa da SS (o que o cliente pede) em todas as SS, menos corte e revisão de corte.
+// Vem no 7º campo do item do despacho.json (x[6]); se faltar, usa a observação da SSAbertas já carregada.
+function ddBlocoObs(x, tipo) {
+  if (/SUSPENSAO DE ABASTEC|CORTE P\/FALTA|REVISAO DE LIGACAO CORTADA|REV LIG CORT/i.test(String(tipo || ""))) return "";
+  let obs = String(x[6] || "").trim();
+  if (!obs && window.ddObsSSA) obs = String(window.ddObsSSA[String(x[0])] || "").trim();
+  if (!obs) return `<div style="background:#f1f5f9;border-radius:8px;padding:8px;margin-top:6px;font-size:14px;color:#555">Sem observação na SS.</div>`;
+  return `<div style="background:#fef9c3;border-radius:8px;padding:8px;margin-top:6px;font-size:15px;white-space:pre-wrap"><b>📝 Observação da SS:</b> ${sspEsc(obs)}</div>`;
 }
 // 02/12: filtros no topo – tipo de serviço, bairro e (quem executa pelo painel) só as que faltam
 function ddTipoCurto(t) { return String(t || "").replace(/^\d+\s*-\s*/, "").trim(); }
@@ -11822,7 +11836,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "14/12 11h56";
+const VERSAO_PAINEL = "16/12 09h15";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
