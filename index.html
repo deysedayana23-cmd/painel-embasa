@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 16/12 10h15</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 16/12 10h25</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -4201,8 +4201,8 @@ async function ddCarregar() {
       const area = ddAreaDoUsuario(d.quem);
       if (area) {
         const novos = Object.keys(abertas).filter(s => area(abertas[s]) && !d.itens.some(x => String(x[0]) === s)).map(s => { const l = abertas[s];
-          return [s, String(l[1] || "") + (l[15] ? " · " + l[15] : ""), String(l[7] || "").replace(/^'/, ""), String(l[9] || ""), "", String(l[2] || ""), String(l[12] || "")]; });
-        d = Object.assign({}, d, { itens: d.itens.filter(x => abertas[String(x[0])] || !/^\d{9,}$/.test(String(x[0]))).concat(novos) });
+          return [s, ddTipoPadrao(String(l[1] || "") + (l[15] ? " · " + l[15] : "")), String(l[7] || "").replace(/^'/, ""), String(l[9] || ""), "", String(l[2] || ""), String(l[12] || "")]; });
+        d = Object.assign({}, d, { itens: d.itens.map(x => { const t = ddTipoPadrao(x[1]); return t === x[1] ? x : [x[0], t, ...x.slice(2)]; }).filter(x => abertas[String(x[0])] || !/^\d{9,}$/.test(String(x[0]))).concat(novos) });
       }
     }
   } catch (e) {}
@@ -4366,6 +4366,14 @@ async function ddDadosEncerrar(d) {
   } catch (e) {}
   return { deb, exe };
 }
+// 16/12 (Deyse): SS que veio com o código do SERVIÇO no lugar do tipo (ex.: "20 - CORTE", "20 - CORTE P/FALTA DE PAGT.") vira o tipo padrão,
+// para não aparecer separada da "SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO" (filtro, débito e 2ª via).
+function ddTipoPadrao(t) {
+  const s = String(t || "").trim();
+  if (/^20\s*-\s*CORTE/i.test(s) && !/·/.test(s.replace(/^20\s*-\s*CORTE[^·]*/i, ""))) return "42 - SUSPENSAO DE ABASTEC DE AGUA · 1 - CORTE POR FALTA DE PAGAMENTO";
+  if (/^134\s*-\s*REV LIG CORT/i.test(s)) return "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA";
+  return s;
+}
 // 16/12: área de cada funcionário na lista "SS de hoje" (SSAbertas: loc = col C, setor = col V)
 function ddAreaDoUsuario(quem) {
   const q = String(quem || ""), loc = l => String(l[2] || ""), setor = l => parseInt(String(l[21] || ""), 10);
@@ -4379,7 +4387,7 @@ function ddAreaDoUsuario(quem) {
 // 16/12 (Deyse): observação completa da SS (o que o cliente pede) em todas as SS, menos corte e revisão de corte.
 // Vem no 7º campo do item do despacho.json (x[6]); se faltar, usa a observação da SSAbertas já carregada.
 function ddBlocoObs(x, tipo) {
-  if (/SUSPENSAO DE ABASTEC|CORTE P\/FALTA|REVISAO DE LIGACAO CORTADA|REV LIG CORT/i.test(String(tipo || ""))) return "";
+  if (/SUSPENSAO DE ABASTEC|CORTE|REVISAO DE LIGACAO CORTADA|REV LIG CORT/i.test(String(tipo || ""))) return "";
   let obs = String(((window.ddObsFull || {})[String(x[0])]) || x[6] || "").trim(); if (obs === "?") obs = "";
   if (!obs && window.ddObsSSA) obs = String(window.ddObsSSA[String(x[0])] || "").trim();
   if (!obs) return `<div style="background:#f1f5f9;border-radius:8px;padding:8px;margin-top:6px;font-size:14px;color:#555">Sem observação na SS.</div>`;
@@ -11878,7 +11886,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "16/12 10h15";
+const VERSAO_PAINEL = "16/12 10h25";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
