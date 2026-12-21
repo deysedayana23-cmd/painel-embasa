@@ -13814,5 +13814,117 @@
     "São Desidério"
    ]
   ]
+ },
+ "carlito": {
+  "data": "21/12/2026",
+  "turno": "Dia",
+  "loc": "São Desidério",
+  "encerrar": true,
+  "itens": [
+   [
+    "1061423829",
+    "43 - VAZAMENTO DE AGUA · 3 - VAZAMENTO NO HIDROMETRO",
+    "178927473",
+    "BARRAGEM",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061425374",
+    "43 - VAZAMENTO DE AGUA · 3 - VAZAMENTO NO HIDROMETRO",
+    "74708899",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061425375",
+    "43 - VAZAMENTO DE AGUA · 3 - VAZAMENTO NO HIDROMETRO",
+    "184238056",
+    "FELISBERTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061425376",
+    "43 - VAZAMENTO DE AGUA · 3 - VAZAMENTO NO HIDROMETRO",
+    "179423193",
+    "CIDADE ALTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1060555419",
+    "26 - MANUTENCAO DE HIDROMETRO · 8 - TRANSFERENCIA DE HIDROMETRO",
+    "74715739",
+    "TANGARA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061097413",
+    "27 - MANUTENCAO DE RAMAL DE AGUA · 2 - LEVANTAMENTO OU REBAIXAMENTO RAMAL AGUA",
+    "182767973",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061245062",
+    "26 - MANUTENCAO DE HIDROMETRO · 8 - TRANSFERENCIA DE HIDROMETRO",
+    "74691260",
+    "CENTRO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061324178",
+    "26 - MANUTENCAO DE HIDROMETRO · 8 - TRANSFERENCIA DE HIDROMETRO",
+    "74714554",
+    "ROCADO VELHO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061219462",
+    "21 - LIGACAO DE AGUA · 1 - LIGACAO NOVA DE AGUA",
+    "",
+    "PORTO RICO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061243164",
+    "21 - LIGACAO DE AGUA · 1 - LIGACAO NOVA DE AGUA",
+    "",
+    "ALTO DO CRISTO",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061268598",
+    "21 - LIGACAO DE AGUA · 1 - LIGACAO NOVA DE AGUA",
+    "",
+    "CIDADE ALTA",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061269870",
+    "21 - LIGACAO DE AGUA · 1 - LIGACAO NOVA DE AGUA",
+    "",
+    "LOT CIDADE NOV",
+    "",
+    "São Desidério"
+   ],
+   [
+    "1061035297",
+    "26 - MANUTENCAO DE HIDROMETRO · 8 - TRANSFERENCIA DE HIDROMETRO",
+    "81990928",
+    "VILA ANGICO",
+    "",
+    "Angico"
+   ]
+  ]
  }
 }
