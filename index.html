@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 22/12 01h00</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 22/12 01h30</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -1745,7 +1745,7 @@ function menuRotinaEta(itens) {
   if (window.MODO_GERENTE && !emPrevia()) {
     const h = { nome: "Rotina das ETAs – histórico", sub: [...Object.keys(FILTROS_ETA).flatMap(k => [{ nome: "Relatório do mês – " + FILTROS_ETA[k].nome, tela: "relMes_" + k }, ...(ETAS_FOTO_PAPEL.includes(k) ? Object.keys(PAPEIS).map(t => ({ nome: "Foto: " + PAPEIS[t].toLowerCase() + " – " + FILTROS_ETA[k].nome, tela: "papel_" + t + "_" + k })) : []), { nome: "Gráfico de níveis – " + FILTROS_ETA[k].nome, tela: "nivelGraf_" + k }, { nome: "Livro do plantão – " + FILTROS_ETA[k].nome, tela: "livro_" + k }, ...(BACT_ETAS.includes(k) ? [{ nome: "Coleta bacteriológica – " + FILTROS_ETA[k].nome, tela: "bact_" + k }] : []), { nome: "Recebimento de plantão – " + FILTROS_ETA[k].nome, tela: "plantaoHist_" + k }, { nome: "Níveis – " + FILTROS_ETA[k].nome, tela: NIVEL_TELAS[k][1] }, { nome: "Lavagem de filtros – " + FILTROS_ETA[k].nome, tela: "filtroHist_" + k }]),
       { nome: "Leituras das 7h – São Desidério", tela: "leit7Hist" }, { nome: "Leituras do Angico", tela: "angHist" }, { nome: "Escala – ETA Angico", tela: "escalaAngico" }, { nome: "Escala – ETA Mozondó", tela: "escalaMozondo" }, { nome: "Escala – ETA São Desidério", tela: "escalaSD" }] };
-    return itens.map(i => i.nome === "Outros" && i.sub ? Object.assign({}, i, { sub: [{ nome: "Observações da equipe", tela: "obsEquipe" }, { nome: "Produto químico – texto das 3 ETAs", tela: "quim3" }, h, { nome: "Limpeza e vistoria das unidades", tela: "limpezas" }, { nome: "Visitas fora da ETA", tela: "visitaEta" }, { nome: "Manutenção e reforma das ETAs", tela: "manutEta" }, { nome: "Pedidos de formulários", tela: "formularios" }, { nome: "Moto da ETA São Desidério", tela: "usoMoto" }, ...i.sub] }) : i);
+    return itens.map(i => i.nome === "Outros" && i.sub ? Object.assign({}, i, { sub: [{ nome: "Observações da equipe", tela: "obsEquipe" }, { nome: "Produto químico – texto das 3 ETAs", tela: "quim3" }, h, { nome: "Pontos de coleta da rede", tela: "pontosColeta" }, { nome: "Limpeza e vistoria das unidades", tela: "limpezas" }, { nome: "Visitas fora da ETA", tela: "visitaEta" }, { nome: "Manutenção e reforma das ETAs", tela: "manutEta" }, { nome: "Pedidos de formulários", tela: "formularios" }, { nome: "Moto da ETA São Desidério", tela: "usoMoto" }, ...i.sub] }) : i);
   }
   if (ehEscritorioForm()) return [{ nome: "Pedidos de formulários", tela: "formularios" }, ...itens];
   const k = Object.keys(ETAS_OPERADORES).find(e => ETAS_OPERADORES[e].nomes.some(n => identidadeAtual().includes(n)));
@@ -1963,6 +1963,56 @@ async function limpSalvar(btn) {
   if (Object.values(itens).includes("problema") && !obs) { alert("Descreva o que encontrou."); return; }
   const med = lerMedidas(n); if (!med) return; sspTravar(btn);
   try { await gravarFormulario("limpeza de unidade", { local: n, itens, med, obs, antes: await subirFotos(f("antes"), "limpeza-antes"), depois: await subirFotos(f("depois"), "limpeza-depois") }); alert("Limpeza registrada. Obrigado!"); renderAtual(); return; }
+  catch (e) { alert("Não consegui salvar. Verifique a internet."); } sspDestravar(btn);
+}
+// ---------- pontos de coleta da rede (Igor e Oséias): visita única, para triagem ----------
+// A lista (código, endereço, responsável, nº da SS) fica na planilha, não no código: aba Historico, "lista de pontos de coleta" {pontos:[{c, e, q, ss}]}, vale a última.
+// Visita: "visita de ponto de coleta" {ponto, onde, hd, cloro, itens, obs, fotos}
+const PONTO_ITENS = ["Está funcionando", "Tem placa de identificação", "O acesso é fácil e livre", "O registro está em bom estado, sem precisar trocar", "O endereço está certo", "Está limpo, sem lixo perto", "Sem mato, esgoto ou outra anormalidade perto", "Sem vazamento", "Está em bom estado para fazer a coleta"];
+function telaPontos() { setTimeout(pontosCarregar, 0); return `<h2>Pontos de coleta da rede</h2><div class="nota" style="font-size:16px">Visite, meça o cloro, tire as fotos e registre a situação. Se o ponto precisar de recuperação, quem faz é a equipe de campo: o escritório gera outra SS.</div><div id="pc_box">Carregando...</div>`; }
+const pontoRuim = d => Object.keys(d.itens || {}).filter(i => d.itens[i] === "problema");
+async function pontosCarregar() {
+  const box = document.getElementById("pc_box"); if (!box) return;
+  try {
+    const h = await lerHist(["lista de pontos de coleta", "visita de ponto de coleta"]), lista = (h.find(d => d.titulo === "lista de pontos de coleta") || {}).pontos || [], vis = {}, ger = window.MODO_GERENTE && !emPrevia();
+    h.forEach(d => { if (d.titulo === "visita de ponto de coleta" && !vis[d.ponto]) vis[d.ponto] = d; }); window.pontosL = lista;
+    if (!lista.length) { box.textContent = "A lista de pontos ainda não foi cadastrada."; return; }
+    const eu = ger ? "" : ["Igor", "Oséias"].find(q => identidadeAtual().includes(normalizarNome(q))) || "", feitos = lista.filter(p => vis[p.c]).length, ruins = lista.filter(p => vis[p.c] && pontoRuim(vis[p.c]).length);
+    const card = p => { const d = vis[p.c], x = d ? pontoRuim(d) : [];
+      return `<div class="card" style="margin-top:10px;border-left:8px solid ${!d ? "#8CA0B5" : x.length ? "#A8480A" : "#15803d"}"><b style="font-size:18px">${sspEsc(p.c)}</b>${p.ss ? " · SS " + sspEsc(p.ss) : ""}<br>${sspEsc(p.e)}<br>${!d ? "<b>Falta visitar</b>" : `<b style="color:${x.length ? "#A8480A" : "#15803d"}">${x.length ? "⚠️ Não atende: " + sspEsc(x.join("; ")) : "✅ Tudo certo"}</b><br>Fica: ${sspEsc(d.onde)} · Hidrômetro: ${sspEsc(d.hd)}${d.cloro !== undefined ? " · Cloro: " + fmtLeit(d.cloro) + " mg/L" : " · Cloro não medido"}${d.obs ? "<br>" + sspEsc(d.obs) : ""}<div class="nota">${sspEsc(sspNome(d.quem))} · ${formatarQuando(d.em)}${linksFotos(d.fotos)}</div>`}${ger ? "" : `<button class="acao" onclick="pontoAbrir(${lista.indexOf(p)})">${d ? "Visitar de novo" : "Fazer a visita"}</button>`}</div>`; };
+    const ordem = l => [...l].sort((a, b) => !!vis[a.c] - !!vis[b.c]), q2 = eu ? [eu, eu === "Igor" ? "Oséias" : "Igor"] : ["Oséias", "Igor"];
+    box.innerHTML = `<div class="aviso"><b>${feitos} de ${lista.length} pontos visitados.</b> ${ruins.length} precisam de providência.</div>` + (ger ? `<button class="acao" onclick="pontosImprimir()">Imprimir ou salvar o relatório em PDF</button>` : "") + `<div id="pc_imp">` + q2.map(q => { const l = lista.filter(p => p.q === q); return `<h3>${q === eu ? "Seus pontos" : "Pontos de " + q}: ${l.filter(p => vis[p.c]).length} de ${l.length}</h3>` + ordem(l).map(card).join(""); }).join("") + `</div>`;
+  } catch (e) { box.textContent = "Não consegui carregar. Verifique a internet."; }
+}
+function pontosImprimir() {
+  const w = window.open("", "_blank"); if (!w) { alert("Libere a abertura de janelas para imprimir."); return; }
+  w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Pontos de coleta da rede – São Desidério</title><style>body{font-family:Arial,sans-serif;font-size:11pt;margin:15mm}.card{border-bottom:1px solid #999;padding:8px 0;page-break-inside:avoid}</style></head><body><h2>EMBASA – Pontos de coleta da rede – São Desidério</h2>${document.querySelector("#pc_box .aviso").innerHTML}${document.getElementById("pc_imp").innerHTML}</body></html>`);
+  w.document.close(); setTimeout(() => w.print(), 400);
+}
+function pontoAbrir(i) {
+  const p = window.pontosL[i]; window.pontoAtual = p; window.plFotos = {};
+  document.getElementById("app").innerHTML = `<button class="voltar" onclick="renderAtual()">← Voltar</button><h2>${sspEsc(p.c)}</h2><div class="nota" style="font-size:16px">${sspEsc(p.e)}${p.ss ? "<br>SS " + sspEsc(p.ss) : ""}</div>
+    <div class="card">${PONTO_ITENS.map((it, k) => `<div style="padding:8px 0;border-bottom:1px solid #dbe2ea"><b style="font-size:16px">${it}?</b><select id="pc_i${k}" class="campo" style="margin:6px 0 0"><option value="">Responder…</option><option value="ok">Sim</option><option value="problema">Não</option></select></div>`).join("")}</div>
+    <div class="nota">Onde fica</div><select id="pc_onde" class="campo"><option value="">Escolha…</option><option>Na calçada</option><option>Em mureta</option><option>Dentro do imóvel</option><option>Não encontrei o ponto</option><option>Outro lugar (explicar)</option></select>
+    <input id="pc_hd" class="campo" placeholder="Número do hidrômetro do ponto"><label style="display:flex;gap:10px;align-items:center;margin-bottom:12px"><input type="checkbox" id="pc_semhd" style="width:24px;height:24px">Não tem hidrômetro</label>
+    <div class="nota">Cloro medido no local</div><input id="pc_cloro" class="campo" inputmode="decimal" placeholder="Quanto deu, em mg/L"><label style="display:flex;gap:10px;align-items:center;margin-bottom:12px"><input type="checkbox" id="pc_semcl" style="width:24px;height:24px">Não consegui medir (explicar abaixo)</label>
+    <textarea id="pc_obs" class="campo" rows="3" placeholder="Falta alguma coisa? Precisa trocar algo? Descreva"></textarea>
+    <div class="card"><b>Fotos: ponto, hidrômetro, placa e arredores</b><br><button id="pl_fb0" class="acao" onclick="document.getElementById('pl_f0').click()">📷 Foto</button><input type="file" id="pl_f0" accept="image/*" multiple style="display:none" onchange="plFotoMais(0, this)"><div id="pl_fv0"></div></div>
+    <button class="acao" onclick="pontoSalvar(this)">Concluir a visita</button>`; window.scrollTo(0, 0);
+}
+async function pontoSalvar(btn) {
+  const v = id => document.getElementById(id).value.trim(), itens = {}, sumiu = v("pc_onde") === "Não encontrei o ponto", f = window.plFotos[0] || [];
+  if (!v("pc_onde")) { alert("Informe onde fica o ponto."); return; }
+  const falta = PONTO_ITENS.filter((it, k) => { itens[it] = v("pc_i" + k); return !itens[it]; });
+  if (sumiu) { PONTO_ITENS.forEach(it => { delete itens[it]; }); itens["Ponto encontrado"] = "problema"; } else if (falta.length) { alert("Falta responder: " + falta.join("; ") + "."); return; }
+  const semhd = document.getElementById("pc_semhd").checked; if (!sumiu && !v("pc_hd") && !semhd) { alert("Informe o número do hidrômetro ou marque que não tem."); return; }
+  const semcl = document.getElementById("pc_semcl").checked; if (!sumiu && !v("pc_cloro") && !semcl) { alert("Informe quanto deu o cloro ou marque que não conseguiu medir."); return; }
+  if ((semcl || Object.values(itens).includes("problema") || /^Outro/.test(v("pc_onde"))) && !v("pc_obs")) { alert("Descreva o que encontrou."); return; }
+  if (f.length < 2) { alert("Mande pelo menos 2 fotos."); return; }
+  const d = { ponto: window.pontoAtual.c, onde: v("pc_onde"), hd: semhd ? "não tem" : v("pc_hd") || "não informado", itens, obs: v("pc_obs") };
+  if (v("pc_cloro")) { d.cloro = numLeitura(v("pc_cloro")); if (isNaN(d.cloro) || d.cloro < 0) { alert("Digite o cloro só com números."); return; } }
+  sspTravar(btn);
+  try { d.fotos = await subirFotos(f, "ponto-" + d.ponto); await gravarFormulario("visita de ponto de coleta", d); alert("Visita do ponto " + d.ponto + " registrada."); renderAtual(); return; }
   catch (e) { alert("Não consegui salvar. Verifique a internet."); } sspDestravar(btn);
 }
 function telaVisita() {
@@ -2210,7 +2260,7 @@ async function obsCarregar() {
   } catch (e) { box.textContent = "Não consegui carregar (" + e.message + ")."; }
 }
 Object.keys(FILTROS_ETA).forEach(k => { TELAS["livro_" + k] = () => telaLivro(k); TELAS["nivelGraf_" + k] = () => telaNivelGraf(k); });
-Object.assign(TELAS, { limpezas: () => telaLimpezas(), visitaEta: () => telaVisita(), obsEquipe: () => { setTimeout(obsCarregar, 0); return `<h2>Observações da equipe</h2><select id="ob_dias" class="campo" onchange="obsCarregar()"><option value="1">Últimas 24 horas</option><option value="3" selected>Últimos 3 dias</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option></select><label><input type="checkbox" id="ob_al" onchange="obsCarregar()"> Só o que precisa de providência</label><div id="ob_box">Carregando...</div>`; } });
+Object.assign(TELAS, { pontosColeta: () => telaPontos(), limpezas: () => telaLimpezas(), visitaEta: () => telaVisita(), obsEquipe: () => { setTimeout(obsCarregar, 0); return `<h2>Observações da equipe</h2><select id="ob_dias" class="campo" onchange="obsCarregar()"><option value="1">Últimas 24 horas</option><option value="3" selected>Últimos 3 dias</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option></select><label><input type="checkbox" id="ob_al" onchange="obsCarregar()"> Só o que precisa de providência</label><div id="ob_box">Carregando...</div>`; } });
 // 21/12 (Deyse): recebimento de plantão. Quem chega confere o que o plantão anterior deixou. Aba Historico, "recebimento de plantão": {eta, hora, de, itens:{item:"ok"|"problema"}, obs, fotos}
 const PLANTAO_EQUIPE = { sd: ["Igor", "Oséias", "Acácio", "Jânio Lima", "Eduardo"], angico: ["Renato", "Ramon"], mozondo: ["Murilo", "Alan", "Juvenson", "Valdesandro"] };
 const plantaoItens = k => ["Tina de sulfato cheia", "Tina de cloro cheia", "Decantador em bom estado", ...(FILTROS_ETA[k].n > 1 ? Array.from({ length: FILTROS_ETA[k].n }, (_, i) => "Filtro " + (i + 1) + " em bom estado") : ["Filtro em bom estado"]), "Água floculando", "Casa da dosadora limpa", ...(k === "angico" ? ["Reservatório extravasando"] : ["Reservatório 1 extravasando", "Reservatório 2 extravasando"])];
@@ -2403,7 +2453,7 @@ function menuGruposEta(itens) {
   const semCarro = resto.filter(i => i.tela !== "usoCarro"); // carro sempre em primeiro nos serviços
   resto.splice(0, resto.length, { nome: "Carro – pegar ou devolver", tela: "usoCarro", grupo: "servicos" }, ...(k === "sd" ? [{ nome: "Moto – pegar ou devolver", tela: "usoMoto", grupo: "servicos" }, { nome: "Visita fora da ETA", tela: "visitaEta", grupo: "servicos" },
     ...(ehEtaSD(ETA_SD_PROPRIOS) ? [{ nome: "Almoxarifado – ETA São Desidério", tela: "almoxarifadoCatalogo", local: "ETA São Desidério", grupo: "servicos" }] : [])] : []), ...semCarro);
-  if (ehEtaSD(ETA_SD_TERC)) resto.unshift({ nome: "SS pendentes", grupo: "servicos", sub: [{ nome: "Limpeza e vistoria das unidades", tela: "limpezas" }, { nome: "Demandas Agersa", tela: "gersa" }] });
+  if (ehEtaSD(ETA_SD_TERC)) resto.unshift({ nome: "SS pendentes", grupo: "servicos", sub: [{ nome: "Limpeza e vistoria das unidades", tela: "limpezas" }, { nome: "Pontos de coleta da rede", tela: "pontosColeta" }, { nome: "Demandas Agersa", tela: "gersa" }] });
   return GRUPOS_ETA.flatMap(([id]) => id === "servicos" ? resto : g.filter(i => i.grupo === id));
 }
 // Desenha a tela por grupos (opção B). abrir(i) usa a posição do item na lista, por isso a lista já vem na ordem da tela
@@ -12893,7 +12943,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "22/12 01h00";
+const VERSAO_PAINEL = "22/12 01h30";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
