@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 22/12 03h00</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 22/12 03h10</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -1928,7 +1928,7 @@ const _bo = ["Limpeza por dentro e teias de aranha", "Mato retirado 1 metro ao r
 const _rs = ["Limpeza geral e varrição", "Capina de 1 metro ao redor", "Sem vazamento", "Lâmpadas funcionando", "Registros funcionando"];
 const UNIDADES_SD = { "Booster Alto do Cristo": _bo, "Elevatória de Água Bruta (EAB)": _bo, "Booster Ponte de Terra": _bo, "Reservatório Ponte de Terra": _rs, "Booster Porto Rico": _bo, "Reservatório Porto Rico": _rs, "Booster Tangará": _bo, "Casa das dosadoras": ["Limpeza por dentro e teias de aranha", "Piso limpo, sem produto derramado", "Sem vazamento", "Lâmpadas funcionando", "Dosadoras funcionando"] };
 // 21/12 (Deyse): divisão entre os operadores de dia e data da 1ª limpeza. Depois, vence LIMPEZA_DIAS após a última, no primeiro plantão do responsável
-const LIMPEZA_AGENDA = { "Booster Tangará": ["Oséias", "2026-12-22"], "Elevatória de Água Bruta (EAB)": ["Oséias", "2026-12-22"], "Booster Ponte de Terra": ["Oséias", "2026-12-22"], "Reservatório Ponte de Terra": ["Oséias", "2026-12-22"],
+const LIMPEZA_AGENDA = { "Booster Tangará": ["Oséias", "2026-12-24"], "Elevatória de Água Bruta (EAB)": ["Oséias", "2026-12-24"], "Booster Ponte de Terra": ["Oséias", "2026-12-24"], "Reservatório Ponte de Terra": ["Oséias", "2026-12-24"],
   "Booster Porto Rico": ["Igor", "2026-12-23"], "Reservatório Porto Rico": ["Igor", "2026-12-23"], "Booster Alto do Cristo": ["Igor", "2026-12-23"], "Casa das dosadoras": ["Igor", "2026-12-23"] };
 function limpezaData(n, ultima) { // dia (aaaa-mm-dd) em que a limpeza deve ser feita
   const [quem, primeira] = LIMPEZA_AGENDA[n]; if (!ultima) return primeira;
@@ -13063,7 +13063,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "22/12 03h00";
+const VERSAO_PAINEL = "22/12 03h10";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
