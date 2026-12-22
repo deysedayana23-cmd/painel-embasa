@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 22/12 01h30</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 22/12 02h30</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -238,17 +238,18 @@ const TELAS = {
   nivelHistMozondo: () => telaNivelHist("mozondo"),
 
   macrosMozondo: () => `
-    <h2>Alimentar planilha dos macros – ETA Mozondó</h2>
-    <input type="date" class="campo" value="${hojeISO()}">
-    <div class="card" style="margin-bottom:10px"><b>Macro saída da ETA</b>
-      <input id="ms_leitura" class="campo" placeholder="Leitura 7h (m³)" oninput="calcularConsumosMozondo()">
-      <input id="ms_consumo" class="campo" readonly placeholder="Consumo 24h (automático)">
+    <h2>Leituras das 7h – ETA Mozondó</h2>
+    <input type="date" class="campo" value="${hojeISO()}" max="${hojeISO()}" onchange="carregarUltimasLeituras()">
+    <div class="card" style="margin-bottom:10px"><b>Macro da saída da ETA</b>
+      <input id="ms_leitura" class="campo" inputmode="decimal" placeholder="Leitura às 7h (m³)" oninput="calcularConsumosMozondo()">
+      <input id="ms_consumo" class="campo" readonly placeholder="Consumo em 24h (automático)">
+      <input id="ms_vazao" class="campo" inputmode="decimal" placeholder="Vazão às 7h (m³/h)">
     </div>
-    <div class="card" style="margin-bottom:10px"><b>Macro Buriti Cortado</b>
-      <input id="bc_leitura" class="campo" placeholder="Leitura 7h (m³)" oninput="calcularConsumosMozondo()">
-      <input id="bc_consumo" class="campo" readonly placeholder="Consumo 24h (automático)">
+    <div class="card" style="margin-bottom:10px"><b>Macro de Buriti Cortado</b>
+      <input id="bc_leitura" class="campo" inputmode="decimal" placeholder="Leitura às 7h (m³)" oninput="calcularConsumosMozondo()">
+      <input id="bc_consumo" class="campo" readonly placeholder="Consumo em 24h (automático)">
     </div>
-    <button class="acao" onclick="salvarTela(this, 'Leituras')">Salvar macros</button>`,
+    <button class="acao" onclick="salvarTela(this, 'Leituras')">Salvar leituras</button>`,
 
   macrosSD: () => macroHTML("Alimentar planilha dos macros – São Desidério", "Macro saída da ETA", "SD – Macro saída da ETA"),
 
@@ -1671,6 +1672,7 @@ const LEIT7_SD = [ // campo, nome na planilha, rótulo, unidade, tipo (leitura =
   ["vsai", "SD – Vazão macro saída", "Vazão do macro da saída", LEIT7_UN_VAZAO, "vazao"]];
 const LEIT7_BOTAO = { nome: "Leituras das 7h", sub: [{ nome: "Informar as leituras de hoje", tela: "leit7" }, { nome: "Histórico, consumo e vazão", tela: "leit7Hist" }] };
 // aceita 12345, 1234,5, 1234.5 e 12.345,6
+const leituraMacro = t => /^\s*\d{1,3}(\.\d{3})+\s*$/.test(t) ? Number(String(t).replace(/\./g, "")) : numLeitura(t); // 808.184 no macro é milhar
 function numLeitura(t) { t = String(t || "").trim(); if (!t) return NaN; return Number(/,/.test(t) ? t.replace(/\./g, "").replace(",", ".") : t); }
 const fmtLeit = n => Number(n).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
 // { dia: { chave: valor } }, valendo o último lançamento de cada dia
@@ -1738,14 +1740,14 @@ async function leit7Historico() {
 Object.assign(TELAS, { leit7: () => telaLeit7(), leit7Hist: () => { setTimeout(leit7Historico, 0); return `<h2>Leituras das 7h – ETA São Desidério</h2><div id="l7_hist" class="nota">Carregando...</div>`; } });
 // 21/12 (Deyse): Rotina diária da ETA – leituras, níveis de 2 em 2 horas e lavagem de filtros, para os operadores das 3 ETAs
 // 21/12 (Deyse): o painel novo entra primeiro só na ETA São Desidério. Para liberar as outras: ["sd", "mozondo", "angico"]
-const ETAS_PAINEL_NOVO = ["sd"];
-const FILTROS_ETA = { sd: { nome: "ETA São Desidério", pref: "SD", n: 5 }, angico: { nome: "ETA Angico", pref: "ANG", n: 1 }, mozondo: { nome: "ETA Mozondó", pref: "MZD", n: 1 } };
+const ETAS_PAINEL_NOVO = ["sd", "angico", "mozondo"]; // 21/12: Deyse liberou para as 3
+const FILTROS_ETA = { sd: { nome: "ETA São Desidério", pref: "SD", n: 5 }, angico: { nome: "ETA Angico", pref: "ANG", n: 1 }, mozondo: { nome: "ETA Mozondó", pref: "MZD", n: 3 } };
 const NIVEL_TELAS = { sd: ["nivelSD", "nivelHistSD"], angico: ["nivelAngico", "nivelHistAngico"], mozondo: ["nivelMozondo", "nivelHistMozondo"] };
 function menuRotinaEta(itens) {
   if (window.MODO_GERENTE && !emPrevia()) {
-    const h = { nome: "Rotina das ETAs – histórico", sub: [...Object.keys(FILTROS_ETA).flatMap(k => [{ nome: "Relatório do mês – " + FILTROS_ETA[k].nome, tela: "relMes_" + k }, ...(ETAS_FOTO_PAPEL.includes(k) ? Object.keys(PAPEIS).map(t => ({ nome: "Foto: " + PAPEIS[t].toLowerCase() + " – " + FILTROS_ETA[k].nome, tela: "papel_" + t + "_" + k })) : []), { nome: "Gráfico de níveis – " + FILTROS_ETA[k].nome, tela: "nivelGraf_" + k }, { nome: "Livro do plantão – " + FILTROS_ETA[k].nome, tela: "livro_" + k }, ...(BACT_ETAS.includes(k) ? [{ nome: "Coleta bacteriológica – " + FILTROS_ETA[k].nome, tela: "bact_" + k }] : []), { nome: "Recebimento de plantão – " + FILTROS_ETA[k].nome, tela: "plantaoHist_" + k }, { nome: "Níveis – " + FILTROS_ETA[k].nome, tela: NIVEL_TELAS[k][1] }, { nome: "Lavagem de filtros – " + FILTROS_ETA[k].nome, tela: "filtroHist_" + k }]),
+    const h = { nome: "Rotina das ETAs – histórico", sub: [...Object.keys(FILTROS_ETA).flatMap(k => [{ nome: "Jupiter: o que falta – " + FILTROS_ETA[k].nome, tela: "jup_" + k }, { nome: "Relatório do mês – " + FILTROS_ETA[k].nome, tela: "relMes_" + k }, ...(ETAS_FOTO_PAPEL.includes(k) ? Object.keys(PAPEIS).map(t => ({ nome: "Foto: " + PAPEIS[t].toLowerCase() + " – " + FILTROS_ETA[k].nome, tela: "papel_" + t + "_" + k })) : []), { nome: "Gráfico de níveis – " + FILTROS_ETA[k].nome, tela: "nivelGraf_" + k }, { nome: "Livro do plantão – " + FILTROS_ETA[k].nome, tela: "livro_" + k }, ...(BACT_ETAS.includes(k) ? [{ nome: "Coleta bacteriológica – " + FILTROS_ETA[k].nome, tela: "bact_" + k }] : []), { nome: "Recebimento de plantão – " + FILTROS_ETA[k].nome, tela: "plantaoHist_" + k }, { nome: "Níveis – " + FILTROS_ETA[k].nome, tela: NIVEL_TELAS[k][1] }, { nome: "Lavagem de filtros – " + FILTROS_ETA[k].nome, tela: "filtroHist_" + k }]),
       { nome: "Leituras das 7h – São Desidério", tela: "leit7Hist" }, { nome: "Leituras do Angico", tela: "angHist" }, { nome: "Escala – ETA Angico", tela: "escalaAngico" }, { nome: "Escala – ETA Mozondó", tela: "escalaMozondo" }, { nome: "Escala – ETA São Desidério", tela: "escalaSD" }] };
-    return itens.map(i => i.nome === "Outros" && i.sub ? Object.assign({}, i, { sub: [{ nome: "Observações da equipe", tela: "obsEquipe" }, { nome: "Produto químico – texto das 3 ETAs", tela: "quim3" }, h, { nome: "Pontos de coleta da rede", tela: "pontosColeta" }, { nome: "Limpeza e vistoria das unidades", tela: "limpezas" }, { nome: "Visitas fora da ETA", tela: "visitaEta" }, { nome: "Manutenção e reforma das ETAs", tela: "manutEta" }, { nome: "Pedidos de formulários", tela: "formularios" }, { nome: "Moto da ETA São Desidério", tela: "usoMoto" }, ...i.sub] }) : i);
+    return itens.map(i => i.nome === "Outros" && i.sub ? Object.assign({}, i, { sub: [{ nome: "Observações da equipe", tela: "obsEquipe" }, { nome: "Produto químico – texto das 3 ETAs", tela: "quim3" }, h, { nome: "Pontos de coleta da rede", tela: "pontosColeta" }, { nome: "Cloro do dia na rede", sub: Object.keys(CLORO_LOC).map(k => ({ nome: CLORO_LOC[k][0], tela: "cloro_" + k })) }, { nome: "Descargas – Angico", tela: "descarga" }, { nome: "Limpeza e vistoria das unidades", tela: "limpezas" }, { nome: "Visitas fora da ETA", tela: "visitaEta" }, { nome: "Manutenção e reforma das ETAs", tela: "manutEta" }, { nome: "Pedidos de formulários", tela: "formularios" }, { nome: "Moto da ETA São Desidério", tela: "usoMoto" }, ...i.sub] }) : i);
   }
   if (ehEscritorioForm()) return [{ nome: "Pedidos de formulários", tela: "formularios" }, ...itens];
   const k = Object.keys(ETAS_OPERADORES).find(e => ETAS_OPERADORES[e].nomes.some(n => identidadeAtual().includes(n)));
@@ -1970,6 +1972,18 @@ async function limpSalvar(btn) {
 // Visita: "visita de ponto de coleta" {ponto, onde, hd, cloro, itens, obs, fotos}
 const PONTO_ITENS = ["Está funcionando", "Tem placa de identificação", "O acesso é fácil e livre", "O registro está em bom estado, sem precisar trocar", "O endereço está certo", "Está limpo, sem lixo perto", "Sem mato, esgoto ou outra anormalidade perto", "Sem vazamento", "Está em bom estado para fazer a coleta"];
 function telaPontos() { setTimeout(pontosCarregar, 0); return `<h2>Pontos de coleta da rede</h2><div class="nota" style="font-size:16px">Visite, meça o cloro, tire as fotos e registre a situação. Se o ponto precisar de recuperação, quem faz é a equipe de campo: o escritório gera outra SS.</div><div id="pc_box">Carregando...</div>`; }
+// localização: obrigatória, com saída quando o celular não consegue
+window.gpsAtual = null;
+const linkGps = g => g ? ` · <a href="https://www.google.com/maps?q=${Number(g.lat)},${Number(g.lon)}" target="_blank" rel="noopener">abrir no mapa</a>` : " · sem localização";
+function campoGps() { window.gpsAtual = null; return `<div class="card" style="margin-bottom:12px"><b>Localização</b><br><button class="acao" onclick="pegarGps(this)">📍 Pegar a localização (esteja no local)</button><div id="gp_st" class="nota">Ainda não foi pega.</div><label id="gp_semw" style="display:none;gap:10px;align-items:center"><input type="checkbox" id="gp_sem" style="width:24px;height:24px">O celular não conseguiu (explicar na observação)</label></div>`; }
+async function pegarGps(btn) {
+  const st = document.getElementById("gp_st"), t = (alta, ms) => new Promise(ok => { if (!navigator.geolocation) return ok(null); navigator.geolocation.getCurrentPosition(p => ok({ lat: Number(p.coords.latitude.toFixed(6)), lon: Number(p.coords.longitude.toFixed(6)), m: Math.round(p.coords.accuracy) }), () => ok(null), { enableHighAccuracy: alta, timeout: ms, maximumAge: 0 }); });
+  btn.disabled = true; st.textContent = "Procurando..."; const g = await t(true, 20000) || await t(false, 15000); btn.disabled = false; if (!document.getElementById("gp_st")) return;
+  if (g) { window.gpsAtual = g; st.innerHTML = `<b>✅ Localização pega</b> (precisão de ${g.m} m)${linkGps(g)}`; document.getElementById("gp_semw").style.display = "none"; }
+  else { st.innerHTML = "<b>Não consegui.</b> Ligue a localização do celular, permita para o painel e tente de novo."; document.getElementById("gp_semw").style.display = "flex"; }
+}
+// devolve false (e avisa) se faltar a localização
+function gpsFalta(obs) { if (window.gpsAtual) return false; if (!document.getElementById("gp_sem").checked) { alert("Pegue a localização do local."); return true; } if (!obs) { alert("Explique na observação por que não pegou a localização."); return true; } return false; }
 const pontoRuim = d => Object.keys(d.itens || {}).filter(i => d.itens[i] === "problema");
 async function pontosCarregar() {
   const box = document.getElementById("pc_box"); if (!box) return;
@@ -1977,16 +1991,16 @@ async function pontosCarregar() {
     const h = await lerHist(["lista de pontos de coleta", "visita de ponto de coleta"]), lista = (h.find(d => d.titulo === "lista de pontos de coleta") || {}).pontos || [], vis = {}, ger = window.MODO_GERENTE && !emPrevia();
     h.forEach(d => { if (d.titulo === "visita de ponto de coleta" && !vis[d.ponto]) vis[d.ponto] = d; }); window.pontosL = lista;
     if (!lista.length) { box.textContent = "A lista de pontos ainda não foi cadastrada."; return; }
-    const eu = ger ? "" : ["Igor", "Oséias"].find(q => identidadeAtual().includes(normalizarNome(q))) || "", feitos = lista.filter(p => vis[p.c]).length, ruins = lista.filter(p => vis[p.c] && pontoRuim(vis[p.c]).length);
+    const meu = q => !ger && String(q).split(" e ").some(n => identidadeAtual().includes(normalizarNome(n))), eu = (lista.find(p => meu(p.q)) || {}).q || "", feitos = lista.filter(p => vis[p.c]).length, ruins = lista.filter(p => vis[p.c] && pontoRuim(vis[p.c]).length);
     const card = p => { const d = vis[p.c], x = d ? pontoRuim(d) : [];
-      return `<div class="card" style="margin-top:10px;border-left:8px solid ${!d ? "#8CA0B5" : x.length ? "#A8480A" : "#15803d"}"><b style="font-size:18px">${sspEsc(p.c)}</b>${p.ss ? " · SS " + sspEsc(p.ss) : ""}<br>${sspEsc(p.e)}<br>${!d ? "<b>Falta visitar</b>" : `<b style="color:${x.length ? "#A8480A" : "#15803d"}">${x.length ? "⚠️ Não atende: " + sspEsc(x.join("; ")) : "✅ Tudo certo"}</b><br>Fica: ${sspEsc(d.onde)} · Hidrômetro: ${sspEsc(d.hd)}${d.cloro !== undefined ? " · Cloro: " + fmtLeit(d.cloro) + " mg/L" : " · Cloro não medido"}${d.obs ? "<br>" + sspEsc(d.obs) : ""}<div class="nota">${sspEsc(sspNome(d.quem))} · ${formatarQuando(d.em)}${linksFotos(d.fotos)}</div>`}${ger ? "" : `<button class="acao" onclick="pontoAbrir(${lista.indexOf(p)})">${d ? "Visitar de novo" : "Fazer a visita"}</button>`}</div>`; };
-    const ordem = l => [...l].sort((a, b) => !!vis[a.c] - !!vis[b.c]), q2 = eu ? [eu, eu === "Igor" ? "Oséias" : "Igor"] : ["Oséias", "Igor"];
+      return `<div class="card" style="margin-top:10px;border-left:8px solid ${!d ? "#8CA0B5" : x.length ? "#A8480A" : "#15803d"}"><b style="font-size:18px">${sspEsc(p.c)}</b> · ${sspEsc(p.l || "")}${p.ss ? " · SS " + sspEsc(p.ss) : ""}<br>${sspEsc(p.e)}<br>${!d ? "<b>Falta visitar</b>" : `<b style="color:${x.length ? "#A8480A" : "#15803d"}">${x.length ? "⚠️ Não atende: " + sspEsc(x.join("; ")) : "✅ Tudo certo"}</b><br>Fica: ${sspEsc(d.onde)} · Hidrômetro: ${sspEsc(d.hd)}${d.cloro !== undefined ? " · Cloro: " + fmtLeit(d.cloro) + " mg/L" : " · Cloro não medido"}${d.obs ? "<br>" + sspEsc(d.obs) : ""}<div class="nota">${sspEsc(sspNome(d.quem))} · ${formatarQuando(d.em)}${linksFotos(d.fotos)}${linkGps(d.gps)}</div>`}${ger ? "" : `<button class="acao" onclick="pontoAbrir(${lista.indexOf(p)})">${d ? "Visitar de novo" : "Fazer a visita"}</button>`}</div>`; };
+    const ordem = l => [...l].sort((a, b) => !!vis[a.c] - !!vis[b.c]), loc = (lista.find(p => p.q === eu) || {}).l, todos = [...new Set(lista.map(p => p.q))], q2 = eu ? [eu, ...todos.filter(q => q !== eu && lista.some(p => p.q === q && p.l === loc))] : todos;
     box.innerHTML = `<div class="aviso"><b>${feitos} de ${lista.length} pontos visitados.</b> ${ruins.length} precisam de providência.</div>` + (ger ? `<button class="acao" onclick="pontosImprimir()">Imprimir ou salvar o relatório em PDF</button>` : "") + `<div id="pc_imp">` + q2.map(q => { const l = lista.filter(p => p.q === q); return `<h3>${q === eu ? "Seus pontos" : "Pontos de " + q}: ${l.filter(p => vis[p.c]).length} de ${l.length}</h3>` + ordem(l).map(card).join(""); }).join("") + `</div>`;
   } catch (e) { box.textContent = "Não consegui carregar. Verifique a internet."; }
 }
 function pontosImprimir() {
   const w = window.open("", "_blank"); if (!w) { alert("Libere a abertura de janelas para imprimir."); return; }
-  w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Pontos de coleta da rede – São Desidério</title><style>body{font-family:Arial,sans-serif;font-size:11pt;margin:15mm}.card{border-bottom:1px solid #999;padding:8px 0;page-break-inside:avoid}</style></head><body><h2>EMBASA – Pontos de coleta da rede – São Desidério</h2>${document.querySelector("#pc_box .aviso").innerHTML}${document.getElementById("pc_imp").innerHTML}</body></html>`);
+  w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Pontos de coleta da rede</title><style>body{font-family:Arial,sans-serif;font-size:11pt;margin:15mm}.card{border-bottom:1px solid #999;padding:8px 0;page-break-inside:avoid}</style></head><body><h2>EMBASA – Pontos de coleta da rede – EL São Desidério</h2>${document.querySelector("#pc_box .aviso").innerHTML}${document.getElementById("pc_imp").innerHTML}</body></html>`);
   w.document.close(); setTimeout(() => w.print(), 400);
 }
 function pontoAbrir(i) {
@@ -1997,7 +2011,7 @@ function pontoAbrir(i) {
     <input id="pc_hd" class="campo" placeholder="Número do hidrômetro do ponto"><label style="display:flex;gap:10px;align-items:center;margin-bottom:12px"><input type="checkbox" id="pc_semhd" style="width:24px;height:24px">Não tem hidrômetro</label>
     <div class="nota">Cloro medido no local</div><input id="pc_cloro" class="campo" inputmode="decimal" placeholder="Quanto deu, em mg/L"><label style="display:flex;gap:10px;align-items:center;margin-bottom:12px"><input type="checkbox" id="pc_semcl" style="width:24px;height:24px">Não consegui medir (explicar abaixo)</label>
     <textarea id="pc_obs" class="campo" rows="3" placeholder="Falta alguma coisa? Precisa trocar algo? Descreva"></textarea>
-    <div class="card"><b>Fotos: ponto, hidrômetro, placa e arredores</b><br><button id="pl_fb0" class="acao" onclick="document.getElementById('pl_f0').click()">📷 Foto</button><input type="file" id="pl_f0" accept="image/*" multiple style="display:none" onchange="plFotoMais(0, this)"><div id="pl_fv0"></div></div>
+    ${campoGps()}<div class="card"><b>Fotos: ponto, hidrômetro, placa e arredores</b><br><button id="pl_fb0" class="acao" onclick="document.getElementById('pl_f0').click()">📷 Foto</button><input type="file" id="pl_f0" accept="image/*" multiple style="display:none" onchange="plFotoMais(0, this)"><div id="pl_fv0"></div></div>
     <button class="acao" onclick="pontoSalvar(this)">Concluir a visita</button>`; window.scrollTo(0, 0);
 }
 async function pontoSalvar(btn) {
@@ -2008,12 +2022,86 @@ async function pontoSalvar(btn) {
   const semhd = document.getElementById("pc_semhd").checked; if (!sumiu && !v("pc_hd") && !semhd) { alert("Informe o número do hidrômetro ou marque que não tem."); return; }
   const semcl = document.getElementById("pc_semcl").checked; if (!sumiu && !v("pc_cloro") && !semcl) { alert("Informe quanto deu o cloro ou marque que não conseguiu medir."); return; }
   if ((semcl || Object.values(itens).includes("problema") || /^Outro/.test(v("pc_onde"))) && !v("pc_obs")) { alert("Descreva o que encontrou."); return; }
+  if (gpsFalta(v("pc_obs"))) return;
   if (f.length < 2) { alert("Mande pelo menos 2 fotos."); return; }
-  const d = { ponto: window.pontoAtual.c, onde: v("pc_onde"), hd: semhd ? "não tem" : v("pc_hd") || "não informado", itens, obs: v("pc_obs") };
+  const d = { ponto: window.pontoAtual.c, onde: v("pc_onde"), hd: semhd ? "não tem" : v("pc_hd") || "não informado", itens, obs: v("pc_obs"), gps: window.gpsAtual };
   if (v("pc_cloro")) { d.cloro = numLeitura(v("pc_cloro")); if (isNaN(d.cloro) || d.cloro < 0) { alert("Digite o cloro só com números."); return; } }
   sspTravar(btn);
   try { d.fotos = await subirFotos(f, "ponto-" + d.ponto); await gravarFormulario("visita de ponto de coleta", d); alert("Visita do ponto " + d.ponto + " registrada."); renderAtual(); return; }
   catch (e) { alert("Não consegui salvar. Verifique a internet."); } sspDestravar(btn);
+}
+// ---------- cloro do dia na rede, às 8h. Aba Historico, "cloro diário": {loc, hora, ponto, cl, obs, fotos} ----------
+const CLORO_LOC = { catolandia: ["Catolândia", ["Isaque"], ["Escritório de Catolândia"], 1], baianopolis: ["Baianópolis", ["Jânio Gualberto", "Ivo"], ["Escritório de Baianópolis"], 1], angico: ["Angico", ["Renato", "Ramon"], [], 2] }; // nome, quem, pontos fixos, quantos por dia
+const ehPessoa = l => l.some(n => identidadeAtual().includes(normalizarNome(n)));
+function telaCloro(k) {
+  const [nome, , fixos, n] = CLORO_LOC[k], ger = window.MODO_GERENTE && !emPrevia(); window.plFotos = {}; setTimeout(() => cloroCarregar(k), 0);
+  return `<h2>Cloro do dia – ${nome}</h2>` + (ger ? "" : `<div class="nota" style="font-size:16px">Todo dia às 8h${n > 1 ? ", em " + n + " pontos diferentes, de segunda a sexta" : ", no escritório"}.</div>
+    <div class="nota">Hora da medição</div><input type="datetime-local" id="cd_hora" class="campo" value="${carroAgora()}" max="${carroAgora()}">
+    ${fixos.length ? `<input type="hidden" id="cd_ponto" value="${fixos[0]}">` : `<select id="cd_ponto" class="campo"><option value="">Carregando os pontos…</option></select>`}
+    <div class="nota">Quanto deu o cloro</div><input id="cd_cl" class="campo" inputmode="decimal" placeholder="mg/L"><textarea id="cd_obs" class="campo" rows="2" placeholder="Observação (opcional)"></textarea>
+    <div class="card"><button id="pl_fb0" class="acao" onclick="document.getElementById('pl_f0').click()">📷 Foto</button><input type="file" id="pl_f0" accept="image/*" multiple style="display:none" onchange="plFotoMais(0, this)"><div id="pl_fv0"></div></div>
+    <button class="acao" onclick="cloroSalvar('${k}', this)">Salvar o cloro</button>`) + `<h3>Histórico</h3><input type="month" id="cd_mes" class="campo" value="${hojeISO().slice(0, 7)}" onchange="cloroCarregar('${k}')"><div id="cd_box">Carregando...</div><button class="acao" style="background:#555" onclick="cloroImprimir('${nome}')">Imprimir ou salvar em PDF</button>`;
+}
+async function pontosDe(loc) { const h = await lerHist(["lista de pontos de coleta"]); return ((h[0] || {}).pontos || []).filter(p => p.l === loc); }
+async function cloroCarregar(k) {
+  const box = document.getElementById("cd_box"); if (!box) return; const nome = CLORO_LOC[k][0], mes = document.getElementById("cd_mes").value;
+  try {
+    const sel = document.getElementById("cd_ponto"); if (sel && sel.tagName === "SELECT" && sel.options.length < 2) { const p = await pontosDe(nome); sel.innerHTML = `<option value="">Qual ponto…</option>` + p.map(x => `<option value="${sspEsc(x.c + " – " + x.e)}">${sspEsc(x.c + " – " + x.e)}</option>`).join("") + `<option>Outro ponto (explicar)</option>`; }
+    const l = (await lerHist(["cloro diário"])).filter(d => d.loc === nome && String(d.hora).startsWith(mes)).sort((a, b) => a.hora < b.hora ? -1 : 1);
+    box.innerHTML = l.length ? `<table style="width:100%"><tr><th>Dia e hora</th><th>Ponto</th><th>Cloro (mg/L)</th><th>Quem</th></tr>${l.map(d => `<tr><td>${carroHora(d.hora)}</td><td>${sspEsc(d.ponto)}${d.obs ? "<br>" + sspEsc(d.obs) : ""}${linksFotos(d.fotos)}</td><td><b style="color:${d.cl < 0.2 || d.cl > 5 ? "#A8480A" : "#14263A"}">${fmtLeit(d.cl)}${d.cl < 0.2 ? " ⚠️ baixo" : d.cl > 5 ? " ⚠️ alto" : ""}</b></td><td>${sspEsc(sspNome(d.quem))}</td></tr>`).join("")}</table>` : "Nenhuma medição neste mês.";
+  } catch (e) { box.textContent = "Não consegui carregar. Verifique a internet."; }
+}
+async function cloroSalvar(k, btn) {
+  const v = id => document.getElementById(id).value.trim(), cl = numLeitura(v("cd_cl"));
+  if (!v("cd_hora") || v("cd_hora") > carroAgora()) { alert("Confira a hora da medição."); return; }
+  if (!v("cd_ponto")) { alert("Escolha o ponto."); return; } if (/^Outro/.test(v("cd_ponto")) && !v("cd_obs")) { alert("Explique qual é o ponto."); return; }
+  if (isNaN(cl) || cl < 0) { alert("Digite só o número do cloro, por exemplo 1,5."); return; }
+  if ((cl < 0.2 || cl > 5) && !confirm("Cloro de " + fmtLeit(cl) + " mg/L está fora do padrão (0,2 a 5). O valor está certo?")) return;
+  sspTravar(btn); try { await gravarFormulario("cloro diário", { loc: CLORO_LOC[k][0], hora: v("cd_hora"), ponto: v("cd_ponto"), cl, obs: v("cd_obs"), fotos: await subirFotos(window.plFotos[0], "cloro-" + k) }); alert("Cloro salvo."); renderAtual(); return; } catch (e) { alert("Não consegui salvar. Verifique a internet."); } sspDestravar(btn);
+}
+function folhaImprimir(titulo, sub, html) {
+  const w = window.open("", "_blank"); if (!w) { alert("Libere a abertura de janelas para imprimir."); return; }
+  w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${titulo}</title><style>body{font-family:Arial,sans-serif;font-size:11pt;margin:15mm}table{border-collapse:collapse;width:100%}td,th{border:1px solid #333;padding:5px;text-align:left}.card{border-bottom:1px solid #999;padding:8px 0;page-break-inside:avoid}</style></head><body><h2>EMBASA – ${titulo}</h2><p>${sub}</p>${html}<p style="margin-top:40px">Conferido por: ______________________________</p></body></html>`);
+  w.document.close(); setTimeout(() => w.print(), 400);
+}
+function cloroImprimir(nome) { folhaImprimir("Controle diário de cloro na rede – " + nome, "Mês: " + document.getElementById("cd_mes").value.split("-").reverse().join("/"), document.getElementById("cd_box").innerHTML); }
+// ---------- descargas no Angico. Aba Historico, "descarga de água": {loc, tipo, local, ref, ini, fim, gps, obs, fotos, ss} ----------
+function telaDescarga() {
+  const ger = window.MODO_GERENTE && !emPrevia(); window.plFotos = {}; setTimeout(descCarregar, 0);
+  return `<h2>Descargas – Angico</h2>` + (ger ? "" : `<div class="nota" style="font-size:16px">Registre cada descarga na hora em que fizer. O escritório gera a SS com o horário que você informar.</div>
+    <select id="ds_tipo" class="campo" onchange="descTipo()"><option value="">O que você fez…</option><option value="ponto">Descarga em ponto de coleta</option><option value="rede">Descarga de rede</option></select>
+    <div id="ds_p" style="display:none"><select id="ds_ponto" class="campo"><option value="">Carregando os pontos…</option></select></div>
+    <div id="ds_r" style="display:none"><input id="ds_rua" class="campo" placeholder="Nome da rua"><input id="ds_ref" class="campo" placeholder="Referência próxima"></div>
+    <div class="nota">Começou</div><input type="datetime-local" id="ds_ini" class="campo" max="${carroAgora()}"><div class="nota">Terminou</div><input type="datetime-local" id="ds_fim" class="campo" value="${carroAgora()}">
+    <textarea id="ds_obs" class="campo" rows="2" placeholder="Como a água saiu? Observações"></textarea>${campoGps()}
+    <div class="card"><b>Fotos da rua e da descarga</b><br><button id="pl_fb0" class="acao" onclick="document.getElementById('pl_f0').click()">📷 Foto</button><input type="file" id="pl_f0" accept="image/*" multiple style="display:none" onchange="plFotoMais(0, this)"><div id="pl_fv0"></div></div>
+    <button class="acao" onclick="descSalvar(this)">Salvar a descarga</button>`) + `<h3>Histórico</h3><input type="month" id="ds_mes" class="campo" value="${hojeISO().slice(0, 7)}" onchange="descCarregar()"><div id="ds_box">Carregando...</div><button class="acao" style="background:#555" onclick="folhaImprimir('Descargas – Angico', 'Mês: ' + document.getElementById('ds_mes').value.split('-').reverse().join('/'), document.getElementById('ds_box').innerHTML)">Imprimir ou salvar em PDF</button>`;
+}
+function descTipo() { const t = document.getElementById("ds_tipo").value; document.getElementById("ds_p").style.display = t === "ponto" ? "" : "none"; document.getElementById("ds_r").style.display = t === "rede" ? "" : "none"; }
+async function descCarregar() {
+  const box = document.getElementById("ds_box"); if (!box) return;
+  try {
+    const sel = document.getElementById("ds_ponto"); if (sel && sel.options.length < 2) { const p = await pontosDe("Angico"); sel.innerHTML = `<option value="">Qual ponto…</option>` + p.map(x => `<option value="${sspEsc(x.c + " – " + x.e)}">${sspEsc(x.c + " – " + x.e)}</option>`).join(""); }
+    const l = (await lerHist(["descarga de água"])).filter(d => String(d.ini).startsWith(document.getElementById("ds_mes").value));
+    box.innerHTML = l.length ? l.map(d => `<div class="card" style="margin-top:8px"><b>${d.tipo === "rede" ? "Descarga de rede" : "Ponto de coleta"}: ${sspEsc(d.local)}</b>${d.ref ? "<br>Referência: " + sspEsc(d.ref) : ""}<br>${carroHora(d.ini)} até ${carroHora(d.fim)}${d.obs ? "<br>" + sspEsc(d.obs) : ""}<div class="nota">${sspEsc(sspNome(d.quem))}${linksFotos(d.fotos)}${linkGps(d.gps)}</div></div>`).join("") : "Nenhuma descarga neste mês.";
+  } catch (e) { box.textContent = "Não consegui carregar. Verifique a internet."; }
+}
+async function descSalvar(btn) {
+  const v = id => document.getElementById(id).value.trim(), t = v("ds_tipo"), local = t === "ponto" ? v("ds_ponto") : v("ds_rua"), f = window.plFotos[0] || [];
+  if (!t) { alert("Informe o que você fez."); return; } if (!local) { alert(t === "ponto" ? "Escolha o ponto." : "Informe o nome da rua."); return; } if (t === "rede" && !v("ds_ref")) { alert("Informe uma referência próxima."); return; }
+  if (!v("ds_ini") || !v("ds_fim") || v("ds_fim") <= v("ds_ini") || v("ds_fim") > carroAgora()) { alert("Confira os horários de início e fim."); return; }
+  if (gpsFalta(v("ds_obs"))) return; if (!f.length) { alert("Mande pelo menos uma foto."); return; }
+  sspTravar(btn); try { await gravarFormulario("descarga de água", { loc: "Angico", tipo: t, local, ref: t === "rede" ? v("ds_ref") : "", ini: v("ds_ini"), fim: v("ds_fim"), obs: v("ds_obs"), gps: window.gpsAtual, fotos: await subirFotos(f, "descarga-angico") }); alert("Descarga salva."); renderAtual(); return; } catch (e) { alert("Não consegui salvar. Verifique a internet."); } sspDestravar(btn);
+}
+Object.keys(CLORO_LOC).forEach(k => { TELAS["cloro_" + k] = () => telaCloro(k); }); TELAS.descarga = () => telaDescarga();
+// Botões da rede: Angico em Serviços; Genildo, Jânio Gualberto e Ivo no começo. Isaque faz a visita dos pontos pelo Digiteam, só o cloro é no painel
+function menuRede(itens) {
+  if (window.MODO_GERENTE && !emPrevia()) return itens;
+  const pontos = { nome: "Pontos de coleta da rede", tela: "pontosColeta" }, cl = k => ({ nome: "Cloro do dia – 8h", tela: "cloro_" + k });
+  if (ehPessoa(["Renato", "Ramon"])) { const n = itens.findIndex(i => i.grupo === "servicos"), b = [pontos, cl("angico"), { nome: "Descargas – pontos e rede", tela: "descarga" }].map(i => Object.assign(i, { grupo: "servicos" })); return n < 0 ? [...b, ...itens] : [...itens.slice(0, n), ...b, ...itens.slice(n)]; }
+  if (ehPessoa(["Jânio Gualberto", "Ivo"])) return [cl("baianopolis"), pontos, ...itens];
+  if (ehPessoa(["Isaque"])) return [cl("catolandia"), ...itens];
+  if (ehPessoa(["Genildo"])) return [pontos, ...itens]; return itens;
 }
 function telaVisita() {
   window.fotosEnc = []; const ger = window.MODO_GERENTE && !emPrevia(); setTimeout(visitaCarregar, 0);
@@ -2169,6 +2257,20 @@ async function salvarDez(k, btn) {
   sspTravar(btn); try { await gravarFormulario("estoque dezembro/2026", { eta: k, p, dif }); alert("Salvo para o relatório de dezembro."); renderAtual(); return; } catch (e) { alert("Não consegui salvar. Verifique a internet."); } sspDestravar(btn);
 }
 ["sd", "angico", "mozondo"].forEach(k => { TELAS["bruta_" + k] = () => telaAgua("bruta", k); TELAS["tratada_" + k] = () => telaAgua("tratada", k); TELAS["relMes_" + k] = () => telaRelMes(k); });
+
+// ---------- digitação no Jupiter (Siságua e bacteriológico): o que falta, por plantão ----------
+// O Claude consulta o Jupiter e grava na aba Historico, "situação do Jupiter": {eta, ate, falta:[{d, t:"dia"|"noite", quem, eta, fil}], conferir, bact}. Vale a última de cada ETA.
+function telaJupiter(k) { setTimeout(() => jupCarregar(k), 0); return `<h2>Digitação no Jupiter – ${FILTROS_ETA[k].nome}</h2><div id="ju_box">Carregando...</div>`; }
+async function jupCarregar(k) {
+  const box = document.getElementById("ju_box"); if (!box) return;
+  try {
+    const d = (await lerHist(["situação do Jupiter"])).find(x => x.eta === k); if (!d) { box.textContent = "Ainda não há consulta para esta ETA."; return; }
+    const ger = window.MODO_GERENTE && !emPrevia(), meu = q => !ger && String(q).split(" e ").some(n => identidadeAtual().includes(normalizarNome(n))), l = d.falta || [];
+    const lin = f => `<tr${meu(f.quem) ? ' style="background:#FDF1E7"' : ""}><td>${f.d.slice(8)}/${f.d.slice(5, 7)} ${f.t}</td><td>${sspEsc(f.quem)}</td><td>${f.eta || "—"}</td><td>${f.fil || "—"}</td></tr>`, tab = x => `<table style="width:100%"><tr><th>Plantão</th><th>Operador</th><th>Saída da ETA</th><th>Filtros</th></tr>${x.map(lin).join("")}</table>`, soma = (x, c) => x.reduce((t, f) => t + (f[c] || 0), 0), m = l.filter(f => meu(f.quem));
+    box.innerHTML = `<div class="nota">Consulta até ${sspEsc(d.ate)}. Os nomes seguem a escala; se houve troca de plantão, avise o escritório.</div>` + (!ger && m.length ? `<div class="aviso"><b>Seus plantões: faltam ${soma(m, "eta")} coletas da ETA e ${soma(m, "fil")} de filtros.</b></div>${tab(m)}<h3>Todos os plantões</h3>` : "") + (l.length ? `<div class="aviso"><b>Total: ${soma(l, "eta")} coletas da ETA e ${soma(l, "fil")} de filtros.</b></div>${tab(l)}` : `<div class="aviso"><b>Nenhuma coleta da ETA ou de filtro pendente.</b></div>`) + (d.conferir ? `<p><b>Conferir:</b> ${sspEsc(d.conferir)}</p>` : "") + (d.bact ? `<h3>Bacteriológico</h3><p>${sspEsc(d.bact)}</p>` : "") + `<div class="nota">Digite só o que está na folha. Se não foi medido, deixe em branco e informe o motivo no livro do plantão.</div>`;
+  } catch (e) { box.textContent = "Não consegui carregar. Verifique a internet."; }
+}
+["sd", "mozondo", "angico"].forEach(k => { TELAS["jup_" + k] = () => telaJupiter(k); });
 
 // ---------- fotos dos papéis da ETA, dia a dia (o escritório digita depois) ----------
 // Aba Historico, "foto de papel": {eta, tipo, dia, fotos:[links]}. Várias fotos por dia; todas ficam guardadas.
@@ -2438,10 +2540,10 @@ function menuGruposEta(itens) {
   const escala = k === "sd" ? { nome: "Escala", sub: [{ nome: "Escala da ETA São Desidério", tela: "escalaSD" }, { nome: "Escala do escritório – sobreaviso", tela: "escalaSobreaviso" }] } : k === "mozondo" ? { nome: "Escala", tela: "escalaMozondo" } : { nome: "Escala", tela: "escalaAngico" };
   const g = [
     { nome: "Receber plantão", dica: "Ao chegar: tinas, decantador, filtros e floculação", tela: "plantao_" + k, largo: true },
-    k === "sd" ? { nome: "Leituras das 7h", dica: "Todo dia", tela: "leit7" } : k === "angico" ? { nome: "Leituras", dica: "Macro às 7h, Coelba e bomba", sub: ANG_BOTAO.sub.filter(i => i.tela !== "angHist") } : { nome: "Macros das 7h", dica: "Todo dia", tela: "macrosMozondo" },
+    k === "sd" ? { nome: "Leituras das 7h", dica: "Todo dia", tela: "leit7" } : k === "angico" ? { nome: "Leituras", dica: "Macro às 7h, Coelba e bomba", sub: ANG_BOTAO.sub.filter(i => i.tela !== "angHist") } : { nome: "Leituras das 7h", dica: "Saída, vazão e Buriti Cortado", tela: "macrosMozondo" },
     { nome: "Níveis", dica: "De 2 em 2 horas", tela: NIVEL_TELAS[k][0] },
     { nome: "Produto químico", dica: "Usou ou recebeu", sub: [{ nome: "Alimentar o sistema", tela: "quimicoAlimentar" }, { nome: "Consultar estoque", tela: "quimicoEstoque" }, { nome: "Histórico de uso e recebimento", tela: "quimicoHistorico" }] },
-    { nome: "Lavar filtro", dica: "Início e fim", tela: "filtro_" + k }, ...(BACT_ETAS.includes(k) ? [{ nome: "Coleta bacteriológica", dica: "Retirar em 24 horas", tela: "bact_" + k }] : []), { nome: "Livro do plantão", dica: "Anormalidades e ocorrências", tela: "livro_" + k, largo: !BACT_ETAS.includes(k) }, { nome: "Água bruta", dica: "Físico-químico do dia", tela: "bruta_" + k }, { nome: "Água tratada", dica: "Físico-químico do dia", tela: "tratada_" + k }].map(i => Object.assign(i, { grupo: "rotina" }))
+    { nome: "Lavar filtro", dica: "Início e fim", tela: "filtro_" + k }, ...(BACT_ETAS.includes(k) ? [{ nome: "Coleta bacteriológica", dica: "Retirar em 24 horas", tela: "bact_" + k }] : []), { nome: "Livro do plantão", dica: "Anormalidades e ocorrências", tela: "livro_" + k, largo: !BACT_ETAS.includes(k) }, ...(ETAS_FOTO_PAPEL.includes(k) ? Object.keys(PAPEIS).map(t => ({ nome: "Foto: " + PAPEIS[t].toLowerCase(), dica: "Do dia 1 ao 31", tela: "papel_" + t + "_" + k })) : []), { nome: "Água bruta", dica: "Físico-químico do dia", tela: "bruta_" + k }, { nome: "Água tratada", dica: "Físico-químico do dia", tela: "tratada_" + k }, ...(k === "angico" ? [] : [{ nome: "Jupiter: o que falta digitar", dica: "Siságua e bacteriológico", tela: "jup_" + k, largo: true }])].map(i => Object.assign(i, { grupo: "rotina" }))
     .concat([{ nome: "Ocorrência", sub: [{ nome: "Solicitar abertura", tela: "ocorAbrir" }, { nome: "Minhas ocorrências", tela: "ocorMinhas" }] }, { nome: "Vazamento", tela: "vazPedido" }, { nome: "Coelba", tela: "coelba" }].map(i => Object.assign(i, { grupo: "avisar" })),
       [k === "sd" ? { nome: "Telemetria", tela: "telemetria" } : null, { nome: "Históricos", sub: hist }, escala, { nome: "Mapa", tela: "mapaCompleto" }].filter(Boolean).map(i => Object.assign(i, { grupo: "consultar" })),
       PEDIDOS_EQUIPE.filter(i => i.tela !== "conserto").map(i => Object.assign({}, i, { grupo: "pedidos", nome: { ferias: "Férias", pedidoUNBA: "UNBA", aquisicao: "RILC – compra em loja", }[i.tela] || i.nome })), { nome: "Manutenção e reforma", tela: "manutEta", grupo: "pedidos" }, { nome: "Formulários", tela: "formularios", grupo: "pedidos" });
@@ -2450,8 +2552,8 @@ function menuGruposEta(itens) {
   const solta = l => l.flatMap(i => i.sub && ["Outros", "ETA", "Serviços da ETA", "Rotina diária da ETA"].includes(i.nome) ? solta(i.sub) : [i]);
   const resto = solta(itens).filter(i => telas([i]).some(t => !tem.has(t))).filter((i, n, a) => a.findIndex(j => j.nome === i.nome && j.tela === i.tela) === n)
     .map(i => Object.assign({}, i, { grupo: "servicos", prioridade: false, grande: false }));
-  const semCarro = resto.filter(i => i.tela !== "usoCarro"); // carro sempre em primeiro nos serviços
-  resto.splice(0, resto.length, { nome: "Carro – pegar ou devolver", tela: "usoCarro", grupo: "servicos" }, ...(k === "sd" ? [{ nome: "Moto – pegar ou devolver", tela: "usoMoto", grupo: "servicos" }, { nome: "Visita fora da ETA", tela: "visitaEta", grupo: "servicos" },
+  const semCarro = resto.filter(i => !["usoCarro", "usoMoto", "checklistMoto"].includes(i.tela)); // carro e moto: só na ETA São Desidério, em primeiro
+  resto.splice(0, resto.length, ...(k === "sd" ? [{ nome: "Carro – pegar ou devolver", tela: "usoCarro", grupo: "servicos" }, { nome: "Moto – pegar ou devolver", tela: "usoMoto", grupo: "servicos" }, { nome: "Visita fora da ETA", tela: "visitaEta", grupo: "servicos" },
     ...(ehEtaSD(ETA_SD_PROPRIOS) ? [{ nome: "Almoxarifado – ETA São Desidério", tela: "almoxarifadoCatalogo", local: "ETA São Desidério", grupo: "servicos" }] : [])] : []), ...semCarro);
   if (ehEtaSD(ETA_SD_TERC)) resto.unshift({ nome: "SS pendentes", grupo: "servicos", sub: [{ nome: "Limpeza e vistoria das unidades", tela: "limpezas" }, { nome: "Pontos de coleta da rede", tela: "pontosColeta" }, { nome: "Demandas Agersa", tela: "gersa" }] });
   return GRUPOS_ETA.flatMap(([id]) => id === "servicos" ? resto : g.filter(i => i.grupo === id));
@@ -2977,7 +3079,7 @@ function mostrarMenu(itens, titulo) {
       itens = itens.map(i => i.nome === "Outros" && i.sub ? Object.assign({}, i, { sub: i.sub.filter(fica) }) : i).filter(i => fica(i) || (i.nome === "Outros" && i.sub && i.sub.length));
     }
   }
-  if (!pilha.length) itens = menuAguaBruta(menuGruposEta(menuRotinaEta(menuPedidosEquipe(menuEtaSD(itens))))); // 21/12
+  if (!pilha.length) itens = menuRede(menuAguaBruta(menuGruposEta(menuRotinaEta(menuPedidosEquipe(menuEtaSD(itens)))))); // 21/12
 window.menuNaTela = itens; // a lista exatamente como aparece na tela (abrir(i) usa esta lista)
   const app = document.getElementById("app");
   let html = "";
@@ -3413,8 +3515,9 @@ function calcularMacro() {
 
 function calcularConsumosMozondo() {
   [["ms_leitura", "ms_consumo", "Macro saída da ETA"], ["bc_leitura", "bc_consumo", "Macro Buriti Cortado"]].forEach(([leit, cons, nome]) => {
-    const atual = parseFloat(document.getElementById(leit).value);
-    const anterior = window.ultimasLeituras[nome];
+    if (!document.getElementById(leit)) return;
+    const atual = leituraMacro(document.getElementById(leit).value);
+    const anterior = (window.ultimasLeituras || {})[nome];
     document.getElementById(cons).value = (!isNaN(atual) && anterior) ? (atual - anterior.leitura).toFixed(1) : "";
   });
 }
@@ -12286,10 +12389,15 @@ async function salvarTela(btn, aba) {
     const data = (area.querySelector('input[type="date"]') || {}).value || "";
     const dh = data + "T07:00:00";
     const u = window.credenciais.usuario;
-    const linhas = [
-      [dh, u, "Macro saída da ETA", document.getElementById("ms_leitura").value, document.getElementById("ms_consumo").value],
-      [dh, u, "Macro Buriti Cortado", document.getElementById("bc_leitura").value, document.getElementById("bc_consumo").value]
-    ];
+    const linhas = [], agora = new Date().toISOString();
+    for (const [id, cons, nome, rot] of [["ms_leitura", "ms_consumo", "Macro saída da ETA", "leitura da saída da ETA"], ["ms_vazao", "", "MZD – Vazão macro saída", "vazão da saída da ETA"], ["bc_leitura", "bc_consumo", "Macro Buriti Cortado", "leitura de Buriti Cortado"]]) {
+      const e = document.getElementById(id); if (!e || !e.value.trim()) continue;
+      const v = leituraMacro(e.value), c = cons ? document.getElementById(cons).value : ""; if (isNaN(v) || v < 0) { alert("Digite só números em: " + rot + "."); return; }
+      if (c !== "" && Number(c) < 0 && !confirm("A " + rot + " está menor que a anterior. Está certo?")) return;
+      linhas.push([dh, u, nome, v, c, agora]);
+    }
+    if (!linhas.length) { alert("Preencha pelo menos uma leitura."); return; }
+    if (dh > new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 19)) { alert("Ainda não chegou o horário das 7h desse dia. Confira a data."); return; }
     try {
       const res = await chamarApi({ acao: "gravarVarias", usuario: u, senha: window.credenciais.senha, aba: "Leituras", linhas: linhas.map(l => l.map((c, k) => k >= 3 ? numOuTexto(c) : c)) });
       alert(res.erro ? res.erro : "Leitura salva no histórico.");
@@ -12943,7 +13051,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "22/12 01h30";
+const VERSAO_PAINEL = "22/12 02h30";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";

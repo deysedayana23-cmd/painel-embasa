@@ -101,3 +101,6 @@ Este painel é alterado a partir de MAIS DE UMA conta do Claude. Por isso:
 - Fotos dos papéis do Angico (Siságua e lavagem de filtro), por dia: aba Historico, "foto de papel" {eta, tipo: sisagua|filtro, dia, fotos}. O escritório lê as fotos e digita nos formulários do dia; número ilegível se pergunta, não se deduz.
 - Limpezas: LIMPEZA_AGENDA divide as unidades entre Oséias e Igor e dá a 1ª data; `limpezaData(unidade, últimaISO)` dá o próximo dia. SS no SCI não são geradas por aqui.
 - Pontos de coleta da rede: lista na planilha (Historico, "lista de pontos de coleta" {pontos:[{c,e,q,ss}]}, vale a última) e visitas em "visita de ponto de coleta". Endereços não vão para o repositório.
+- Painel novo nas 3 ETAs (carro e moto só em São Desidério). Mozondó: 3 filtros; leituras das 7h = macro da saída, "MZD – Vazão macro saída" (m³/h) e Buriti Cortado.
+- "situação do Jupiter" na aba Historico {eta, ate, falta, conferir, bact}: gravada pelo Claude depois de consultar o Jupiter.
+- Rede (menuRede): "cloro diário" {loc, hora, ponto, cl}, "descarga de água" {tipo, local, ref, ini, fim, gps, fotos} e visitas de pontos com gps, tudo na aba Historico. Lista de pontos: cada item tem l (localidade) e q (responsável; "Ramon e Renato" = os dois).
