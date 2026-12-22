@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 22/12 00h05</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 22/12 00h30</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -226,12 +226,11 @@ const TELAS = {
 
   quimicoHistorico: () => `<div class="nota">Carregando histórico...</div>`,
 
-  quimicoEstoque: () => `
+  quimicoEstoque: () => { setTimeout(() => { const e = document.getElementById("qe_local"); if (!e) return; const o = [...e.options].filter(x => etasDaPessoa().includes(x.value)); if (!e.value && o.length === 1) e.value = o[0].value; mostrarEstoqueQuimico(); }, 0); return `
     <h2>Estoque de produto químico</h2>
     <select id="qe_local" class="campo" onchange="mostrarEstoqueQuimico()">${opcoesEtaPessoa(true)}</select>
-    <select id="qe_produto" class="campo" onchange="mostrarEstoqueQuimico()"><option value="">Produto…</option>${PRODUTOS_QUIMICO.map(p => `<option>${p}</option>`).join("")}</select>
-    <div id="qe_saldo" class="nota"></div>
-    <button class="acao" onclick="mostrarEstoqueQuimico()">Consultar</button>`,
+    <div id="qe_saldo" style="font-size:17px"></div>
+    <button class="acao" onclick="mostrarEstoqueQuimico()">Atualizar</button>`; },
 
   nivelHistorico: () => `<div class="nota">Carregando histórico...</div>`,
   nivelHistSD: () => telaNivelHist("sd"),
@@ -1902,7 +1901,7 @@ async function livroCarregar(k, dias, alvo) {
     const l = (await lerHist(["anormalidade do plantão", "recebimento de plantão"])).filter(d => d.eta === k && d.hora && new Date(d.hora + ":00-03:00") >= desdeDias(n)).sort((a, b) => a.hora < b.hora ? 1 : -1);
     box.innerHTML = l.length ? l.map(d => { if (d.titulo === "anormalidade do plantão") return `<div class="card" style="margin-top:8px"><b>${carroHora(d.hora)} · ${sspEsc(sspNome(d.quem))}</b><br>${sspEsc(d.txt)}${d.pend ? `<br><b style="color:#A8480A">⚠️ Ficou para o próximo plantão resolver</b>` : ""}<div class="nota">Anormalidade${linksFotos(d.fotos)}</div></div>`;
       const ruim = Object.keys(d.itens || {}).filter(i => d.itens[i] !== "ok");
-      return `<div class="card" style="margin-top:8px"><b>${carroHora(d.hora)} · ${sspEsc(sspNome(d.quem))}</b> recebeu o plantão de ${sspEsc(d.de)}<br>${ruim.length ? `<b style="color:#A8480A">⚠️ Não estava certo: ${sspEsc(ruim.join(", "))}</b>` : "Tudo certo"}${d.obs ? "<br>" + sspEsc(d.obs) : ""}</div>`; }).join("") : `<div class="nota">Nenhum registro no período.</div>`;
+      return `<div class="card" style="margin-top:8px"><b>${carroHora(d.hora)} · ${sspEsc(sspNome(d.quem))}</b> recebeu o plantão de ${sspEsc(d.de)}<br>${ruim.length ? `<b style="color:#A8480A">⚠️ Não estava certo: ${sspEsc(ruim.join(", "))}</b>` : "Tudo certo"}${d.obs ? "<br>" + sspEsc(d.obs) : ""}<div class="nota">${linksFotos(d.fotos)}${plFotosItemLinks(d)}</div></div>`; }).join("") : `<div class="nota">Nenhum registro no período.</div>`;
   } catch (e) { box.textContent = "Não consegui carregar. Verifique a internet."; }
 }
 function livroImprimir(nome) {
@@ -2203,16 +2202,27 @@ Object.keys(FILTROS_ETA).forEach(k => { TELAS["livro_" + k] = () => telaLivro(k)
 Object.assign(TELAS, { limpezas: () => telaLimpezas(), visitaEta: () => telaVisita(), obsEquipe: () => { setTimeout(obsCarregar, 0); return `<h2>Observações da equipe</h2><select id="ob_dias" class="campo" onchange="obsCarregar()"><option value="1">Últimas 24 horas</option><option value="3" selected>Últimos 3 dias</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option></select><label><input type="checkbox" id="ob_al" onchange="obsCarregar()"> Só o que precisa de providência</label><div id="ob_box">Carregando...</div>`; } });
 // 21/12 (Deyse): recebimento de plantão. Quem chega confere o que o plantão anterior deixou. Aba Historico, "recebimento de plantão": {eta, hora, de, itens:{item:"ok"|"problema"}, obs, fotos}
 const PLANTAO_EQUIPE = { sd: ["Igor", "Oséias", "Acácio", "Jânio Lima", "Eduardo"], angico: ["Renato", "Ramon"], mozondo: ["Murilo", "Alan", "Juvenson", "Valdesandro"] };
-const plantaoItens = k => ["Tina de sulfato cheia", "Tina de cloro cheia", "Decantador em bom estado", ...(FILTROS_ETA[k].n > 1 ? Array.from({ length: FILTROS_ETA[k].n }, (_, i) => "Filtro " + (i + 1) + " em bom estado") : ["Filtro em bom estado"]), "Água floculando"];
+const plantaoItens = k => ["Tina de sulfato cheia", "Tina de cloro cheia", "Decantador em bom estado", ...(FILTROS_ETA[k].n > 1 ? Array.from({ length: FILTROS_ETA[k].n }, (_, i) => "Filtro " + (i + 1) + " em bom estado") : ["Filtro em bom estado"]), "Água floculando", "Casa da dosadora limpa", ...(k === "angico" ? ["Reservatório extravasando"] : ["Reservatório 1 extravasando", "Reservatório 2 extravasando"])];
+const plantaoRuimSim = it => /extravasando$/.test(it); // nestes, "Sim" é o problema
+// Fotos por item: quantas quiser, da câmera ou da galeria. Ficam em fotosItem {item: [links]}
+function plFotoMais(i, inp) { (window.plFotos[i] = window.plFotos[i] || []).push(...inp.files); inp.value = ""; plFotoVer(i); }
+function plFotoTirar(i, q) { window.plFotos[i].splice(q, 1); plFotoVer(i); }
+function plFotoVer(i) {
+  const l = window.plFotos[i] || [], b = document.getElementById("pl_fb" + i); b.textContent = l.length ? "📷 Mais fotos (" + l.length + ")" : "📷 Foto";
+  document.getElementById("pl_fv" + i).innerHTML = l.map((a, q) => `<span style="position:relative;display:inline-block;margin:6px 8px 0 0"><img src="${a.__u || (a.__u = URL.createObjectURL(a))}" alt="foto ${q + 1}" style="width:64px;height:64px;object-fit:cover;border-radius:8px"><button onclick="plFotoTirar(${i},${q})" aria-label="Tirar esta foto" style="position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:13px;border:none;background:#A8480A;color:#fff;font-weight:700">×</button></span>`).join("");
+}
+const plFotosItemLinks = d => Object.keys(d.fotosItem || {}).map(it => "<br>" + sspEsc(it) + ":" + linksFotos(d.fotosItem[it])).join("");
 function telaPlantao(k) {
-  window.fotosEnc = [];
+  window.fotosEnc = []; window.plFotos = {};
   const eu = identidadeAtual(); setTimeout(() => livroCarregar(k, 2, "pl_livro"), 0);
   return `<h2>Receber plantão – ${FILTROS_ETA[k].nome}</h2><div class="nota">Preencha ao chegar. O plantão anterior deve deixar as tinas de sulfato e de cloro cheias.</div>
     <details class="card" open><summary><b>Livro do plantão – últimos 2 dias</b></summary><div id="pl_livro">Carregando...</div></details><div class="nota">Horário em que recebeu</div><input type="datetime-local" id="pl_hora" class="campo" value="${carroAgora()}">
     <select id="pl_de" class="campo"><option value="">Recebi o plantão de…</option>${PLANTAO_EQUIPE[k].filter(n => !eu.includes(normalizarNome(n))).map(n => `<option>${n}</option>`).join("")}<option>Outro</option></select>
-    <div class="card">${plantaoItens(k).map((it, i) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #eee"><b style="font-size:16px">${it}?</b>
-      <select id="pl_i${i}" class="campo" style="width:auto;margin:0"><option value="">…</option><option value="ok">Sim</option><option value="problema">Não</option></select></div>`).join("")}</div>
-    <textarea id="pl_obs" class="campo" rows="2" placeholder="Se marcou Não, explique o que encontrou"></textarea>${carroFoto("Foto (opcional; tire se encontrou problema)")}
+    <div class="card">${plantaoItens(k).map((it, i) => `<div style="padding:10px 0;border-bottom:1px solid #dbe2ea"><b style="font-size:16px">${it}?</b><div style="display:flex;gap:8px;margin-top:6px">
+      <select id="pl_i${i}" class="campo" style="flex:1;margin:0"><option value="">Responder…</option>${plantaoRuimSim(it) ? '<option value="ok">Não</option><option value="problema">Sim</option>' : '<option value="ok">Sim</option><option value="problema">Não</option>'}</select>
+      <button id="pl_fb${i}" onclick="document.getElementById('pl_f${i}').click()" style="flex:1;border:2px solid #0C447C;background:#fff;color:#0C447C;border-radius:8px;font-size:15px;font-weight:700">📷 Foto</button></div>
+      <input type="file" id="pl_f${i}" accept="image/*" multiple style="display:none" onchange="plFotoMais(${i}, this)"><div id="pl_fv${i}"></div></div>`).join("")}</div>
+    <textarea id="pl_obs" class="campo" rows="2" placeholder="Se encontrou algum problema, explique aqui"></textarea>${carroFoto("Outras fotos (opcional)")}
     <button class="acao" onclick="salvarPlantao('${k}', this)">Confirmar o recebimento</button>`;
 }
 async function salvarPlantao(k, btn) {
@@ -2226,7 +2236,8 @@ async function salvarPlantao(k, btn) {
   try {
     const fotos = [];
     for (const a of window.fotosEnc || []) { const f = await chamarApi({ acao: "salvarFoto", ...c, base64: await carimbarFoto(a, null), tipo: "image/jpeg", nome: "plantao-" + k + ".jpg" }); if (f.erro) throw new Error(f.erro); fotos.push(f.url); }
-    const r = await chamarApi({ acao: "gravarVarias", ...c, aba: "Historico", linhas: [[new Date().toISOString(), c.usuario, "recebimento de plantão", JSON.stringify({ eta: k, hora: v("pl_hora"), de: v("pl_de"), itens, obs: v("pl_obs"), fotos })]] });
+    const fotosItem = {}; for (const [i, it] of lista.entries()) if ((window.plFotos[i] || []).length) fotosItem[it] = await subirFotos(window.plFotos[i], "plantao-" + k);
+    const r = await chamarApi({ acao: "gravarVarias", ...c, aba: "Historico", linhas: [[new Date().toISOString(), c.usuario, "recebimento de plantão", JSON.stringify({ eta: k, hora: v("pl_hora"), de: v("pl_de"), itens, obs: v("pl_obs"), fotos, fotosItem })]] });
     if (r.erro) throw new Error(r.erro);
     alert("Plantão recebido. Bom trabalho!"); renderAtual(); return;
   } catch (e) { alert("Não consegui salvar. Verifique a internet."); }
@@ -2240,7 +2251,7 @@ async function carregarPlantao(k) {
     const l = r.dados.filter(x => x[2] === "recebimento de plantão").map(x => { try { return Object.assign(JSON.parse(x[3]), { quem: x[1], dig: x[0] }); } catch (e) { return {}; } }).filter(d => d.eta === k && d.itens).reverse().slice(0, 60);
     box.innerHTML = l.length ? l.map(d => { const ruim = Object.keys(d.itens).filter(i => d.itens[i] !== "ok");
       return `<div class="card" style="margin-top:10px;border-left:6px solid ${ruim.length ? "#A8480A" : "#0C447C"}"><b>${carroHora(d.hora)}</b> · ${sspEsc(d.quem)} recebeu de ${sspEsc(d.de)}<br>${ruim.length ? "<b style='color:#A8480A'>⚠️ Não estava certo: " + sspEsc(ruim.join(", ")) + "</b>" : "✅ Tudo certo"}${d.obs ? "<br>" + sspEsc(d.obs) : ""}
-        <div class="nota">Digitado: ${seloDigitacao(d.hora + ":00-03:00", d.dig)}${(d.fotos || []).map((u, q) => /^https:\/\//.test(u) ? ` · <a href="${sspEsc(u)}" target="_blank" rel="noopener">foto ${q + 1}</a>` : "").join("")}</div></div>`; }).join("") : "Nenhum recebimento ainda.";
+        <div class="nota">Digitado: ${seloDigitacao(d.hora + ":00-03:00", d.dig)}${(d.fotos || []).map((u, q) => /^https:\/\//.test(u) ? ` · <a href="${sspEsc(u)}" target="_blank" rel="noopener">foto ${q + 1}</a>` : "").join("")}${plFotosItemLinks(d)}</div></div>`; }).join("") : "Nenhum recebimento ainda.";
   } catch (e) { box.textContent = "Não consegui carregar. Verifique a internet."; }
 }
 ["sd", "angico", "mozondo"].forEach(k => { TELAS["plantao_" + k] = () => telaPlantao(k);
@@ -3455,28 +3466,23 @@ function atualizarUnidadesQuimico() {
   document.getElementById("qm_un").innerHTML = `<option value="">Unidade…</option>` + opcoes.map(o => `<option>${o}</option>`).join("");
 }
 
-// Estoque da ETA = recebimentos somados e retiradas subtraídas
+// Estoque da ETA = recebimentos somados e retiradas subtraídas. 21/12 (Deyse): saldo em letra grande, os produtos todos de uma vez
 async function mostrarEstoqueQuimico() {
-  const local = document.getElementById("qe_local").value;
-  const produto = document.getElementById("qe_produto").value;
-  const box = document.getElementById("qe_saldo");
-  if (!local || !produto) { box.textContent = "Escolha a ETA e o produto."; return; }
+  const box = document.getElementById("qe_saldo"), local = document.getElementById("qe_local").value;
+  if (!local) { box.textContent = "Escolha a ETA."; return; }
   if (!etasDaPessoa().includes(local)) { box.textContent = "Você só pode consultar o estoque da sua ETA."; return; }
   box.textContent = "Consultando estoque...";
   try {
     const res = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "Quimicos" });
     if (res.erro) { box.textContent = res.erro; return; }
-    let saldo = 0, unidade = produto === "Flúor" ? "litros" : "kg", movs = 0;
-    res.dados.slice(1).map(linhaQuimico).forEach(l => {
-      // colunas: data_hora, usuario, local, tipo, produto, quantidade, unidade, data_movimento, observacao
-      if (l[2] !== local || l[4] !== produto) return;
-      // o saldo é mostrado em quilos: gramas são convertidas
-      const q = (parseFloat(l[5]) || 0) * (l[6] === "Gramas" ? 0.001 : 1);
-      movs++;
-      // Retirada tira do estoque; Recebimento soma (linhas antigas de Consumo também tiram)
-      saldo += (l[3] === "Retirada" || l[3] === "Consumo") ? -q : q;
-    });
-    box.textContent = "Estoque de " + produto + " na " + local + ": " + saldo + " " + unidade + " (" + movs + " movimentações registradas)";
+    const l = res.dados.slice(1).map(linhaQuimico).filter(x => x[2] === local); // data_hora, usuario, local, tipo, produto, quantidade, unidade, data_movimento, observacao
+    box.innerHTML = PRODUTOS_QUIMICO.map(p => {
+      const m = l.filter(x => x[4] === p); let saldo = 0, ult = null; // saldo em quilos (gramas convertidas) ou litros
+      m.forEach(x => { const q = (parseFloat(x[5]) || 0) * (x[6] === "Gramas" ? 0.001 : 1), sai = x[3] === "Retirada" || x[3] === "Consumo", t = new Date(x[7] || x[0]).getTime() || 0; saldo += sai ? -q : q; if (!ult || t >= ult.t) ult = { t, q, sai, abre: QUIM_ABERTURA.test(x[8] || ""), quem: x[1] }; });
+      const un = p === "Flúor" ? "litros" : "kg";
+      return `<div class="card" style="margin-bottom:12px;border-left:8px solid #0C447C"><div style="font-size:20px;font-weight:700">${p}</div>
+        <div style="font-size:44px;font-weight:800;line-height:1.15;color:#0C447C">${nBR(saldo)} <span style="font-size:24px">${un}</span></div>
+        <div style="font-size:16px;color:#374151">${!ult ? "Nenhum lançamento" : ult.abre ? "Saldo inicial de 21/12" : "Último lançamento: " + (ult.sai ? "saiu " : "entrou ") + nBR(ult.q) + " " + un + (ult.t ? " em " + new Date(ult.t).toLocaleDateString("pt-BR", { timeZone: "America/Bahia", day: "2-digit", month: "2-digit" }) : "") + ", " + sspEsc(sspNome(ult.quem))}</div></div>`; }).join("");
   } catch (e) { box.textContent = "Não consegui consultar agora. Verifique a internet."; }
 }
 
@@ -12876,7 +12882,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "22/12 00h05";
+const VERSAO_PAINEL = "22/12 00h30";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
