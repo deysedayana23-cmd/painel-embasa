@@ -19,7 +19,7 @@
   .aviso { background: #e8f1fb; border-left: 6px solid #4a90d9; padding: 12px; border-radius: 8px; margin: 12px 0; font-size: 15px; }
   .urgente { background: #e8f1fb; border-left: 6px solid #0b5394; padding: 12px; border-radius: 8px; margin: 12px 0; }
   .vermelho { background: #0b5394; color: #fff; padding: 12px; border-radius: 8px; margin: 12px 0; font-weight: 600; }
-  main { padding: 12px 16px 40px; }
+  main { padding: 12px 16px calc(120px + env(safe-area-inset-bottom, 0px)); }
   .atualizado { font-size: 14px; color: #555; margin-bottom: 8px; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .btn { background: #fff; border: 1px solid #cfd6e0; border-radius: 12px; padding: 16px 10px; text-align: center; font-size: 16px; font-weight: 600; cursor: pointer; min-height: 72px; }
@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 21/12 23h25</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 22/12 00h05</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -1744,7 +1744,7 @@ const FILTROS_ETA = { sd: { nome: "ETA São Desidério", pref: "SD", n: 5 }, ang
 const NIVEL_TELAS = { sd: ["nivelSD", "nivelHistSD"], angico: ["nivelAngico", "nivelHistAngico"], mozondo: ["nivelMozondo", "nivelHistMozondo"] };
 function menuRotinaEta(itens) {
   if (window.MODO_GERENTE && !emPrevia()) {
-    const h = { nome: "Rotina das ETAs – histórico", sub: [...Object.keys(FILTROS_ETA).flatMap(k => [{ nome: "Gráfico de níveis – " + FILTROS_ETA[k].nome, tela: "nivelGraf_" + k }, { nome: "Livro do plantão – " + FILTROS_ETA[k].nome, tela: "livro_" + k }, ...(BACT_ETAS.includes(k) ? [{ nome: "Coleta bacteriológica – " + FILTROS_ETA[k].nome, tela: "bact_" + k }] : []), { nome: "Recebimento de plantão – " + FILTROS_ETA[k].nome, tela: "plantaoHist_" + k }, { nome: "Níveis – " + FILTROS_ETA[k].nome, tela: NIVEL_TELAS[k][1] }, { nome: "Lavagem de filtros – " + FILTROS_ETA[k].nome, tela: "filtroHist_" + k }]),
+    const h = { nome: "Rotina das ETAs – histórico", sub: [...Object.keys(FILTROS_ETA).flatMap(k => [{ nome: "Relatório do mês – " + FILTROS_ETA[k].nome, tela: "relMes_" + k }, ...(ETAS_FOTO_PAPEL.includes(k) ? Object.keys(PAPEIS).map(t => ({ nome: "Foto: " + PAPEIS[t].toLowerCase() + " – " + FILTROS_ETA[k].nome, tela: "papel_" + t + "_" + k })) : []), { nome: "Gráfico de níveis – " + FILTROS_ETA[k].nome, tela: "nivelGraf_" + k }, { nome: "Livro do plantão – " + FILTROS_ETA[k].nome, tela: "livro_" + k }, ...(BACT_ETAS.includes(k) ? [{ nome: "Coleta bacteriológica – " + FILTROS_ETA[k].nome, tela: "bact_" + k }] : []), { nome: "Recebimento de plantão – " + FILTROS_ETA[k].nome, tela: "plantaoHist_" + k }, { nome: "Níveis – " + FILTROS_ETA[k].nome, tela: NIVEL_TELAS[k][1] }, { nome: "Lavagem de filtros – " + FILTROS_ETA[k].nome, tela: "filtroHist_" + k }]),
       { nome: "Leituras das 7h – São Desidério", tela: "leit7Hist" }, { nome: "Leituras do Angico", tela: "angHist" }, { nome: "Escala – ETA Angico", tela: "escalaAngico" }, { nome: "Escala – ETA Mozondó", tela: "escalaMozondo" }, { nome: "Escala – ETA São Desidério", tela: "escalaSD" }] };
     return itens.map(i => i.nome === "Outros" && i.sub ? Object.assign({}, i, { sub: [{ nome: "Observações da equipe", tela: "obsEquipe" }, { nome: "Produto químico – texto das 3 ETAs", tela: "quim3" }, h, { nome: "Limpeza e vistoria das unidades", tela: "limpezas" }, { nome: "Visitas fora da ETA", tela: "visitaEta" }, { nome: "Manutenção e reforma das ETAs", tela: "manutEta" }, { nome: "Pedidos de formulários", tela: "formularios" }, { nome: "Moto da ETA São Desidério", tela: "usoMoto" }, ...i.sub] }) : i);
   }
@@ -1978,6 +1978,169 @@ async function visitaCarregar() {
   } catch (e) { box.textContent = "Não consegui carregar. Verifique a internet."; }
 }
 
+// ---------- dados para o Siságua: água bruta, água tratada e estoque do mês (os 3 formulários do dia 1º) ----------
+// Aba Historico, "físico-químico água bruta" / "físico-químico água tratada": {eta, dia, p:{cor:{min,max,med} ou {nao:"motivo"}}, obs}. Vale o último lançamento do dia.
+// Mês: menor dos menores, maior dos maiores e média das médias diárias.
+const AGUA = {
+  bruta: { nome: "Físico-químico água bruta", titulo: "físico-químico água bruta", campos: [["min", "Menor"], ["max", "Maior"], ["med", "Média"]], par: [["cor", "Cor"], ["tur", "Turbidez"], ["ph", "pH"], ["alc", "Alcalinidade"]] },
+  tratada: { nome: "Físico-químico água tratada", titulo: "físico-químico água tratada", campos: [["med", "Média do dia"]], par: [["cor", "Cor (uC)"], ["tur", "Turbidez (uT)"], ["turf", "Turbidez pós-filtração"], ["phc", "pH de coagulação"], ["pht", "pH da água tratada"], ["alcf", "Alcalinidade da água filtrada"], ["flu", "Fluoreto"], ["clo", "Cloro"]] } };
+const AGUA_NAO = ["Falta de equipamento", "Equipamento com defeito", "Falta de reagente", "Não se aplica nesta ETA", "ETA parada", "Outro motivo (escrever na observação)"];
+const etaDaPessoa = () => Object.keys(ETAS_OPERADORES).find(e => ETAS_OPERADORES[e].nomes.some(n => identidadeAtual().includes(n)));
+// Mozondó e Angico ainda usam o menu antigo: os botões entram em ETA / Serviços da ETA
+function menuAguaBruta(itens) {
+  if (window.MODO_GERENTE && !emPrevia()) return itens;
+  const k = etaDaPessoa(); if (!k || ETAS_PAINEL_NOVO.includes(k)) return itens;
+  const b = [{ nome: AGUA.bruta.nome, tela: "bruta_" + k }, { nome: AGUA.tratada.nome, tela: "tratada_" + k }, { nome: "Relatório do mês", tela: "relMes_" + k }, ...(ETAS_FOTO_PAPEL.includes(k) ? Object.keys(PAPEIS).map(t => ({ nome: "Foto: " + PAPEIS[t].toLowerCase(), tela: "papel_" + t + "_" + k })) : [])], n = itens.findIndex(i => ["ETA", "Serviços da ETA"].includes(i.nome) && i.sub);
+  return n < 0 ? [...b, ...itens] : itens.map((i, q) => q === n ? Object.assign({}, i, { sub: [...b, ...i.sub.filter(j => !b.some(x => x.tela === j.tela))] }) : i);
+}
+function telaAgua(t, k) {
+  const A = AGUA[t]; setTimeout(() => aguaCarregar(t, k), 0);
+  return `<h2>${A.nome} – ${FILTROS_ETA[k].nome}</h2><div class="nota">Informe ${t === "bruta" ? "o menor valor, o maior valor e a média do dia" : "a média do dia"}. Se preferir, digite as medições e o painel calcula.</div><div id="br_falta"></div>
+    <div class="nota">Dia</div><input type="date" id="br_dia" class="campo" value="${hojeISO()}" max="${hojeISO()}" onchange="aguaMostrar('${t}')"><div id="br_ja" class="nota"></div>
+    ${A.par.map(([c, n]) => `<div class="card" style="margin-bottom:10px"><b style="font-size:17px">${n}</b>
+      <select id="br_${c}_nao" class="campo" onchange="aguaNao('${c}')"><option value="">Foi medido</option>${AGUA_NAO.map(m => `<option value="${m}">Não foi feito: ${m.toLowerCase()}</option>`).join("")}</select>
+      <div id="br_${c}_v"><input id="br_${c}_lista" class="campo" placeholder="Medições do dia, separadas por espaço (opcional)" oninput="aguaCalc('${t}','${c}')">
+      <div style="display:grid;grid-template-columns:repeat(${A.campos.length},minmax(0,1fr));gap:8px">${A.campos.map(([f, r]) => `<label style="font-size:14px">${r}<input id="br_${c}_${f}" class="campo" inputmode="decimal"></label>`).join("")}</div></div></div>`).join("")}
+    <textarea id="br_obs" class="campo" rows="2" placeholder="Observação (opcional)"></textarea><button class="acao" onclick="aguaSalvar('${t}','${k}', this)">Salvar o dia</button>`;
+}
+function aguaNao(c) { document.getElementById("br_" + c + "_v").style.display = document.getElementById("br_" + c + "_nao").value ? "none" : ""; }
+function aguaCalc(t, c) {
+  const v = document.getElementById("br_" + c + "_lista").value.split(/[\s;]+/).filter(Boolean).map(numLeitura); if (!v.length || v.some(isNaN)) return;
+  const r = { min: Math.min(...v), max: Math.max(...v), med: v.reduce((a, b) => a + b, 0) / v.length };
+  AGUA[t].campos.forEach(([f]) => { document.getElementById("br_" + c + "_" + f).value = String(Math.round(r[f] * 100) / 100).replace(".", ","); });
+}
+async function aguaDias(t, k) { const o = {}; (await lerHist([AGUA[t].titulo])).forEach(d => { if (d.eta === k && d.dia && d.p && !o[d.dia]) o[d.dia] = d; }); return o; }
+function diasFaltando(dias, mes) { // dias do mês até hoje sem lançamento
+  const [a, m] = mes.split("-").map(Number), ult = mes === hojeISO().slice(0, 7) ? Number(hojeISO().slice(8)) : new Date(Date.UTC(a, m, 0)).getUTCDate();
+  return Array.from({ length: ult }, (_, i) => mes + "-" + String(i + 1).padStart(2, "0")).filter(d => !dias[d]);
+}
+async function aguaCarregar(t, k) { window.aguaD = null; window.aguaLimpo = true; try { window.aguaD = await aguaDias(t, k); } catch (e) { document.getElementById("br_falta").innerHTML = "Não consegui carregar os dias anteriores."; } aguaFalta(t); aguaMostrar(t); }
+function aguaFalta(t) {
+  const b = document.getElementById("br_falta"); if (!b || !window.aguaD) return; const f = diasFaltando(window.aguaD, hojeISO().slice(0, 7));
+  b.innerHTML = f.length ? `<div class="aviso"><b>Faltam ${f.length} dia(s) deste mês:</b> ${f.map(d => `<button onclick="document.getElementById('br_dia').value='${d}';aguaMostrar('${t}')" style="margin:3px;padding:8px 10px;border:1px solid #8CA0B5;border-radius:8px;background:#fff;font-size:15px">${Number(d.slice(8))}</button>`).join("")}</div>` : `<div class="aviso" style="background:#e7f6ec;border-left-color:#15803d"><b>Todos os dias deste mês estão informados.</b></div>`;
+}
+// dia já lançado: mostra o que está salvo. Dia novo: limpa os números, mas mantém os motivos de "não foi feito"
+function aguaMostrar(t) {
+  const e = document.getElementById("br_dia"); if (!e || !window.aguaD) return; const d = window.aguaD[e.value], A = AGUA[t];
+  document.getElementById("br_ja").innerHTML = d ? "<b>Este dia já foi informado por " + sspEsc(sspNome(d.quem)) + ".</b> Se salvar de novo, vale o novo." : "";
+  if (!d && window.aguaLimpo) return; // não apaga o que a pessoa começou a digitar
+  A.par.forEach(([c]) => { const x = d ? d.p[c] || {} : {}, s = (f, v) => { document.getElementById("br_" + c + "_" + f).value = v; };
+    s("lista", ""); if (d) s("nao", x.nao || ""); A.campos.forEach(([f]) => s(f, x[f] === undefined ? "" : String(x[f]).replace(".", ","))); aguaNao(c); });
+  document.getElementById("br_obs").value = d ? d.obs || "" : ""; window.aguaLimpo = !d;
+}
+async function aguaSalvar(t, k, btn) {
+  const v = id => String(document.getElementById(id).value || "").trim(), p = {}, dia = v("br_dia"), A = AGUA[t];
+  if (!dia || dia > hojeISO()) { alert("Confira o dia."); return; }
+  for (const [c, n] of A.par) {
+    if (v("br_" + c + "_nao")) { p[c] = { nao: v("br_" + c + "_nao") }; if (/^Outro/.test(p[c].nao) && !v("br_obs")) { alert("Escreva na observação por que não mediu: " + n + "."); return; } continue; }
+    const o = {}; for (const [f, r] of A.campos) { o[f] = numLeitura(v("br_" + c + "_" + f)); if (isNaN(o[f]) || o[f] < 0) { alert(n + ": preencha " + r.toLowerCase() + " só com números, ou escolha o motivo de não ter feito."); return; } }
+    if (t === "bruta" && (o.min > o.max || o.med < o.min || o.med > o.max)) { alert(n + ": confira os valores. A média precisa ficar entre o menor e o maior."); return; }
+    if (/^ph/.test(c) && Math.max(...Object.values(o)) > 14) { alert(n + ": o valor vai de 0 a 14. Confira."); return; }
+    p[c] = o;
+  }
+  sspTravar(btn);
+  try { const d = { eta: k, dia, p, obs: v("br_obs") }; await gravarFormulario(A.titulo, d); if (!window.aguaD) window.aguaD = {}; window.aguaD[dia] = Object.assign({ quem: window.credenciais.usuario }, d);
+    const f = diasFaltando(window.aguaD, dia.slice(0, 7)), prox = f.find(x => x > dia) || f[0]; sspDestravar(btn);
+    alert("Dia " + dia.split("-").reverse().join("/") + " salvo." + (prox ? " Próximo dia que falta: " + Number(prox.slice(8)) + "." : " Mês completo!"));
+    if (prox) { window.aguaLimpo = false; document.getElementById("br_dia").value = prox; aguaFalta(t); aguaMostrar(t); window.scrollTo(0, 0); } else renderAtual();
+  } catch (e) { alert("Não consegui salvar. Verifique a internet."); sspDestravar(btn); }
+}
+function aguaResumo(t, dias, mes) {
+  const l = Object.keys(dias).filter(d => d.startsWith(mes)).sort();
+  return { l, falta: diasFaltando(dias, mes), par: AGUA[t].par.map(([c, n]) => { const x = l.map(d => dias[d].p[c]).filter(q => q && q.med !== undefined);
+    return { c, n, nao: [...new Set(l.map(d => (dias[d].p[c] || {}).nao).filter(Boolean))], min: x.length && x[0].min !== undefined ? Math.min(...x.map(q => q.min)) : null, max: x.length && x[0].max !== undefined ? Math.max(...x.map(q => q.max)) : null, med: x.length ? Math.round(x.reduce((s, q) => s + q.med, 0) / x.length * 100) / 100 : null }; }) };
+}
+// Estoque do mês. O saldo do painel recomeçou em 21/12/2026: a linha de abertura não é recebimento.
+// Dezembro/2026 usa o que o operador informar de 1 a 21/12 (Historico, "estoque dezembro/2026": {eta, p:{Dicloro:{ini,rec,cons}}}), sem mexer no saldo.
+const QUIM_ABERTURA = /^Estoque inicial informado no grupo/;
+async function estoqueMes(k, mes) {
+  const eta = FILTROS_ETA[k].nome, r = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "Quimicos" }); if (r.erro) throw new Error(r.erro);
+  const f = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bahia" }), l = r.dados.slice(1).map(linhaQuimico).filter(x => x[2] === eta).map(x => ({ p: x[4], q: (parseFloat(x[5]) || 0) * (x[6] === "Gramas" ? 0.001 : 1), sai: x[3] === "Retirada" || x[3] === "Consumo", abre: QUIM_ABERTURA.test(x[8] || ""), mes: isNaN(new Date(x[7] || x[0])) ? "" : f.format(new Date(x[7] || x[0])).slice(0, 7) }));
+  const dez = mes === "2026-12" ? (await lerHist(["estoque dezembro/2026"])).find(d => d.eta === k) : null, a = n => Math.round(n * 100) / 100;
+  return { dez, pend: mes === "2026-12" && !dez, itens: PRODUTOS_QUIMICO.map(p => { const m = l.filter(x => x.p === p), soma = g => m.filter(g).reduce((s, x) => s + x.q, 0), abertura = soma(x => x.abre);
+    let rec = soma(x => x.mes === mes && !x.sai && !x.abre), cons = soma(x => x.mes === mes && x.sai), ini;
+    if (mes === "2026-12") { const e = dez ? dez.p[p] : null; ini = e ? e.ini : null; if (e) { rec += e.rec; cons += e.cons; } }
+    else ini = soma(x => x.mes < mes && !x.sai) - soma(x => x.mes < mes && x.sai);
+    return { p, un: p === "Flúor" ? "L" : "kg", ini: ini === null ? null : a(ini), rec: a(rec), cons: a(cons), fim: ini === null ? a(abertura + rec - cons) : a(ini + rec - cons), abertura: a(abertura) }; }) };
+}
+// colunas do formulário da supervisão. No Angico, a folha usa a coluna CLORO, e não DICLORO
+const QUIM_COLUNAS = ["Sulfato sólido", "Sulfato líquido", "Tricloro", "Fluossilícico", "Dicloro", "Cloro", "Cal"];
+const quimColuna = (k, p) => p === "Sulfato" ? "Sulfato sólido" : p === "Flúor" ? "Fluossilícico" : k === "angico" ? "Cloro" : "Dicloro";
+function telaRelMes(k) {
+  setTimeout(() => relMes(k), 0); const [a, m] = hojeISO().split("-").map(Number), l = Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(a, m - 1 - i, 1))).filter(d => d >= Date.UTC(2026, 11, 1));
+  return `<h2>Relatório do mês – ${FILTROS_ETA[k].nome}</h2><div class="nota">Junta os 3 formulários: água bruta, água tratada e estoque de produto químico.</div><select id="bm_mes" class="campo" onchange="relMes('${k}')">${l.map(d => `<option value="${d.toISOString().slice(0, 7)}">${NOMES_MESES[d.getUTCMonth()]} ${d.getUTCFullYear()}</option>`).join("")}</select><div id="bm_box">Carregando...</div>`;
+}
+async function relMesDados(k, mes) { const [b, t, e] = await Promise.all([aguaDias("bruta", k), aguaDias("tratada", k), estoqueMes(k, mes)]); return { b, t, rb: aguaResumo("bruta", b, mes), rt: aguaResumo("tratada", t, mes), e }; }
+function relMesTexto(k, mes, d) {
+  const f = x => x === null ? "X" : fmtLeit(x), obs = r => { const o = r.par.filter(q => q.med === null && q.nao.length).map(q => q.n + ": " + q.nao.join(", ").toLowerCase().replace("nesta eta", "nesta ETA")); return o.length ? ["Obs.: não medido – " + o.join("; ")] : []; };
+  return ["*" + FILTROS_ETA[k].nome.toUpperCase() + " – " + mes.split("-").reverse().join("/") + "*", "", "*DADOS PARA SISÁGUA – ÁGUA BRUTA*", ...d.rb.par.map(q => q.n + ": " + (q.med === null ? "X" : "menor " + f(q.min) + " | maior " + f(q.max) + " | média " + f(q.med))), ...obs(d.rb), "",
+    "*DADOS PARA SISÁGUA – ÁGUA TRATADA (média mensal)*", ...d.rt.par.map(q => q.n + ": " + f(q.med)), ...obs(d.rt), "", "*ESTOQUE DE PRODUTOS QUÍMICOS*", ...d.e.itens.map(i => quimColuna(k, i.p) + ": inicial " + f(i.ini) + " | consumo " + f(i.cons) + " | final " + f(i.fim) + " | recebeu " + f(i.rec) + " " + i.un)].join("\n");
+}
+async function relMes(k) {
+  const box = document.getElementById("bm_box"); if (!box) return; const mes = document.getElementById("bm_mes").value, mesT = mes.split("-").reverse().join("/"), ger = window.MODO_GERENTE && !emPrevia();
+  try { const d = await relMesDados(k, mes), f = x => x === null ? "X" : fmtLeit(x), nd = l => l.map(x => Number(x.slice(8))).join(", ");
+    window.relTxt = relMesTexto(k, mes, d);
+    const av = [d.rb.falta.length && "Água bruta, dias: " + nd(d.rb.falta), d.rt.falta.length && "Água tratada, dias: " + nd(d.rt.falta), d.e.pend && "Estoque: movimento de 1 a 21/12"].filter(Boolean);
+    const mot = r => { const o = r.par.filter(q => q.nao.length).map(q => q.n + ": " + q.nao.join(", ").toLowerCase().replace("nesta eta", "nesta ETA")).join("; "); return o ? `<p>OBS.: X = não medido. ${sspEsc(o)}</p>` : ""; };
+    const cab = t => `<h3>${t}</h3><p><b>Localidade:</b> ${FILTROS_ETA[k].nome} &nbsp; <b>Mês:</b> ${mesT}</p>`, col = c => d.e.itens.find(i => quimColuna(k, i.p) === c), dia = (t, dd, r) => `<h4>Dia a dia</h4><div style="overflow-x:auto"><table style="width:100%;font-size:12px"><tr><th>Dia</th>${r.par.map(q => `<th>${q.n}</th>`).join("")}</tr>${r.l.map(x => `<tr><td>${x.slice(8)}</td>${r.par.map(q => { const z = dd[x].p[q.c]; return `<td>${!z ? "—" : z.nao ? "X" : AGUA[t].campos.map(c => fmtLeit(z[c[0]])).join(" / ")}</td>`; }).join("")}</tr>`).join("")}</table></div>`;
+    box.innerHTML = (av.length ? `<div class="aviso"><b>Falta informar:</b><br>${av.join("<br>")}</div>` : `<div class="aviso" style="background:#e7f6ec;border-left-color:#15803d"><b>Mês completo.</b></div>`) + (mes === "2026-12" && !ger ? `<button class="acao" onclick="abrirDez('${k}')">${d.e.pend ? "Informar" : "Corrigir"} o estoque de 1 a 21/12</button>` : "") + `
+      <div id="bm_imp"><section>${cab("DADOS PARA SISÁGUA – FÍSICO-QUÍMICO ÁGUA BRUTA")}<table style="width:100%"><tr><th>Parâmetro</th><th>Menor</th><th>Maior</th><th>Média</th></tr>${d.rb.par.map(q => `<tr><td><b>${q.n}</b></td><td>${f(q.min)}</td><td>${f(q.max)}</td><td>${f(q.med)}</td></tr>`).join("")}</table>${mot(d.rb)}${dia("bruta", d.b, d.rb)}</section>
+      <section>${cab("DADOS PARA SISÁGUA – ANÁLISES DE ÁGUA TRATADA (média mensal)")}<table style="width:100%"><tr><th>Parâmetro</th><th>Média valor</th></tr>${d.rt.par.map(q => `<tr><td><b>${q.n}</b></td><td>${f(q.med)}</td></tr>`).join("")}</table>${mot(d.rt)}${dia("tratada", d.t, d.rt)}</section>
+      <section>${cab("SUPERVISÃO DE TRATAMENTO DE ÁGUA – ESTOQUE DE PRODUTOS QUÍMICOS")}<div style="overflow-x:auto"><table style="width:100%;font-size:12px"><tr><th></th>${QUIM_COLUNAS.map(c => `<th>${c}</th>`).join("")}</tr>${[["Estoque inicial", "ini"], ["Consumo", "cons"], ["Estoque final", "fim"], ["Recebeu", "rec"]].map(([n, c]) => `<tr><td><b>${n}</b></td>${QUIM_COLUNAS.map(q => { const i = col(q); return `<td>${i ? (i[c] === null ? "falta" : fmtLeit(i[c])) : ""}</td>`; }).join("")}</tr>`).join("")}</table></div><p>Sulfato, cloro e dicloro em kg; fluossilícico em litros.</p></section></div>
+      <button class="acao" style="background:#15803d" onclick="window.open('https://wa.me/?text=' + encodeURIComponent(window.relTxt), '_blank')">Enviar no WhatsApp</button><button class="acao" style="background:#555" onclick="relImprimir('${FILTROS_ETA[k].nome}', '${mesT}')">Imprimir ou salvar em PDF</button>`;
+  } catch (e) { box.textContent = "Não consegui carregar. Verifique a internet."; }
+}
+function relImprimir(nome, mes) {
+  const w = window.open("", "_blank"); if (!w) { alert("Libere a abertura de janelas para imprimir."); return; }
+  w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relatório do mês – ${nome} – ${mes.replace("/", "-")}</title><style>body{font-family:Arial,sans-serif;font-size:11pt;margin:12mm}table{border-collapse:collapse;width:100%}td,th{border:1px solid #333;padding:4px;text-align:center}section{page-break-after:always}section:last-child{page-break-after:auto}</style></head><body><h2>EMBASA</h2>${document.getElementById("bm_imp").innerHTML}</body></html>`);
+  w.document.close(); setTimeout(() => w.print(), 400);
+}
+async function abrirDez(k) {
+  const app = document.getElementById("app"); app.innerHTML = `<button class="voltar" onclick="renderAtual()">← Voltar</button><h2>Estoque de 1 a 21/12 – ${FILTROS_ETA[k].nome}</h2><div id="dz_box">Carregando...</div>`; window.scrollTo(0, 0);
+  try { const e = await estoqueMes(k, "2026-12"); window.dezAb = {}; e.itens.forEach(i => { window.dezAb[i.p] = i.abertura; });
+    document.getElementById("dz_box").innerHTML = `<div class="nota">Copie da folha da ETA. Isto serve só para o relatório: <b>não muda o saldo do painel</b>. Não lance esses dias em "Alimentar o sistema".</div>${PRODUTOS_QUIMICO.map((p, n) => { const x = e.dez ? e.dez.p[p] : {}, z = c => x[c] === undefined ? "" : String(x[c]).replace(".", ","); return `<div class="card" style="margin-bottom:10px"><b>${p} (${p === "Flúor" ? "litros" : "kg"})</b>${[["ini", "Estoque em 1º/12"], ["rec", "Recebido de 1 a 21/12"], ["cons", "Consumo de 1 a 21/12"]].map(([c, t]) => `<label style="display:block;font-size:14px">${t}<input id="dz_${n}_${c}" class="campo" inputmode="decimal" value="${z(c)}"></label>`).join("")}<div class="nota">Saldo no painel em 21/12: ${fmtLeit(window.dezAb[p])}</div></div>`; }).join("")}<button class="acao" onclick="salvarDez('${k}', this)">Salvar</button>`;
+  } catch (x) { document.getElementById("dz_box").textContent = "Não consegui carregar. Verifique a internet."; }
+}
+async function salvarDez(k, btn) {
+  const p = {}, dif = [];
+  for (const [n, nome] of PRODUTOS_QUIMICO.entries()) { const o = {}; for (const c of ["ini", "rec", "cons"]) { o[c] = numLeitura(document.getElementById("dz_" + n + "_" + c).value); if (isNaN(o[c]) || o[c] < 0) { alert(nome + ": preencha os 3 campos só com números. Se não houve, coloque 0."); return; } }
+    const s = Math.round((o.ini + o.rec - o.cons) * 100) / 100; if (Math.abs(s - window.dezAb[nome]) > 0.01) dif.push(nome + ": pela folha sobra " + fmtLeit(s) + ", mas o painel tem " + fmtLeit(window.dezAb[nome])); p[nome] = o; }
+  if (dif.length && !confirm("Os valores não fecham com o saldo de 21/12:\n" + dif.join("\n") + "\n\nSalvar mesmo assim?")) return;
+  sspTravar(btn); try { await gravarFormulario("estoque dezembro/2026", { eta: k, p, dif }); alert("Salvo para o relatório de dezembro."); renderAtual(); return; } catch (e) { alert("Não consegui salvar. Verifique a internet."); } sspDestravar(btn);
+}
+["sd", "angico", "mozondo"].forEach(k => { TELAS["bruta_" + k] = () => telaAgua("bruta", k); TELAS["tratada_" + k] = () => telaAgua("tratada", k); TELAS["relMes_" + k] = () => telaRelMes(k); });
+
+// ---------- fotos dos papéis da ETA, dia a dia (o escritório digita depois) ----------
+// Aba Historico, "foto de papel": {eta, tipo, dia, fotos:[links]}. Várias fotos por dia; todas ficam guardadas.
+const PAPEIS = { sisagua: "Papel do Siságua", filtro: "Papel da lavagem de filtro" };
+const ETAS_FOTO_PAPEL = ["angico"];
+function telaPapel(tipo, k) {
+  setTimeout(() => papelCarregar(tipo, k), 0); const [a, m] = hojeISO().split("-").map(Number), l = Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(a, m - 1 - i, 1))).filter(d => d >= Date.UTC(2026, 11, 1));
+  return `<h2>Foto: ${PAPEIS[tipo].toLowerCase()} – ${FILTROS_ETA[k].nome}</h2><div class="nota">Toque no dia e escolha ou tire a foto. Pode mandar mais de uma. A foto precisa mostrar o papel inteiro e os números legíveis.</div>
+    <select id="pp_mes" class="campo" onchange="papelMostrar('${tipo}','${k}')">${l.map(d => `<option value="${d.toISOString().slice(0, 7)}">${NOMES_MESES[d.getUTCMonth()]} ${d.getUTCFullYear()}</option>`).join("")}</select>
+    <input type="file" id="pp_arq" accept="image/*" multiple style="display:none" onchange="papelEnviar('${tipo}','${k}')"><div id="pp_st" class="nota"></div><div id="pp_box">Carregando...</div>`;
+}
+async function papelCarregar(tipo, k) {
+  try { const o = {}; (await lerHist(["foto de papel"])).reverse().forEach(d => { if (d.eta === k && d.tipo === tipo) (o[d.dia] = o[d.dia] || []).push(d); }); window.papelD = o; papelMostrar(tipo, k); }
+  catch (e) { const b = document.getElementById("pp_box"); if (b) b.textContent = "Não consegui carregar. Verifique a internet."; }
+}
+function papelMostrar(tipo, k) {
+  const b = document.getElementById("pp_box"); if (!b) return; const mes = document.getElementById("pp_mes").value, [a, m] = mes.split("-").map(Number), n = new Date(Date.UTC(a, m, 0)).getUTCDate(), D = window.papelD || {}, ger = window.MODO_GERENTE && !emPrevia();
+  const dias = Array.from({ length: n }, (_, i) => mes + "-" + String(i + 1).padStart(2, "0")), falta = dias.filter(d => d <= hojeISO() && !D[d]).map(d => Number(d.slice(8)));
+  b.innerHTML = `<div class="aviso"${falta.length ? "" : ' style="background:#e7f6ec;border-left-color:#15803d"'}><b>${falta.length ? "Faltam " + falta.length + " dia(s): " + falta.join(", ") : "Todos os dias até hoje têm foto."}</b></div>` + dias.map(d => { const x = D[d], fut = d > hojeISO(), qt = x ? x.reduce((t, y) => t + (y.fotos || []).length, 0) : 0;
+    return `<div class="card" style="margin-bottom:8px;display:flex;align-items:center;gap:10px;${x ? "border-left:5px solid #15803d" : ""}"><b style="font-size:20px;min-width:34px">${Number(d.slice(8))}</b><div style="flex:1;font-size:14px">${x ? qt + " foto(s) – " + sspEsc(sspNome(x[x.length - 1].quem)) + linksFotos(x.flatMap(y => y.fotos || []), "ver") : fut ? "Ainda não chegou" : "Sem foto"}</div>${fut || ger ? "" : `<button class="acao" style="width:auto;margin:0;padding:12px 14px" onclick="papelEscolher('${d}')">${x ? "Mais foto" : "Enviar foto"}</button>`}</div>`; }).join("");
+}
+function papelEscolher(d) { window.papelDia = d; const i = document.getElementById("pp_arq"); i.value = ""; i.click(); }
+async function papelEnviar(tipo, k) {
+  const i = document.getElementById("pp_arq"), arq = [...i.files], dia = window.papelDia, st = document.getElementById("pp_st"); if (!arq.length || !dia || window.papelIndo) return;
+  window.papelIndo = true; document.querySelectorAll("#pp_box button").forEach(b => { b.disabled = true; }); st.innerHTML = "<b>Enviando a foto do dia " + Number(dia.slice(8)) + "... não feche a tela.</b>"; st.scrollIntoView({ block: "center" });
+  try { const fotos = await subirFotos(arq, "papel-" + tipo + "-" + k + "-" + dia); await gravarFormulario("foto de papel", { eta: k, tipo, dia, fotos });
+    (window.papelD[dia] = window.papelD[dia] || []).push({ quem: window.credenciais.usuario, fotos }); st.innerHTML = "<b>Foto do dia " + Number(dia.slice(8)) + " enviada.</b>"; }
+  catch (e) { st.textContent = ""; alert("A foto do dia " + Number(dia.slice(8)) + " não foi enviada. Verifique a internet e tente de novo."); }
+  window.papelIndo = false; papelMostrar(tipo, k);
+}
+ETAS_FOTO_PAPEL.forEach(k => Object.keys(PAPEIS).forEach(t => { TELAS["papel_" + t + "_" + k] = () => telaPapel(t, k); }));
+
 // ---------- gráfico do nível dos reservatórios ----------
 function telaNivelGraf(k) { setTimeout(() => nivelGrafCarregar(k), 0);
   return `<h2>Nível dos reservatórios – ${FILTROS_ETA[k].nome}</h2><select id="ng_dias" class="campo" onchange="nivelGrafCarregar('${k}')"><option value="1">Últimas 24 horas</option><option value="3" selected>Últimos 3 dias</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option></select><div id="ng_box">Carregando...</div>`; }
@@ -2197,7 +2360,7 @@ function menuGruposEta(itens) {
   if (window.MODO_GERENTE && !emPrevia()) return itens;
   const k = Object.keys(ETAS_OPERADORES).find(e => ETAS_OPERADORES[e].nomes.some(n => identidadeAtual().includes(n)));
   if (!k || !ETAS_PAINEL_NOVO.includes(k)) return itens;
-  const hist = [{ nome: "Gráfico do nível dos reservatórios", tela: "nivelGraf_" + k }, { nome: "Livro do plantão", tela: "livro_" + k }, { nome: "Recebimento de plantão", tela: "plantaoHist_" + k }, { nome: "Níveis dos reservatórios e macros", tela: NIVEL_TELAS[k][1] }, { nome: "Lavagem de filtros", tela: "filtroHist_" + k }, { nome: "Uso e recebimento de produto químico", tela: "quimicoHistorico" }];
+  const hist = [{ nome: "Relatório do mês (Siságua e estoque)", tela: "relMes_" + k }, { nome: "Gráfico do nível dos reservatórios", tela: "nivelGraf_" + k }, { nome: "Livro do plantão", tela: "livro_" + k }, { nome: "Recebimento de plantão", tela: "plantaoHist_" + k }, { nome: "Níveis dos reservatórios e macros", tela: NIVEL_TELAS[k][1] }, { nome: "Lavagem de filtros", tela: "filtroHist_" + k }, { nome: "Uso e recebimento de produto químico", tela: "quimicoHistorico" }];
   if (k === "sd") hist.unshift({ nome: "Leituras das 7h, consumo e vazão", tela: "leit7Hist" });
   if (k === "angico") hist.unshift({ nome: "Leituras do Angico", tela: "angHist" });
   const escala = k === "sd" ? { nome: "Escala", sub: [{ nome: "Escala da ETA São Desidério", tela: "escalaSD" }, { nome: "Escala do escritório – sobreaviso", tela: "escalaSobreaviso" }] } : k === "mozondo" ? { nome: "Escala", tela: "escalaMozondo" } : { nome: "Escala", tela: "escalaAngico" };
@@ -2206,7 +2369,7 @@ function menuGruposEta(itens) {
     k === "sd" ? { nome: "Leituras das 7h", dica: "Todo dia", tela: "leit7" } : k === "angico" ? { nome: "Leituras", dica: "Macro às 7h, Coelba e bomba", sub: ANG_BOTAO.sub.filter(i => i.tela !== "angHist") } : { nome: "Macros das 7h", dica: "Todo dia", tela: "macrosMozondo" },
     { nome: "Níveis", dica: "De 2 em 2 horas", tela: NIVEL_TELAS[k][0] },
     { nome: "Produto químico", dica: "Usou ou recebeu", sub: [{ nome: "Alimentar o sistema", tela: "quimicoAlimentar" }, { nome: "Consultar estoque", tela: "quimicoEstoque" }, { nome: "Histórico de uso e recebimento", tela: "quimicoHistorico" }] },
-    { nome: "Lavar filtro", dica: "Início e fim", tela: "filtro_" + k }, ...(BACT_ETAS.includes(k) ? [{ nome: "Coleta bacteriológica", dica: "Retirar em 24 horas", tela: "bact_" + k }] : []), { nome: "Livro do plantão", dica: "Anormalidades e ocorrências", tela: "livro_" + k, largo: !BACT_ETAS.includes(k) }].map(i => Object.assign(i, { grupo: "rotina" }))
+    { nome: "Lavar filtro", dica: "Início e fim", tela: "filtro_" + k }, ...(BACT_ETAS.includes(k) ? [{ nome: "Coleta bacteriológica", dica: "Retirar em 24 horas", tela: "bact_" + k }] : []), { nome: "Livro do plantão", dica: "Anormalidades e ocorrências", tela: "livro_" + k, largo: !BACT_ETAS.includes(k) }, { nome: "Água bruta", dica: "Físico-químico do dia", tela: "bruta_" + k }, { nome: "Água tratada", dica: "Físico-químico do dia", tela: "tratada_" + k }].map(i => Object.assign(i, { grupo: "rotina" }))
     .concat([{ nome: "Ocorrência", sub: [{ nome: "Solicitar abertura", tela: "ocorAbrir" }, { nome: "Minhas ocorrências", tela: "ocorMinhas" }] }, { nome: "Vazamento", tela: "vazPedido" }, { nome: "Coelba", tela: "coelba" }].map(i => Object.assign(i, { grupo: "avisar" })),
       [k === "sd" ? { nome: "Telemetria", tela: "telemetria" } : null, { nome: "Históricos", sub: hist }, escala, { nome: "Mapa", tela: "mapaCompleto" }].filter(Boolean).map(i => Object.assign(i, { grupo: "consultar" })),
       PEDIDOS_EQUIPE.filter(i => i.tela !== "conserto").map(i => Object.assign({}, i, { grupo: "pedidos", nome: { ferias: "Férias", pedidoUNBA: "UNBA", aquisicao: "RILC – compra em loja", }[i.tela] || i.nome })), { nome: "Manutenção e reforma", tela: "manutEta", grupo: "pedidos" }, { nome: "Formulários", tela: "formularios", grupo: "pedidos" });
@@ -2244,7 +2407,8 @@ function telaFiltro(k) {
   const f = FILTROS_ETA[k];
   return `<h2>Lavagem de filtro – ${f.nome}</h2>
     <div class="nota">Informe o horário em que a lavagem aconteceu de verdade. A hora da digitação também fica registrada.</div>
-    ${f.n > 1 ? `<select id="lf_f" class="campo"><option value="">Qual filtro…</option>${Array.from({ length: f.n }, (_, i) => `<option value="${i + 1}">Filtro ${i + 1}</option>`).join("")}</select>` : `<input type="hidden" id="lf_f" value="1"><div class="card" style="margin-bottom:10px"><b>Filtro 1</b> (único)</div>`}
+    ${f.n > 1 ? `<select id="lf_f" class="campo" onchange="document.getElementById('lf_mais').style.display = this.value === 'mais' ? '' : 'none'"><option value="">Qual filtro…</option>${Array.from({ length: f.n }, (_, i) => `<option value="${i + 1}">Filtro ${i + 1}</option>`).join("")}<option value="mais">Informar mais de um filtro</option></select>
+      <div id="lf_mais" class="card" style="display:none;margin-bottom:12px"><b>Marque os filtros lavados ao mesmo tempo</b>${Array.from({ length: f.n }, (_, i) => `<label style="display:flex;align-items:center;gap:12px;padding:10px 0;font-size:17px"><input type="checkbox" name="lf_varios" value="${i + 1}" style="width:26px;height:26px">Filtro ${i + 1}</label>`).join("")}</div>` : `<input type="hidden" id="lf_f" value="1"><div class="card" style="margin-bottom:10px"><b>Filtro 1</b> (único)</div>`}
     <div class="nota">Data</div><input type="date" id="lf_dia" class="campo" value="${hojeISO()}" max="${hojeISO()}">
     <div class="nota">Começou às</div><input type="time" id="lf_ini" class="campo" onchange="filtroDuracao()">
     <div class="nota">Terminou às</div><input type="time" id="lf_fim" class="campo" onchange="filtroDuracao()">
@@ -2259,7 +2423,9 @@ function filtroMinutos() {
 function filtroDuracao() { const d = filtroMinutos(); document.getElementById("lf_dur").innerHTML = isNaN(d) ? "" : "<b>Duração: " + d + " minutos</b>"; }
 async function salvarFiltro(k, btn) {
   const v = id => document.getElementById(id).value, d = filtroMinutos();
-  if (!v("lf_f")) { alert("Escolha o filtro."); return; }
+  const filtros = v("lf_f") === "mais" ? [...document.querySelectorAll('input[name="lf_varios"]:checked')].map(x => x.value) : [v("lf_f")].filter(Boolean);
+  if (!filtros.length) { alert("Escolha o filtro."); return; }
+  if (v("lf_f") === "mais" && filtros.length < 2) { alert("Marque os filtros que foram lavados juntos (2 ou mais)."); return; }
   if (!v("lf_dia") || isNaN(d)) { alert("Informe a data, o início e o fim da lavagem."); return; }
   if (d === 0) { alert("O início e o fim estão iguais. Confira os horários."); return; }
   const ini = new Date(v("lf_dia") + "T" + v("lf_ini") + ":00-03:00");
@@ -2268,8 +2434,8 @@ async function salvarFiltro(k, btn) {
   btn.disabled = true;
   try {
     const r = await chamarApi({ acao: "gravarVarias", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "Leituras",
-      linhas: [[v("lf_dia") + "T" + v("lf_ini") + ":00", window.credenciais.usuario, FILTROS_ETA[k].pref + " – Lavagem do filtro " + v("lf_f"), d, "", new Date().toISOString(), v("lf_obs")]] });
-    alert(r.erro ? r.erro : "Lavagem salva no histórico.");
+      linhas: filtros.map(n => [v("lf_dia") + "T" + v("lf_ini") + ":00", window.credenciais.usuario, FILTROS_ETA[k].pref + " – Lavagem do filtro " + n, d, "", new Date().toISOString(), [filtros.length > 1 ? "Lavados juntos: filtros " + filtros.join(", ").replace(/, (?=[^,]*$)/, " e ") : "", v("lf_obs").trim()].filter(Boolean).join(". ")]) }); // uma linha por filtro
+    alert(r.erro ? r.erro : filtros.length > 1 ? "Lavagem dos filtros " + filtros.join(", ") + " salva no histórico." : "Lavagem salva no histórico.");
     if (!r.erro) { renderAtual(); return; }
   } catch (e) { alert("Não consegui salvar. Verifique a internet."); }
   btn.disabled = false;
@@ -2739,7 +2905,7 @@ function mostrarMenu(itens, titulo) {
       itens = itens.map(i => i.nome === "Outros" && i.sub ? Object.assign({}, i, { sub: i.sub.filter(fica) }) : i).filter(i => fica(i) || (i.nome === "Outros" && i.sub && i.sub.length));
     }
   }
-  if (!pilha.length) itens = menuGruposEta(menuRotinaEta(menuPedidosEquipe(menuEtaSD(itens)))); // 21/12
+  if (!pilha.length) itens = menuAguaBruta(menuGruposEta(menuRotinaEta(menuPedidosEquipe(menuEtaSD(itens))))); // 21/12
 window.menuNaTela = itens; // a lista exatamente como aparece na tela (abrir(i) usa esta lista)
   const app = document.getElementById("app");
   let html = "";
@@ -12313,7 +12479,6 @@ const PESSOAS = [
   ["Oseias", "Operador ETA São Desidério (exemplo: Igor)"],
   ["Acácio dos Santos Carvalho Ferreira", "Operador ETA São Desidério próprio (exemplo: Acácio)"],
   ["Jânio Lima de Oliveira", "Operador ETA São Desidério próprio (exemplo: Acácio)"],
-  ["Eduardo Alexandre de Assis", "Operador ETA São Desidério próprio (exemplo: Acácio)"],
   ["Eduardo", "Operador ETA São Desidério próprio (exemplo: Acácio)"],
   ["Ramon", "Operador Angico (Ramon ou Renato)"],
   ["Renato", "Operador Angico (Ramon ou Renato)"],
@@ -12711,7 +12876,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "21/12 23h25";
+const VERSAO_PAINEL = "22/12 00h05";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
