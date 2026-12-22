@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 22/12 02h30</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 22/12 03h00</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -79,7 +79,7 @@ const AVISO_DIGITINHO =`<div class="aviso"><b>Antes de solicitar SS:</b> confirm
 // Tela de um macro com consumo automático (chave = nome guardado na planilha)
 function macroHTML(titulo, rotulo, chave) {
   return `<h2>${titulo}</h2>
-    <input type="date" class="campo" value="${hojeISO()}">
+    <input type="date" class="campo" value="${hojeISO()}" max="${hojeISO()}" onchange="carregarUltimasLeituras()">
     <div id="mac_wrap" data-chave="${chave}" class="card" style="margin-bottom:10px">
       <b>${rotulo}</b>
       <input id="mac_leitura" class="campo" placeholder="Leitura 7h (m³)" oninput="calcularMacro()">
@@ -1711,21 +1711,30 @@ function leit7Calc() {
   LEIT7_SD.forEach(c => { const a = leit7Anterior(window.leit7D, dia, c[1]), x = numLeitura(document.getElementById("l7_" + c[0]).value);
     document.getElementById("l7d_" + c[0]).textContent = a ? "Anterior (" + a.dia.split("-").reverse().join("/") + "): " + fmtLeit(a.v) + (isNaN(x) ? "" : " · " + leit7Dif(c, x, a)) : "Primeira leitura: ainda não há anterior."; });
 }
+// Depois de salvar um dia passado: limpa os campos e passa para o dia seguinte (não repete os números de um dia no outro)
+function proximoDia(area, e, dia, limpar) {
+  limpar.forEach(c => { c.value = ""; }); if (dia >= hojeISO()) return false;
+  const d = new Date(dia + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + 1); e.value = d.toISOString().slice(0, 10); window.scrollTo(0, 0); return e.value;
+}
+const diaBR = d => d.split("-").reverse().join("/");
 async function leit7Salvar(btn) {
   const dia = document.getElementById("l7_dia").value, linhas = [];
   if (!dia || dia > hojeISO()) { alert("Confira a data."); return; }
   if (!window.leit7D) { await leit7Carregar(); if (!window.leit7D) { alert("Não consegui carregar as leituras anteriores. Verifique a internet."); return; } }
   for (const c of LEIT7_SD) {
-    const x = numLeitura(document.getElementById("l7_" + c[0]).value), a = leit7Anterior(window.leit7D, dia, c[1]);
+    const bruto = document.getElementById("l7_" + c[0]).value; if (dia < hojeISO() && !bruto.trim()) continue; // dia passado: só o que foi anotado
+    const x = leituraMacro(bruto), a = leit7Anterior(window.leit7D, dia, c[1]);
     if (isNaN(x) || x < 0) { alert("Preencha só com números: " + c[2] + "."); return; }
     if (c[4] === "leitura" && a && x < a.v && !confirm(c[2] + ": " + fmtLeit(x) + " é menor que a anterior (" + fmtLeit(a.v) + "). Está certo?")) return;
     linhas.push([dia + "T07:00:00", window.credenciais.usuario, c[1], x, c[4] === "leitura" && a ? Math.round((x - a.v) * 100) / 100 : "", new Date().toISOString()]);
   }
+  if (!linhas.length) { alert("Preencha pelo menos uma leitura."); return; }
   btn.disabled = true;
   try {
     const r = await chamarApi({ acao: "gravarVarias", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "Leituras", linhas });
-    alert(r.erro ? r.erro : "Leituras salvas no histórico.");
-    if (!r.erro) { renderAtual(); return; }
+    if (r.erro) alert(r.erro);
+    else if (dia < hojeISO()) { const e = document.getElementById("l7_dia"), px = proximoDia(null, e, dia, LEIT7_SD.map(c => document.getElementById("l7_" + c[0]))); alert("Dia " + diaBR(dia) + " salvo. Agora o dia " + diaBR(px) + "."); await leit7Carregar(); btn.disabled = false; return; }
+    else { alert("Leituras salvas no histórico."); renderAtual(); return; }
   } catch (e) { alert("Não consegui salvar. Verifique a internet."); }
   btn.disabled = false;
 }
@@ -3508,8 +3517,8 @@ async function carregarUltimasLeituras() {
 function calcularMacro() {
   const wrap = document.getElementById("mac_wrap");
   if (!wrap) return;
-  const atual = parseFloat(document.getElementById("mac_leitura").value);
-  const anterior = window.ultimasLeituras[wrap.dataset.chave];
+  const atual = leituraMacro(document.getElementById("mac_leitura").value);
+  const anterior = (window.ultimasLeituras || {})[wrap.dataset.chave];
   document.getElementById("mac_consumo").value = (!isNaN(atual) && anterior) ? (atual - anterior.leitura).toFixed(1) : "";
 }
 
@@ -12376,10 +12385,11 @@ async function salvarTela(btn, aba) {
   if (aba === "Leituras" && document.getElementById("mac_wrap")) {
     const wrap = document.getElementById("mac_wrap");
     const data = (area.querySelector('input[type="date"]') || {}).value || "";
-    const linha = [data + "T07:00:00", window.credenciais.usuario, wrap.dataset.chave, document.getElementById("mac_leitura").value, document.getElementById("mac_consumo").value, new Date().toISOString()];
+    const vm = leituraMacro(document.getElementById("mac_leitura").value); if (isNaN(vm) || vm < 0) { alert("Digite só números na leitura."); return; } if (!data || data > hojeISO()) { alert("Confira a data."); return; }
+    const linha = [data + "T07:00:00", window.credenciais.usuario, wrap.dataset.chave, vm, document.getElementById("mac_consumo").value, new Date().toISOString()];
     try {
       const res = await chamarApi({ acao: "gravarVarias", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "Leituras", linhas: [linha.map((c, k) => k >= 3 ? numOuTexto(c) : c)] });
-      alert(res.erro ? res.erro : "Macro salvo no histórico.");
+      if (res.erro) alert(res.erro); else { const px = proximoDia(area, area.querySelector('input[type="date"]'), data, [document.getElementById("mac_leitura"), document.getElementById("mac_consumo")]); alert(px ? "Dia " + diaBR(data) + " salvo. Agora o dia " + diaBR(px) + "." : "Macro salvo no histórico."); if (px) await carregarUltimasLeituras(); }
     } catch (e) {
       alert("Não consegui salvar. Verifique a internet.");
     }
@@ -12400,7 +12410,7 @@ async function salvarTela(btn, aba) {
     if (dh > new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 19)) { alert("Ainda não chegou o horário das 7h desse dia. Confira a data."); return; }
     try {
       const res = await chamarApi({ acao: "gravarVarias", usuario: u, senha: window.credenciais.senha, aba: "Leituras", linhas: linhas.map(l => l.map((c, k) => k >= 3 ? numOuTexto(c) : c)) });
-      alert(res.erro ? res.erro : "Leitura salva no histórico.");
+      if (res.erro) alert(res.erro); else { const px = proximoDia(area, area.querySelector('input[type="date"]'), data, [...area.querySelectorAll("input:not([type=date])")]); alert(px ? "Dia " + diaBR(data) + " salvo. Agora o dia " + diaBR(px) + "." : "Leitura salva no histórico."); if (px) await carregarUltimasLeituras(); }
     } catch (e) {
       alert("Não consegui salvar. Verifique a internet.");
     }
@@ -12426,10 +12436,12 @@ async function salvarTela(btn, aba) {
       });
     });
     if (futuros.length) { alert("Ainda não chegou o horário de: " + [...new Set(futuros)].join(", ") + ". Informe o nível só na hora da leitura."); return; }
+    if (!data) { alert("Informe a data."); return; }
+    if (!linhas.length && !invalidos.length) { alert("Preencha pelo menos um horário."); return; }
     if (invalidos.length) { alert("Nível inválido em: " + invalidos.join(", ") + ". Use só números, por exemplo 4,5."); return; }
     try {
       const res = await chamarApi({ acao: "gravarVarias", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "Niveis", linhas: linhas });
-      alert(res.erro ? res.erro : "Níveis salvos no histórico.");
+      if (res.erro) alert(res.erro); else { const px = proximoDia(area, area.querySelector('input[type="date"]'), data, [...area.querySelectorAll("table input")]); alert(px ? "Níveis do dia " + diaBR(data) + " salvos. Agora o dia " + diaBR(px) + "." : "Níveis salvos no histórico."); }
     } catch (e) {
       alert("Não consegui salvar. Verifique a internet.");
     }
@@ -13051,7 +13063,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "22/12 02h30";
+const VERSAO_PAINEL = "22/12 03h00";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
