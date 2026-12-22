@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 21/12 07h39</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 21/12 23h25</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -196,7 +196,7 @@ const TELAS = {
     <h2>Reclamação Coelba</h2>
     <div><label><input type="radio" name="cb_tipo" value="Qualidade"> Qualidade</label> &nbsp; <label><input type="radio" name="cb_tipo" value="Interrupção" checked> Interrupção</label></div>
     <select id="cb_cidade" class="campo"><option value="">Localidade…</option>${LOCALIDADES_COELBA.map(l => `<option>${l}</option>`).join("")}</select>
-    <select id="cb_conta" class="campo" onchange="preencherContaCoelba()"><option value="">Conta contrato…</option><option value="|||">São Desidério (sem contrato)</option>${CONTRATOS_COELBA.map(([c, s, ci, e]) => `<option value="${c}|${s}|${ci}|${e}">${c} – ${s}</option>`).join("")}</select>
+    <select id="cb_conta" class="campo" onchange="preencherContaCoelba()"><option value="">Conta contrato…</option><option value="|||">São Desidério (sem contrato)</option>${CONTRATOS_COELBA.map(([c, s, ci, e]) => `<option value="${c}|${s}|${ci}|${e}">${c} – ${s.includes(ci) ? s : s + " – " + ci}</option>`).join("")}</select>
     <div id="cb_endereco" class="nota"></div>
     <input id="cb_nota" class="campo" placeholder="Nota de reclamação">
     <input id="cb_protocolo" class="campo" placeholder="Protocolo">
@@ -206,13 +206,13 @@ const TELAS = {
     <input type="datetime-local" id="cb_abertura" class="campo">
     <select id="cb_obs" class="campo" onchange="document.getElementById('cb_obs_outra').style.display = this.value === 'Outra (digitar)' ? '' : 'none'"><option>Observação…</option><option>Sem energia</option><option>Cabo caído</option><option>Acidente no poste</option><option>Outra (digitar)</option></select>
     <input id="cb_obs_outra" class="campo" placeholder="Digite a observação" style="display:none">
-    <button class="acao" onclick="gerarTextoCoelba()">Gerar texto para o grupo</button>
-    <textarea id="cb_texto" class="campo" rows="6" placeholder="O texto aparece aqui para copiar"></textarea>
-    <button class="acao" onclick="copiarTextoCoelba()">Copiar texto</button>`,
+    ${ehEtaSD() ? (setTimeout(carregarWhatsGerente, 0), `<button class="acao" style="background:#15803d" onclick="enviarCoelbaGerente()">Finalizar e enviar no WhatsApp da gerente</button>`) : `<button class="acao" onclick="gerarTextoCoelba()">Gerar texto para o grupo</button>`}
+    <textarea id="cb_texto" class="campo" rows="6" placeholder="O texto aparece aqui"></textarea>
+    ${ehEtaSD() ? "" : `<button class="acao" onclick="copiarTextoCoelba()">Copiar texto</button>`}`,
 
   quimicoAlimentar: () => `
     <h2>Produto químico – alimentar o sistema</h2>
-    <select id="qm_local" class="campo"><option value="">ETA…</option>${ETAS_QUIMICO.map(l => `<option>${l}</option>`).join("")}</select>
+    <select id="qm_local" class="campo">${opcoesEtaPessoa(true)}</select>
     <select id="qm_tipo" class="campo"><option>Retirada</option><option>Recebimento</option></select>
     <div class="nota">Retirada tira do estoque da ETA. Recebimento soma ao estoque.</div>
     <select id="qm_produto" class="campo" onchange="atualizarUnidadesQuimico()"><option value="">Produto…</option>${PRODUTOS_QUIMICO.map(p => `<option>${p}</option>`).join("")}</select>
@@ -655,14 +655,11 @@ const TELAS = {
     <input class="campo" placeholder="Nível do reservatório">
     <button class="acao">Gerar texto para o grupo</button>`,
 
-  escalaTurno: () => `<h2>Escala de turno</h2><div class="nota">A escala de turno de São Desidério ainda não está cadastrada no painel.</div>`,
-  escalaAngico: () => `<h2>Escala ETA Angico</h2><div class="nota">A escala da ETA Angico ainda não está cadastrada no painel.</div>`,
-  escalaSD: () => `<h2>Escala ETA São Desidério</h2><div class="nota">A escala da ETA São Desidério ainda não está cadastrada no painel.</div>`,
+  escalaTurno: () => telaEscalaSD(),
+  escalaAngico: () => telaEscalaAngico(),
+  escalaSD: () => telaEscalaSD(),
 
-  ferias: () => `
-    <h2>Marcação de férias</h2>
-    <input class="campo" placeholder="Mês desejado">
-    <button class="acao">Enviar para o painel da gerência</button>`,
+  ferias: () => telaFerias(),
 
   descargas: () => `
     <h2>Descargas programadas</h2>
@@ -1605,6 +1602,745 @@ function promoverDoOutros(itens, pred) {
   pool.forEach(i => { if (pred(i)) { if (!principal.some(p => p.nome === i.nome && p.tela === i.tela)) principal.push(i); } else resto.push(i); });
   return [principal, resto];
 }
+// 21/12 (Deyse): estes cinco botões aparecem para 100% da equipe (em Outros; Igor e Oséias, no principal)
+const PEDIDOS_EQUIPE = [
+  { nome: "Hora extra", sub: [{ nome: "Informar hora extra", tela: "horaExtra" }, { nome: "Histórico de hora extra", tela: "horaExtraHist" }] },
+  { nome: "Marcação de férias", tela: "ferias" }, { nome: "Pedido à UNBA", tela: "pedidoUNBA" },
+  { nome: "RILC (compra em loja)", tela: "aquisicao" }, { nome: "Reforma ou conserto de equipamento", tela: "conserto" }];
+function menuPedidosEquipe(itens) {
+  if (window.MODO_GERENTE && !emPrevia()) return itens;
+  const telas = l => l.flatMap(i => [i.tela, i.nome === "Hora extra" ? "horaExtra" : "", ...(i.sub ? telas(i.sub) : [])]);
+  const tem = telas(itens), falta = PEDIDOS_EQUIPE.filter(i => !tem.includes(i.tela || "horaExtra"));
+  if (["ramon", "renato"].some(n => identidadeAtual().includes(n)) && !tem.includes("escalaAngico")) falta.push({ nome: "Escala ETA Angico", tela: "escalaAngico" });
+  if (!falta.length) return itens;
+  if (ehEtaSD(ETA_SD_TERC)) return [...itens, ...falta];
+  if (!itens.some(i => i.nome === "Outros" && i.sub)) return [...itens, { nome: "Outros", sub: falta }];
+  return itens.map(i => i.nome === "Outros" && i.sub ? Object.assign({}, i, { sub: [...i.sub, ...falta] }) : i);
+}
+// 21/12 (Deyse): leituras do Povoado Angico – macro da saída da ETA todo dia às 7h; Coelba e pressão da bomba da captação sem dia nem hora fixos
+const ANG_COELBA = "ANG – Leitura Coelba captação (kWh)", ANG_PRESSAO = "ANG – Pressão da bomba captação";
+const ANG_BOTAO = { nome: "Leituras do Angico", sub: [{ nome: "Macro da saída da ETA – todo dia às 7h", tela: "macrosAngico" },
+  { nome: "Leitura Coelba – captação", tela: "angCoelba" }, { nome: "Pressão da bomba – captação", tela: "angPressao" }, { nome: "Histórico das leituras", tela: "angHist" }] };
+function telaLeituraAngico(tipo) {
+  const coelba = tipo === "coelba";
+  setTimeout(() => carregarLeiturasAngico(coelba ? [ANG_COELBA] : [ANG_PRESSAO], 5), 0);
+  return `<h2>${coelba ? "Leitura Coelba – captação do Angico" : "Pressão da bomba – captação do Angico"}</h2>
+    <div class="nota">Não tem dia nem hora fixos: informe quando a leitura foi feita.</div>
+    <div class="nota">Data</div><input type="date" id="al_dia" class="campo">
+    <div class="nota">Hora</div><input type="time" id="al_hora" class="campo">
+    <input id="al_valor" class="campo" inputmode="decimal" placeholder="${coelba ? "Leitura do painel da Coelba (kWh)" : "Pressão da bomba"}">
+    ${coelba ? "" : `<select id="al_un" class="campo"><option value="">Unidade do manômetro…</option><option>kgf/cm²</option><option>bar</option><option>mca</option><option>psi</option></select>`}
+    <button class="acao" onclick="salvarLeituraAngico('${tipo}', this)">Salvar leitura</button>
+    <h3>Últimas leituras</h3><div id="al_lista" class="nota">Carregando...</div>`;
+}
+async function salvarLeituraAngico(tipo, btn) {
+  const v = id => String((document.getElementById(id) || {}).value || "").trim();
+  // aceita 12345, 12345,6 e 12.345,6
+  const t = v("al_valor"), num = Number(/,/.test(t) ? t.replace(/\./g, "").replace(",", ".") : t);
+  if (!v("al_dia") || !v("al_hora")) { alert("Informe a data e a hora da leitura."); return; }
+  if (!t || isNaN(num) || num < 0) { alert("Digite a leitura só com números."); return; }
+  if (new Date(v("al_dia") + "T" + v("al_hora")) > new Date()) { alert("A data e a hora não podem ser no futuro."); return; }
+  if (tipo === "pressao" && !v("al_un")) { alert("Escolha a unidade do manômetro."); return; }
+  btn.disabled = true;
+  const linha = [v("al_dia") + "T" + v("al_hora") + ":00", window.credenciais.usuario, tipo === "coelba" ? ANG_COELBA : ANG_PRESSAO + " (" + v("al_un") + ")", num, "", new Date().toISOString()];
+  try {
+    const r = await chamarApi({ acao: "gravarVarias", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "Leituras", linhas: [linha] });
+    alert(r.erro ? r.erro : "Leitura salva no histórico.");
+    if (!r.erro) { renderAtual(); return; }
+  } catch (e) { alert("Não consegui salvar. Verifique a internet."); }
+  btn.disabled = false;
+}
+async function carregarLeiturasAngico(chaves, max) {
+  const box = document.getElementById("al_lista"); if (!box) return;
+  try {
+    const r = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "Leituras" });
+    if (r.erro) { box.textContent = r.erro; return; }
+    const l = r.dados.slice(1).filter(x => chaves.some(c => String(x[2]).startsWith(c))).sort((a, b) => new Date(b[0]) - new Date(a[0])).slice(0, max);
+    box.innerHTML = l.length ? l.map(x => { const d = new Date(x[0]);
+      return `<div class="card" style="margin-top:8px">${isNaN(d) ? sspEsc(x[0]) : d.toLocaleString("pt-BR", { timeZone: "America/Bahia", dateStyle: "short", timeStyle: "short" })} · <b>${sspEsc(x[3])}</b><br>${sspEsc(String(x[2]).replace("ANG – ", ""))} · ${sspEsc(x[1])}</div>`; }).join("") : "Nenhuma leitura ainda.";
+  } catch (e) { box.textContent = "Não consegui carregar. Verifique a internet."; }
+}
+Object.assign(TELAS, { angCoelba: () => telaLeituraAngico("coelba"), angPressao: () => telaLeituraAngico("pressao"),
+  angHist: () => { setTimeout(() => carregarLeiturasAngico(["ANG – "], 40), 0); return `<h2>Histórico das leituras do Angico</h2><div id="al_lista" class="nota">Carregando...</div>`; } });
+// 21/12 (Deyse): ETA São Desidério – cinco leituras todo dia, até as 7h
+const LEIT7_UN_VAZAO = "m³/h";
+const LEIT7_SD = [ // campo, nome na planilha, rótulo, unidade, tipo (leitura = acumulada, dá consumo; vazao = instantânea, dá variação)
+  ["coelba", "SD – Leitura Coelba", "Leitura Coelba", "kWh", "leitura"],
+  ["entrada", "SD – Macro entrada da ETA", "Leitura do macro da entrada", "m³", "leitura"],
+  ["saida", "SD – Macro saída da ETA", "Leitura do macro da saída", "m³", "leitura"],
+  ["vent", "SD – Vazão macro entrada", "Vazão do macro da entrada", LEIT7_UN_VAZAO, "vazao"],
+  ["vsai", "SD – Vazão macro saída", "Vazão do macro da saída", LEIT7_UN_VAZAO, "vazao"]];
+const LEIT7_BOTAO = { nome: "Leituras das 7h", sub: [{ nome: "Informar as leituras de hoje", tela: "leit7" }, { nome: "Histórico, consumo e vazão", tela: "leit7Hist" }] };
+// aceita 12345, 1234,5, 1234.5 e 12.345,6
+function numLeitura(t) { t = String(t || "").trim(); if (!t) return NaN; return Number(/,/.test(t) ? t.replace(/\./g, "").replace(",", ".") : t); }
+const fmtLeit = n => Number(n).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+// { dia: { chave: valor } }, valendo o último lançamento de cada dia
+async function leit7Dados() {
+  const r = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "Leituras" });
+  if (r.erro) throw new Error(r.erro);
+  const f = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bahia" }), chaves = LEIT7_SD.map(c => c[1]), dias = {};
+  r.dados.slice(1).forEach(l => { const q = new Date(l[0]), v = parseFloat(l[3]);
+    if (!chaves.includes(l[2]) || isNaN(v) || isNaN(q)) return;
+    const d = f.format(q); dias[d] = dias[d] || {}; dias[d][l[2]] = v; dias[d].quem = l[1]; dias[d].dig = l[5]; dias[d].quando = l[0]; });
+  return dias;
+}
+// valor anterior mais recente da mesma leitura, antes daquele dia
+function leit7Anterior(dias, dia, chave) {
+  const d = Object.keys(dias).filter(x => x < dia && dias[x][chave] !== undefined).sort().pop();
+  return d ? { dia: d, v: dias[d][chave], n: Math.round((new Date(dia) - new Date(d)) / 864e5) } : null;
+}
+function leit7Dif(c, atual, ant) {
+  if (!ant || isNaN(atual)) return "";
+  const dif = Math.round((atual - ant.v) * 100) / 100;
+  if (c[4] === "vazao") return dif > 0 ? "🔼 aumentou " + fmtLeit(dif) : dif < 0 ? "🔽 baixou " + fmtLeit(-dif) : "➡️ igual";
+  return "Consumo: " + fmtLeit(dif) + " " + c[3] + (ant.n > 1 ? " em " + ant.n + " dias" : "");
+}
+function telaLeit7() {
+  setTimeout(leit7Carregar, 0);
+  return `<h2>Leituras das 7h – ETA São Desidério</h2>
+    <div class="nota"><b>Todo dia, no máximo até as 7h.</b> O consumo é calculado sozinho (hoje menos a leitura anterior).</div>
+    <input type="date" id="l7_dia" class="campo" value="${hojeISO()}" max="${hojeISO()}" onchange="leit7Calc()">
+    ${LEIT7_SD.map(c => `<div class="card" style="margin-bottom:10px"><b>${c[2]} (${c[3]})</b>
+      <input id="l7_${c[0]}" class="campo" inputmode="decimal" placeholder="${c[2]}" oninput="leit7Calc()"><div id="l7d_${c[0]}" class="nota"></div></div>`).join("")}
+    <button class="acao" onclick="leit7Salvar(this)">Salvar as 5 leituras</button>`;
+}
+async function leit7Carregar() { window.leit7D = null; try { window.leit7D = await leit7Dados(); } catch (e) {} leit7Calc(); }
+function leit7Calc() {
+  const dia = (document.getElementById("l7_dia") || {}).value; if (!dia || !window.leit7D) return;
+  LEIT7_SD.forEach(c => { const a = leit7Anterior(window.leit7D, dia, c[1]), x = numLeitura(document.getElementById("l7_" + c[0]).value);
+    document.getElementById("l7d_" + c[0]).textContent = a ? "Anterior (" + a.dia.split("-").reverse().join("/") + "): " + fmtLeit(a.v) + (isNaN(x) ? "" : " · " + leit7Dif(c, x, a)) : "Primeira leitura: ainda não há anterior."; });
+}
+async function leit7Salvar(btn) {
+  const dia = document.getElementById("l7_dia").value, linhas = [];
+  if (!dia || dia > hojeISO()) { alert("Confira a data."); return; }
+  if (!window.leit7D) { await leit7Carregar(); if (!window.leit7D) { alert("Não consegui carregar as leituras anteriores. Verifique a internet."); return; } }
+  for (const c of LEIT7_SD) {
+    const x = numLeitura(document.getElementById("l7_" + c[0]).value), a = leit7Anterior(window.leit7D, dia, c[1]);
+    if (isNaN(x) || x < 0) { alert("Preencha só com números: " + c[2] + "."); return; }
+    if (c[4] === "leitura" && a && x < a.v && !confirm(c[2] + ": " + fmtLeit(x) + " é menor que a anterior (" + fmtLeit(a.v) + "). Está certo?")) return;
+    linhas.push([dia + "T07:00:00", window.credenciais.usuario, c[1], x, c[4] === "leitura" && a ? Math.round((x - a.v) * 100) / 100 : "", new Date().toISOString()]);
+  }
+  btn.disabled = true;
+  try {
+    const r = await chamarApi({ acao: "gravarVarias", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "Leituras", linhas });
+    alert(r.erro ? r.erro : "Leituras salvas no histórico.");
+    if (!r.erro) { renderAtual(); return; }
+  } catch (e) { alert("Não consegui salvar. Verifique a internet."); }
+  btn.disabled = false;
+}
+async function leit7Historico() {
+  const box = document.getElementById("l7_hist"); if (!box) return;
+  try {
+    const dias = await leit7Dados(), l = Object.keys(dias).sort().reverse().slice(0, 31);
+    box.innerHTML = l.length ? l.map(d => `<div class="card" style="margin-top:10px"><b>${d.split("-").reverse().join("/")}</b> · ${sspEsc(dias[d].quem || "")}<br><span class="nota">Digitado: ${seloDigitacao(dias[d].quando, dias[d].dig)}</span><table style="width:100%"><tr><th>Item</th><th>7h</th><th>Diferença</th></tr>` +
+      LEIT7_SD.map(c => { const v = dias[d][c[1]]; return `<tr><td>${c[2]} (${c[3]})</td><td>${v === undefined ? "—" : fmtLeit(v)}</td><td>${v === undefined ? "" : leit7Dif(c, v, leit7Anterior(dias, d, c[1])) || "—"}</td></tr>`; }).join("") + `</table></div>`).join("") : "Nenhuma leitura ainda.";
+  } catch (e) { box.textContent = "Não consegui carregar. Verifique a internet."; }
+}
+Object.assign(TELAS, { leit7: () => telaLeit7(), leit7Hist: () => { setTimeout(leit7Historico, 0); return `<h2>Leituras das 7h – ETA São Desidério</h2><div id="l7_hist" class="nota">Carregando...</div>`; } });
+// 21/12 (Deyse): Rotina diária da ETA – leituras, níveis de 2 em 2 horas e lavagem de filtros, para os operadores das 3 ETAs
+// 21/12 (Deyse): o painel novo entra primeiro só na ETA São Desidério. Para liberar as outras: ["sd", "mozondo", "angico"]
+const ETAS_PAINEL_NOVO = ["sd"];
+const FILTROS_ETA = { sd: { nome: "ETA São Desidério", pref: "SD", n: 5 }, angico: { nome: "ETA Angico", pref: "ANG", n: 1 }, mozondo: { nome: "ETA Mozondó", pref: "MZD", n: 1 } };
+const NIVEL_TELAS = { sd: ["nivelSD", "nivelHistSD"], angico: ["nivelAngico", "nivelHistAngico"], mozondo: ["nivelMozondo", "nivelHistMozondo"] };
+function menuRotinaEta(itens) {
+  if (window.MODO_GERENTE && !emPrevia()) {
+    const h = { nome: "Rotina das ETAs – histórico", sub: [...Object.keys(FILTROS_ETA).flatMap(k => [{ nome: "Gráfico de níveis – " + FILTROS_ETA[k].nome, tela: "nivelGraf_" + k }, { nome: "Livro do plantão – " + FILTROS_ETA[k].nome, tela: "livro_" + k }, ...(BACT_ETAS.includes(k) ? [{ nome: "Coleta bacteriológica – " + FILTROS_ETA[k].nome, tela: "bact_" + k }] : []), { nome: "Recebimento de plantão – " + FILTROS_ETA[k].nome, tela: "plantaoHist_" + k }, { nome: "Níveis – " + FILTROS_ETA[k].nome, tela: NIVEL_TELAS[k][1] }, { nome: "Lavagem de filtros – " + FILTROS_ETA[k].nome, tela: "filtroHist_" + k }]),
+      { nome: "Leituras das 7h – São Desidério", tela: "leit7Hist" }, { nome: "Leituras do Angico", tela: "angHist" }, { nome: "Escala – ETA Angico", tela: "escalaAngico" }, { nome: "Escala – ETA Mozondó", tela: "escalaMozondo" }, { nome: "Escala – ETA São Desidério", tela: "escalaSD" }] };
+    return itens.map(i => i.nome === "Outros" && i.sub ? Object.assign({}, i, { sub: [{ nome: "Observações da equipe", tela: "obsEquipe" }, { nome: "Produto químico – texto das 3 ETAs", tela: "quim3" }, h, { nome: "Limpeza e vistoria das unidades", tela: "limpezas" }, { nome: "Visitas fora da ETA", tela: "visitaEta" }, { nome: "Manutenção e reforma das ETAs", tela: "manutEta" }, { nome: "Pedidos de formulários", tela: "formularios" }, { nome: "Moto da ETA São Desidério", tela: "usoMoto" }, ...i.sub] }) : i);
+  }
+  if (ehEscritorioForm()) return [{ nome: "Pedidos de formulários", tela: "formularios" }, ...itens];
+  const k = Object.keys(ETAS_OPERADORES).find(e => ETAS_OPERADORES[e].nomes.some(n => identidadeAtual().includes(n)));
+  if (!k || !ETAS_PAINEL_NOVO.includes(k)) return itens;
+  const leituras = k === "sd" ? LEIT7_BOTAO : k === "angico" ? ANG_BOTAO : { nome: "Macros – 7h", tela: "macrosMozondo" };
+  const b = { nome: "Rotina diária da ETA", sub: [leituras,
+    { nome: "Níveis dos reservatórios – de 2 em 2 horas", sub: [{ nome: "Informar o nível", tela: NIVEL_TELAS[k][0] }, { nome: "Histórico", tela: NIVEL_TELAS[k][1] }] },
+    { nome: "Lavagem de filtros", sub: [{ nome: "Informar lavagem", tela: "filtro_" + k }, { nome: "Histórico", tela: "filtroHist_" + k }] }] };
+  const fora = ["macrosSD", "macrosAngico", "macrosMozondo", "leituraDiaria", ...NIVEL_TELAS[k]]; // sem botão repetido
+  const limpa = l => l.map(i => i.sub ? Object.assign({}, i, { sub: limpa(i.sub) }) : i).filter(i => !fora.includes(i.tela) && !(i.sub && !i.sub.length));
+  return [b, ...limpa(itens)];
+}
+// 21/12 (Deyse): coleta bacteriológica. Entrou na incubadora, sai 24 horas depois; o plantonista seguinte precisa saber a hora.
+// Aba Historico: "coleta bacteriológica" {id, eta, hora, obs} e "coleta retirada" {id, hora, obs}. Angico não entra (Barreiras faz a coleta)
+const BACT_ETAS = ["sd", "mozondo"];
+const bactMais24 = h => new Date(new Date(h + ":00-03:00").getTime() + 864e5).toLocaleString("sv-SE", { timeZone: "America/Bahia" }).slice(0, 16).replace(" ", "T");
+// Quem estará de plantão na hora (turnos 7h–19h e 19h–7h)
+function bactPlantonista(eta, h) {
+  let d = new Date(h.slice(0, 10) + "T12:00:00Z"); const hh = Number(h.slice(11, 13));
+  if (hh < 7) d = new Date(d.getTime() - 864e5);
+  if (eta === "sd") { const p = plantaoSD(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); return !p ? "" : hh >= 7 && hh < 19 ? p.dia : p.noite.join(" e "); }
+  if (eta !== "mozondo") return "";
+  const t = turnoMozondo(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); return hh >= 7 && hh < 19 ? t.diurno : t.noturno;
+}
+async function bactLista(eta) {
+  const r = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "Historico" });
+  if (r.erro) throw new Error(r.erro);
+  const ler = x => { try { return JSON.parse(x[3]) || {}; } catch (e) { return {}; } }, fim = {};
+  r.dados.forEach(x => { if (x[2] === "coleta retirada") { const d = ler(x); fim[d.id] = Object.assign(d, { quem: x[1] }); } });
+  const l = r.dados.filter(x => x[2] === "coleta bacteriológica").map(x => Object.assign(ler(x), { quem: x[1] })).filter(d => d.eta === eta && d.hora).map(d => Object.assign(d, { sai: bactMais24(d.hora), fim: fim[d.id] })).reverse();
+  window.bactDados = {}; l.forEach(d => { window.bactDados[d.id] = d; }); return l;
+}
+const bactTexto = d => { const q = bactPlantonista(d.eta, d.sai); return "Olá" + (q ? ", " + q : "") + "! A coleta bacteriológica da " + FILTROS_ETA[d.eta].nome + " entrou na incubadora em " + carroHora(d.hora) + ". Ela precisa ser *retirada em " + carroHora(d.sai) + "* (24 horas) para fazer a análise. Depois, registre a retirada no Painel EMBASA."; };
+function bactZap(id) { const d = (window.bactDados || {})[id]; if (d) window.open("https://wa.me/?text=" + encodeURIComponent(bactTexto(d)), "_blank"); }
+function telaBact(k) {
+  setTimeout(() => bactCarregar(k), 0);
+  const ger = window.MODO_GERENTE && !emPrevia();
+  return `<h2>Coleta bacteriológica – ${FILTROS_ETA[k].nome}</h2>` + (ger ? "" : `<div class="nota">A coleta fica 24 horas na incubadora. Informe a hora em que colocou.</div>
+    <div class="nota">Entrou na incubadora em</div><input type="datetime-local" id="bc_hora" class="campo" value="${carroAgora()}" onchange="bactPrev()"><div id="bc_prev" class="aviso"></div>
+    <textarea id="bc_obs" class="campo" rows="2" placeholder="Pontos coletados ou observação (opcional)"></textarea>
+    <button class="acao" onclick="bactSalvar('${k}', this)">Salvar coleta</button>`) + `<div id="bc_lista">Carregando...</div>`;
+}
+function bactPrev() { const e = document.getElementById("bc_prev"), h = (document.getElementById("bc_hora") || {}).value; if (e) e.innerHTML = h ? "<b>Retirar em " + carroHora(bactMais24(h)) + "</b>" : ""; }
+async function bactCarregar(k) {
+  bactPrev(); const box = document.getElementById("bc_lista"); if (!box) return;
+  try {
+    const l = await bactLista(k), ger = window.MODO_GERENTE && !emPrevia();
+    box.innerHTML = l.length ? l.slice(0, 40).map(d => { const at = !d.fim && carroAgora() > d.sai, q = bactPlantonista(k, d.sai);
+      const min = d.fim ? Math.round((new Date(d.fim.hora) - new Date(d.sai)) / 60000) : 0;
+      return `<div class="card" style="margin-top:10px"><b>Entrou:</b> ${carroHora(d.hora)} · ${sspEsc(d.quem)}<br><b>Retirar:</b> ${carroHora(d.sai)}${q ? " · plantão de " + q : ""}${d.obs ? "<br>" + sspEsc(d.obs) : ""}<br>
+        ${d.fim ? `<b style="color:#0C447C">Retirada em ${carroHora(d.fim.hora)} · ${sspEsc(d.fim.quem)}</b>${Math.abs(min) > 30 ? " ⚠️ " + Math.abs(min) + " min " + (min > 0 ? "depois" : "antes") : " ✅"}${d.fim.obs ? "<br>" + sspEsc(d.fim.obs) : ""}` : `<b style="color:#A8480A">${at ? "⚠️ Passou da hora de retirar" : "Na incubadora"}</b>
+        <button class="acao" style="background:#15803d" onclick="bactZap('${sspEsc(d.id)}')">Avisar o próximo plantonista no WhatsApp</button>${ger ? "" : `<input id="bo_${sspEsc(d.id)}" class="campo" placeholder="Resultado ou observação da análise (opcional)"><button class="acao" onclick="bactRetirar('${sspEsc(d.id)}', this)">Retirei agora</button>`}`}</div>`; }).join("") : `<div class="nota">Nenhuma coleta ainda.</div>`;
+  } catch (e) { box.textContent = "Não consegui carregar. Verifique a internet."; }
+}
+async function bactSalvar(k, btn) {
+  const h = document.getElementById("bc_hora").value;
+  if (!h || h > carroAgora()) { alert("Confira o horário: não pode ficar em branco nem no futuro."); return; }
+  sspTravar(btn);
+  try { await gravarFormulario("coleta bacteriológica", { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), eta: k, hora: h, obs: document.getElementById("bc_obs").value.trim() });
+    alert("Coleta salva. Retirar em " + carroHora(bactMais24(h)) + ". Agora toque no botão verde para avisar o próximo plantonista."); document.getElementById("bc_obs").value = ""; await bactCarregar(k); }
+  catch (e) { alert("Não consegui salvar. Verifique a internet."); }
+  sspDestravar(btn);
+}
+async function bactRetirar(id, btn) {
+  const d = (window.bactDados || {})[id], o = document.getElementById("bo_" + id); if (!d) return;
+  if (carroAgora() < d.sai && !confirm("Ainda não completou 24 horas (" + carroHora(d.sai) + "). Retirar mesmo assim?")) return;
+  sspTravar(btn);
+  try { await gravarFormulario("coleta retirada", { id, hora: carroAgora(), obs: o ? o.value.trim() : "" }); await bactCarregar(d.eta); } catch (e) { alert("Não consegui salvar. Verifique a internet."); sspDestravar(btn); }
+}
+// aviso no topo da tela inicial enquanto houver coleta na incubadora
+async function bactAviso() {
+  const k = Object.keys(ETAS_OPERADORES).find(e => ETAS_OPERADORES[e].nomes.some(n => identidadeAtual().includes(n))); if (!BACT_ETAS.includes(k)) return;
+  try { const l = (await bactLista(k)).filter(d => !d.fim), box = document.getElementById("bact_aviso"); if (!box) return;
+    box.innerHTML = l.map(d => `<div class="aviso" style="margin-top:8px;${carroAgora() > d.sai ? "background:#fdecea;border-left-color:#b00020" : ""}"><b>${carroAgora() > d.sai ? "⚠️ Passou da hora: retirar" : "Retirar"} a coleta da incubadora em ${carroHora(d.sai)}</b></div>`).join(""); } catch (e) {}
+}
+BACT_ETAS.forEach(k => { TELAS["bact_" + k] = () => telaBact(k); });
+
+// 21/12 (Deyse): texto único do produto químico das 3 ETAs, enviado pelo escritório às 8h, com pedido automático quando o estoque dura até 3 dias.
+const QUIM_LIMITE_DIAS = 3;
+const QUIM_SEM_USO = { "ETA Angico": ["Flúor"] }; // não cobra nem pede enquanto não houver lançamento maior que zero
+async function quim3Dados() {
+  const r = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "Quimicos" });
+  if (r.erro) throw new Error(r.erro);
+  const fim = new Date(hojeISO() + "T07:00:00-03:00").getTime(), ini = fim - 864e5, l = r.dados.slice(1).map(linhaQuimico).filter(x => ETAS_QUIMICO.includes(x[2]) && PRODUTOS_QUIMICO.includes(x[4]));
+  const q = x => (parseFloat(x[5]) || 0) * (x[6] === "Gramas" ? 0.001 : 1), sai = x => x[3] === "Retirada" || x[3] === "Consumo", arr = n => Math.round(n * 100) / 100, t = v => { const d = new Date(v); return isNaN(d) ? 0 : d.getTime(); };
+  return ["ETA São Desidério", "ETA Mozondó", "ETA Angico"].map(eta => { const faltou = [], quem = new Set();
+    const itens = PRODUTOS_QUIMICO.map(p => { const m = l.filter(x => x[2] === eta && x[4] === p); let ant = 0, rec = 0, cons = 0, sem = 0, primeiro = Infinity, ok = false;
+      m.forEach(x => { const quando = t(x[7] || x[0]), n = q(x); primeiro = Math.min(primeiro, quando || Infinity);
+        if (quando < ini) ant += sai(x) ? -n : n; else if (sai(x)) cons += n; else rec += n;
+        if (sai(x) && quando >= fim - 7 * 864e5) sem += n;
+        if (t(x[0]) >= fim - 23 * 36e5 && String(x[1]).toLowerCase() !== "deyse") { ok = true; quem.add(String(x[1])); } }); // lançado desde as 8h de ontem
+      const semUso = (QUIM_SEM_USO[eta] || []).includes(p) && !m.some(x => q(x) > 0);
+      if (!ok && !semUso) faltou.push(p);
+      const dias = Math.max(1, Math.min(7, Math.round((fim - primeiro) / 864e5) || 1)), media = sem / dias, atual = arr(ant + rec - cons), dura = media > 0 ? Math.max(0, Math.floor(atual / media)) : null;
+      return { p, un: p === "Flúor" ? "L" : "kg", ant: arr(ant), rec: arr(rec), cons: arr(cons), atual, media: arr(media), dura, semUso, pedir: !semUso && (atual <= 0 || (dura !== null && dura <= QUIM_LIMITE_DIAS)) }; });
+    return { eta, itens, faltou, quem: [...quem] }; });
+}
+const nBR = n => Number(n).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+function quim3Texto(d) {
+  const linhas = ["*Controle diário de estoque de produtos químicos*", "*EL São Desidério – " + hojeISO().split("-").reverse().join("/") + "*"], pedidos = [];
+  d.forEach(e => { linhas.push("", "*" + e.eta.toUpperCase() + "*");
+    if (e.faltou.length === e.itens.filter(i => !i.semUso).length) linhas.push("_Consumo não informado até o momento. Último estoque registrado:_"); else if (e.faltou.length) linhas.push("_Não informado hoje: " + e.faltou.join(", ") + "_");
+    e.itens.forEach(i => { if (i.semUso) { linhas.push(i.p + ": não utilizado"); return; } linhas.push(i.p + ": anterior " + nBR(i.ant) + " | recebido " + nBR(i.rec) + " | consumo " + nBR(i.cons) + " | *atual " + nBR(i.atual) + " " + i.un + "* | dura " + (i.dura === null ? "--" : i.dura) + " dia(s)");
+      if (i.pedir) pedidos.push("• Solicito " + i.p.toLowerCase() + " para a " + e.eta + (i.atual <= 0 ? ": estoque zerado." : ", pois o estoque atual (" + nBR(i.atual) + " " + i.un + ") dura só " + i.dura + " dia(s).")); });
+    if (e.quem.length) linhas.push("Responsável: " + e.quem.map(sspNome).join(", ")); });
+  if (pedidos.length) linhas.push("", "⚠️ *SOLICITAÇÃO DE PRODUTO QUÍMICO*", ...pedidos);
+  return linhas.join("\n");
+}
+async function quim3Carregar() {
+  const box = document.getElementById("q3_box"); if (!box) return;
+  try { const d = await quim3Dados(), f = d.filter(e => e.faltou.length);
+    box.innerHTML = (f.length ? `<div class="aviso"><b>Falta informar:</b> ${f.map(e => e.eta + " (" + e.faltou.join(", ") + ")").join("; ")}</div>` : `<div class="aviso" style="background:#e7f6ec;border-left-color:#15803d"><b>As 3 ETAs informaram.</b></div>`) + `<textarea id="q3_txt" class="campo" rows="22"></textarea>
+      <button class="acao" style="background:#15803d" onclick="window.open('https://wa.me/?text=' + encodeURIComponent(document.getElementById('q3_txt').value), '_blank')">Enviar no WhatsApp</button><button class="acao" onclick="copiarTexto('q3_txt')">Copiar texto</button>`;
+    document.getElementById("q3_txt").value = quim3Texto(d);
+  } catch (e) { box.textContent = "Não consegui carregar. Verifique a internet."; }
+}
+Object.assign(TELAS, { quim3: () => { setTimeout(quim3Carregar, 0); return `<h2>Produto químico – texto das 3 ETAs</h2><div class="nota">Média de consumo dos últimos 7 dias. Pede o produto quando dura até ${QUIM_LIMITE_DIAS} dias ou zerou.</div><div id="q3_box">Carregando...</div>`; } });
+// ===== 21/12 (Deyse): livro do plantão, limpeza e vistoria das unidades, visita fora da ETA, gráfico de níveis e observações da equipe =====
+// Tudo na aba Historico (coluna C = título, coluna D = JSON). lerHist devolve [{...json, quem, em}] do mais novo para o mais antigo.
+async function lerHist(titulos) {
+  const r = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "Historico" });
+  if (r.erro) throw new Error(r.erro);
+  return r.dados.filter(x => titulos.includes(x[2])).map(x => { let d = {}; try { d = JSON.parse(x[3]) || {}; } catch (e) {} return Object.assign(d, { quem: x[1], em: x[0], titulo: x[2] }); }).reverse();
+}
+async function subirFotos(lista, nome) {
+  const u = []; for (const a of lista || []) { const f = await chamarApi({ acao: "salvarFoto", usuario: window.credenciais.usuario, senha: window.credenciais.senha, base64: await carimbarFoto(a, null), tipo: "image/jpeg", nome: nome + ".jpg" }); if (f.erro) throw new Error(f.erro); u.push(f.url); } return u;
+}
+const linksFotos = (l, rot) => (l || []).map((u, q) => /^https:\/\//.test(u) ? ` · <a href="${sspEsc(u)}" target="_blank" rel="noopener">${rot || "foto"} ${q + 1}</a>` : "").join("");
+const desdeDias = n => Date.now() - n * 864e5;
+
+// ---------- livro do plantão (substitui o livro de ocorrências) ----------
+function telaLivro(k) {
+  window.fotosEnc = []; const ger = window.MODO_GERENTE && !emPrevia(); setTimeout(() => livroCarregar(k), 0);
+  return `<h2>Livro do plantão – ${FILTROS_ETA[k].nome}</h2>` + (ger ? "" : `<div class="nota">Escreva o que aconteceu de anormal no seu plantão. O próximo operador vê ao receber.</div>
+    <div class="nota">Quando aconteceu</div><input type="datetime-local" id="lv_hora" class="campo" value="${carroAgora()}">
+    <textarea id="lv_txt" class="campo" rows="4" placeholder="O que aconteceu e o que foi feito"></textarea>
+    <select id="lv_pend" class="campo"><option value="">Ficou algo para o próximo plantão resolver?</option><option>Não</option><option>Sim</option></select>${carroFoto("Foto (opcional)")}
+    <button class="acao" onclick="livroSalvar('${k}', this)">Registrar no livro</button>`) + `
+    <h3>Registros</h3><select id="lv_dias" class="campo" onchange="livroCarregar('${k}')"><option value="7">Últimos 7 dias</option><option value="30" selected>Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="365">Último ano</option></select>
+    <button class="acao" style="background:#555" onclick="livroImprimir('${FILTROS_ETA[k].nome}')">Imprimir o livro</button><div id="lv_lista">Carregando...</div>`;
+}
+async function livroSalvar(k, btn) {
+  const v = id => document.getElementById(id).value.trim();
+  if (!v("lv_hora") || v("lv_hora") > carroAgora()) { alert("Confira o horário: não pode ficar em branco nem no futuro."); return; }
+  if (!v("lv_txt")) { alert("Escreva o que aconteceu."); return; } if (!v("lv_pend")) { alert("Informe se ficou algo para o próximo plantão."); return; }
+  sspTravar(btn);
+  try { await gravarFormulario("anormalidade do plantão", { eta: k, hora: v("lv_hora"), txt: v("lv_txt"), pend: v("lv_pend") === "Sim", fotos: await subirFotos(window.fotosEnc, "plantao-" + k) }); alert("Registrado no livro do plantão."); renderAtual(); return; }
+  catch (e) { alert("Não consegui salvar. Verifique a internet."); } sspDestravar(btn);
+}
+async function livroCarregar(k, dias, alvo) {
+  const box = document.getElementById(alvo || "lv_lista"); if (!box) return; const n = dias || Number((document.getElementById("lv_dias") || {}).value) || 30;
+  try {
+    const l = (await lerHist(["anormalidade do plantão", "recebimento de plantão"])).filter(d => d.eta === k && d.hora && new Date(d.hora + ":00-03:00") >= desdeDias(n)).sort((a, b) => a.hora < b.hora ? 1 : -1);
+    box.innerHTML = l.length ? l.map(d => { if (d.titulo === "anormalidade do plantão") return `<div class="card" style="margin-top:8px"><b>${carroHora(d.hora)} · ${sspEsc(sspNome(d.quem))}</b><br>${sspEsc(d.txt)}${d.pend ? `<br><b style="color:#A8480A">⚠️ Ficou para o próximo plantão resolver</b>` : ""}<div class="nota">Anormalidade${linksFotos(d.fotos)}</div></div>`;
+      const ruim = Object.keys(d.itens || {}).filter(i => d.itens[i] !== "ok");
+      return `<div class="card" style="margin-top:8px"><b>${carroHora(d.hora)} · ${sspEsc(sspNome(d.quem))}</b> recebeu o plantão de ${sspEsc(d.de)}<br>${ruim.length ? `<b style="color:#A8480A">⚠️ Não estava certo: ${sspEsc(ruim.join(", "))}</b>` : "Tudo certo"}${d.obs ? "<br>" + sspEsc(d.obs) : ""}</div>`; }).join("") : `<div class="nota">Nenhum registro no período.</div>`;
+  } catch (e) { box.textContent = "Não consegui carregar. Verifique a internet."; }
+}
+function livroImprimir(nome) {
+  const w = window.open("", "_blank"); if (!w) { alert("Libere a abertura de janelas para imprimir."); return; }
+  const sel = document.getElementById("lv_dias");
+  w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Livro do plantão – ${nome}</title><style>body{font-family:Arial,sans-serif;font-size:12pt;margin:20mm}.card{border-bottom:1px solid #999;padding:8px 0;page-break-inside:avoid}.nota{font-size:10pt;color:#444}a{color:#000}</style></head><body><h2>EMBASA – Livro do plantão – ${nome}</h2><p>${sel.options[sel.selectedIndex].text} · impresso em ${new Date().toLocaleString("pt-BR", { timeZone: "America/Bahia" })}</p>${document.getElementById("lv_lista").innerHTML}<p style="margin-top:40px">Conferido por: ______________________________</p></body></html>`);
+  w.document.close(); setTimeout(() => w.print(), 400);
+}
+
+// ---------- limpeza e vistoria das unidades (Igor e Oséias) e visita fora da ETA (os 5) ----------
+const LIMPEZA_DIAS = 15; // depois disso a limpeza volta a aparecer como pendente
+const _bo = ["Limpeza por dentro e teias de aranha", "Mato retirado 1 metro ao redor", "Sem goteira", "Sem vazamento", "Lâmpadas funcionando", "Registros funcionando", "Bomba titular funcionando", "Bomba reserva testada e funcionando"];
+const _rs = ["Limpeza geral e varrição", "Capina de 1 metro ao redor", "Sem vazamento", "Lâmpadas funcionando", "Registros funcionando"];
+const UNIDADES_SD = { "Booster Alto do Cristo": _bo, "Elevatória de Água Bruta (EAB)": _bo, "Booster Ponte de Terra": _bo, "Reservatório Ponte de Terra": _rs, "Booster Porto Rico": _bo, "Reservatório Porto Rico": _rs, "Booster Tangará": _bo };
+const MEDIDAS_UN = [["pb", "Pressão da bomba em operação"], ["pr", "Pressão da bomba reserva"], ["pt", "Pressão da torre de equilíbrio"], ["ma", "Leitura do macro (m³)"], ["vz", "Vazão do macro (m³/h)"]];
+const medidasDa = loc => MEDIDAS_UN.filter(([c]) => /^Reserv/.test(loc) ? ["ma", "vz"].includes(c) : c === "pt" ? /EAB/.test(loc) || !UNIDADES_SD[loc] : true);
+const camposMedida = loc => medidasDa(loc).map(([c, n]) => `<input id="un_${c}m" class="campo" inputmode="decimal" placeholder="${n}">`).join("") + (/^Reserv/.test(loc) ? "" : `<select id="un_press" class="campo"><option value="">Unidade da pressão…</option><option>mca</option><option>kgf/cm²</option><option>bar</option><option>psi</option></select>`);
+// lê as medidas; devolve null (e avisa) se houver número inválido
+function lerMedidas(loc) {
+  const m = {}; for (const [c, n] of medidasDa(loc)) { const t = (document.getElementById("un_" + c + "m") || {}).value; if (!String(t || "").trim()) continue; const x = numLeitura(t); if (isNaN(x) || x < 0) { alert("Digite só números em: " + n + "."); return null; } m[c] = x; }
+  if (["pb", "pr", "pt"].some(c => m[c] !== undefined)) { const u = (document.getElementById("un_press") || {}).value; if (!u) { alert("Escolha a unidade da pressão."); return null; } m.un = u; } return m;
+}
+const textoMedidas = m => MEDIDAS_UN.filter(([c]) => m && m[c] !== undefined).map(([c, n]) => n + ": " + fmtLeit(m[c]) + (c[0] === "p" ? " " + (m.un || "") : "")).join(" · ");
+function fotoLimpeza(tipo, rot) { return `<div class="card"><b>${rot}</b><br><input type="file" accept="image/*" multiple id="li_${tipo}" style="width:100%" onchange="document.getElementById('li_${tipo}n').textContent = this.files.length + ' foto(s)'"><div id="li_${tipo}n" class="nota">Nenhuma foto ainda</div></div>`; }
+function telaLimpezas() { setTimeout(limpCarregar, 0); return `<h2>Limpeza e vistoria das unidades</h2><div class="nota">Cada unidade volta a ficar pendente ${LIMPEZA_DIAS} dias depois da última limpeza.</div><div id="li_box">Carregando...</div>`; }
+async function limpCarregar() {
+  const box = document.getElementById("li_box"); if (!box) return;
+  try {
+    const l = await lerHist(["limpeza de unidade"]), ger = window.MODO_GERENTE && !emPrevia(), nomes = Object.keys(UNIDADES_SD);
+    const est = nomes.map(n => { const u = l.find(d => d.local === n); return { n, u, pend: !u || new Date(u.em) < desdeDias(LIMPEZA_DIAS) }; }).sort((a, b) => b.pend - a.pend);
+    box.innerHTML = est.map(e => `<div class="card" style="margin-top:10px"><b>${e.n}</b><br><b style="color:${e.pend ? "#A8480A" : "#0C447C"}">${e.pend ? "Pendente" : "Em dia"}</b> · ${e.u ? "última em " + formatarQuando(e.u.em) + " por " + sspEsc(sspNome(e.u.quem)) : "ainda não foi feita pelo painel"}${ger ? "" : `<button class="acao" onclick="limpAbrir(${nomes.indexOf(e.n)})">Fazer esta limpeza</button>`}</div>`).join("") + `<h3>Histórico</h3>` + (l.slice(0, 40).map(d => { const r = Object.keys(d.itens || {}).filter(i => d.itens[i] === "problema");
+      return `<div class="card" style="margin-top:8px"><b>${sspEsc(d.local)}</b> · ${formatarQuando(d.em)} · ${sspEsc(sspNome(d.quem))}<br>${r.length ? `<b style="color:#A8480A">⚠️ Problema em: ${sspEsc(r.join(", "))}</b>` : "✅ Tudo certo"}${textoMedidas(d.med) ? "<br>" + sspEsc(textoMedidas(d.med)) : ""}${d.obs ? "<br>" + sspEsc(d.obs) : ""}<div class="nota">Fotos${linksFotos(d.antes, "antes")}${linksFotos(d.depois, "depois")}</div></div>`; }).join("") || `<div class="nota">Nenhuma ainda.</div>`);
+  } catch (e) { box.textContent = "Não consegui carregar. Verifique a internet."; }
+}
+function limpAbrir(i) {
+  const n = Object.keys(UNIDADES_SD)[i]; window.limpAtual = n;
+  document.getElementById("app").innerHTML = `<button class="voltar" onclick="renderAtual()">← Voltar</button><h2>${n}</h2>${fotoLimpeza("antes", "Fotos de ANTES da limpeza")}
+    <div class="card">${UNIDADES_SD[n].map((it, k) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #eee"><b style="font-size:16px">${it}?</b><select id="li_i${k}" class="campo" style="width:auto;margin:0"><option value="">…</option><option value="ok">Sim</option><option value="problema">Não</option><option value="não tem">Não tem</option></select></div>`).join("")}</div>
+    <div class="card"><b>Medições do momento</b><div class="nota">Preencha o que tiver no local (manômetro e macro).</div>${camposMedida(n)}</div>
+    <textarea id="li_obs" class="campo" rows="3" placeholder="Falta algum conserto? Descreva o que encontrou"></textarea>${fotoLimpeza("depois", "Fotos de DEPOIS da limpeza")}
+    <button class="acao" onclick="limpSalvar(this)">Concluir a limpeza</button>`; window.scrollTo(0, 0);
+}
+async function limpSalvar(btn) {
+  const n = window.limpAtual, itens = {}, f = t => [...document.getElementById("li_" + t).files], obs = document.getElementById("li_obs").value.trim();
+  const falta = UNIDADES_SD[n].filter((it, k) => { itens[it] = document.getElementById("li_i" + k).value; return !itens[it]; });
+  if (!f("antes").length || !f("depois").length) { alert("Mande pelo menos uma foto de antes e uma de depois."); return; }
+  if (falta.length) { alert("Falta responder: " + falta.join(", ") + "."); return; }
+  if (Object.values(itens).includes("problema") && !obs) { alert("Descreva o que encontrou."); return; }
+  const med = lerMedidas(n); if (!med) return; sspTravar(btn);
+  try { await gravarFormulario("limpeza de unidade", { local: n, itens, med, obs, antes: await subirFotos(f("antes"), "limpeza-antes"), depois: await subirFotos(f("depois"), "limpeza-depois") }); alert("Limpeza registrada. Obrigado!"); renderAtual(); return; }
+  catch (e) { alert("Não consegui salvar. Verifique a internet."); } sspDestravar(btn);
+}
+function telaVisita() {
+  window.fotosEnc = []; const ger = window.MODO_GERENTE && !emPrevia(); setTimeout(visitaCarregar, 0);
+  return `<h2>Visita${ger ? "s" : ""} fora da ETA</h2>` + (ger ? "" : `<div class="nota">Foi a uma elevatória, booster ou reservatório? Registre como estava naquele momento.</div>
+    <select id="vi_loc" class="campo" onchange="visitaCampos()"><option value="">Onde você foi…</option>${[...Object.keys(UNIDADES_SD), "Reservatório Tangará", "Captação", "Outro local"].map(x => `<option>${x}</option>`).join("")}</select>
+    <div class="nota">Quando</div><input type="datetime-local" id="vi_hora" class="campo" value="${carroAgora()}"><div id="vi_med"></div>
+    <textarea id="vi_obs" class="campo" rows="3" placeholder="Motivo da visita e como estava"></textarea>${carroFoto("Foto (opcional)")}<button class="acao" onclick="visitaSalvar(this)">Salvar visita</button><h3>Histórico</h3>`) + `<div id="vi_lista">Carregando...</div>`;
+}
+function visitaCampos() { const l = document.getElementById("vi_loc").value; document.getElementById("vi_med").innerHTML = l ? camposMedida(l) : ""; }
+async function visitaSalvar(btn) {
+  const v = id => document.getElementById(id).value.trim(), loc = v("vi_loc");
+  if (!loc) { alert("Escolha o local."); return; } if (!v("vi_hora") || v("vi_hora") > carroAgora()) { alert("Confira o horário: não pode ficar em branco nem no futuro."); return; }
+  if (!v("vi_obs")) { alert("Escreva o motivo da visita e como estava."); return; }
+  const med = lerMedidas(loc); if (!med) return; sspTravar(btn);
+  try { await gravarFormulario("visita de unidade", { local: loc, hora: v("vi_hora"), med, obs: v("vi_obs"), fotos: await subirFotos(window.fotosEnc, "visita") }); alert("Visita registrada."); renderAtual(); return; }
+  catch (e) { alert("Não consegui salvar. Verifique a internet."); } sspDestravar(btn);
+}
+async function visitaCarregar() {
+  const box = document.getElementById("vi_lista"); if (!box) return;
+  try { const l = (await lerHist(["visita de unidade"])).slice(0, 60);
+    box.innerHTML = l.map(d => `<div class="card" style="margin-top:8px"><b>${sspEsc(d.local)}</b> · ${carroHora(d.hora)} · ${sspEsc(sspNome(d.quem))}${textoMedidas(d.med) ? "<br><b>" + sspEsc(textoMedidas(d.med)) + "</b>" : ""}<br>${sspEsc(d.obs)}<div class="nota">${linksFotos(d.fotos)}</div></div>`).join("") || `<div class="nota">Nenhuma visita ainda.</div>`;
+  } catch (e) { box.textContent = "Não consegui carregar. Verifique a internet."; }
+}
+
+// ---------- gráfico do nível dos reservatórios ----------
+function telaNivelGraf(k) { setTimeout(() => nivelGrafCarregar(k), 0);
+  return `<h2>Nível dos reservatórios – ${FILTROS_ETA[k].nome}</h2><select id="ng_dias" class="campo" onchange="nivelGrafCarregar('${k}')"><option value="1">Últimas 24 horas</option><option value="3" selected>Últimos 3 dias</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option></select><div id="ng_box">Carregando...</div>`; }
+async function nivelGrafCarregar(k) {
+  const box = document.getElementById("ng_box"); if (!box) return; const dias = Number(document.getElementById("ng_dias").value), ini = desdeDias(dias);
+  try {
+    const r = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "Niveis" }); if (r.erro) { box.textContent = r.erro; return; }
+    box.innerHTML = NIVEL_HIST[k].reservatorios.map((res, n) => { const m = new Map(); // vale o último lançamento de cada horário
+      r.dados.slice(1).forEach(l => { const t = new Date(l[0]).getTime(), bruto = String(l[4]).replace(",", ".").trim(), v = Number(bruto); if (l[2] !== res || isNaN(t) || t < ini || t > Date.now() + 6e5 || bruto === "" || isNaN(v)) return; m.set(t, v); });
+      const p = [...m].map(([t, v]) => ({ t, v })).sort((a, b) => a.t - b.t); return `<div class="card" style="margin-top:12px"><b>${sspEsc(res)}</b>${nivelSvg(p, ini, dias, n)}</div>`; }).join("");
+  } catch (e) { box.textContent = "Não consegui carregar. Verifique a internet."; }
+}
+function nivelSvg(p, ini, dias, n) {
+  if (!p.length) return `<div class="nota">Nenhum nível informado no período.</div>`;
+  const W = 340, H = 210, L = 34, R = 12, T = 22, B = 30, fim = Date.now(), vs = p.map(x => x.v), topo = Math.max(1, Math.ceil(Math.max(...vs) * 1.1)), x = t => L + (t - ini) / (fim - ini) * (W - L - R), y = v => T + (1 - v / topo) * (H - T - B);
+  const f = (t, o) => new Date(t).toLocaleString("pt-BR", Object.assign({ timeZone: "America/Bahia" }, o)), hora = t => f(t, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  // buraco maior que 5 horas interrompe a linha: não inventa nível onde ninguém mediu (Angico para à noite)
+  let d = ""; p.forEach((q, i) => { d += (i && q.t - p[i - 1].t <= 5 * 36e5 ? "L" : "M") + x(q.t).toFixed(1) + " " + y(q.v).toFixed(1); });
+  const max = p.reduce((a, b) => b.v > a.v ? b : a), min = p.reduce((a, b) => b.v < a.v ? b : a), ult = p[p.length - 1], marcas = [0, 1, 2, 3].map(i => ini + (fim - ini) * (i + .5) / 4);
+  const mud = p.map((q, i) => i ? Object.assign({ dif: Math.round((q.v - p[i - 1].v) * 100) / 100 }, q) : Object.assign({ dif: null }, q)), sobe = mud.filter(q => q.dif > 0).length, desce = mud.filter(q => q.dif < 0).length;
+  const seta = q => q.dif === null ? "—" : q.dif > 0 ? "▲ subiu " + fmtLeit(q.dif) : q.dif < 0 ? "▼ desceu " + fmtLeit(-q.dif) : "= igual";
+  return `<div style="margin:6px 0">Agora: <b style="font-size:22px">${fmtLeit(ult.v)} mca</b> <span class="nota">às ${hora(ult.t)} · ${seta(mud[mud.length - 1])}</span></div>
+    <div id="ng_t${n}" style="min-height:22px;font-size:14px;color:#14263A">Toque em um ponto do gráfico</div>
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="Gráfico do nível em mca. Máximo ${fmtLeit(max.v)}, mínimo ${fmtLeit(min.v)}">
+    ${[0, .5, 1].map(g => `<line x1="${L}" x2="${W - R}" y1="${y(topo * g)}" y2="${y(topo * g)}" stroke="#E1E7EE"/><text x="${L - 6}" y="${y(topo * g) + 4}" text-anchor="end" font-size="11" fill="#52657A">${fmtLeit(topo * g)}</text>`).join("")}
+    <text x="${L}" y="12" font-size="11" fill="#52657A">mca</text>${marcas.map(t => `<text x="${x(t)}" y="${H - 10}" text-anchor="middle" font-size="11" fill="#52657A">${dias === 1 ? f(t, { hour: "2-digit", minute: "2-digit" }) : f(t, { day: "2-digit", month: "2-digit" })}</text>`).join("")}
+    <path d="${d}" fill="none" stroke="#0C6BC4" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    ${p.map(q => `<circle cx="${x(q.t).toFixed(1)}" cy="${y(q.v).toFixed(1)}" r="${p.length > 60 ? 1.5 : 3.5}" fill="#0C6BC4" stroke="#fff" stroke-width="${p.length > 60 ? 0 : 1.5}"/>`).join("")}
+    ${mud.map((q, i) => { const a = i ? (x(mud[i - 1].t) + x(q.t)) / 2 : L, z = i < mud.length - 1 ? (x(q.t) + x(mud[i + 1].t)) / 2 : W - R; return `<rect x="${a.toFixed(1)}" y="${T}" width="${Math.max(1, z - a).toFixed(1)}" height="${H - T - B}" fill="transparent" style="cursor:pointer" onclick="nivelPonto(this)" onmouseenter="nivelPonto(this)" data-n="${n}" data-x="${hora(q.t)} · ${fmtLeit(q.v)} mca · ${seta(q)}"/>`; }).join("")}</svg>
+    <div>▲ Maior: <b>${fmtLeit(max.v)}</b> (${hora(max.t)}) · ▼ Menor: <b>${fmtLeit(min.v)}</b> (${hora(min.t)})</div><div class="nota">No período: subiu ${sobe} vez(es) e desceu ${desce} vez(es).</div>
+    <details><summary>Ver a lista de horários</summary><table style="width:100%"><tr><th>Hora</th><th>Nível</th><th>Mudança</th></tr>${mud.slice().reverse().map(q => `<tr><td>${hora(q.t)}</td><td>${fmtLeit(q.v)}</td><td>${seta(q)}</td></tr>`).join("")}</table></details>`;
+}
+function nivelPonto(e) { const t = document.getElementById("ng_t" + e.dataset.n); if (t) { t.textContent = e.dataset.x; t.style.fontWeight = "700"; } }
+
+// ---------- observações da equipe em um lugar só (gerência e rotina diária do Claude) ----------
+async function obsEquipeLista(dias) {
+  const ini = desdeDias(dias), ver = async aba => { const r = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba }); if (r.erro) throw new Error(aba + ": " + r.erro); return r.dados.slice(1); };
+  const o = [], add = (em, quem, tipo, txt, alerta) => { if (txt && new Date(em).getTime() >= ini) o.push({ em, quem, tipo, txt: String(txt), alerta: !!alerta }); }, eta = k => (FILTROS_ETA[k] || {}).nome || "", ruim = i => Object.keys(i || {}).filter(z => i[z] === "problema").join(", ");
+  (await lerHist(["anormalidade do plantão", "recebimento de plantão", "limpeza de unidade", "visita de unidade", "coleta bacteriológica", "coleta retirada", "pedido de férias", "pedido de formulário"])).forEach(d => {
+    if (d.titulo === "anormalidade do plantão") add(d.em, d.quem, "Livro do plantão – " + eta(d.eta), d.txt + (d.pend ? " (ficou para o próximo plantão)" : ""), true);
+    else if (d.titulo === "recebimento de plantão") { const r = ruim(d.itens); add(d.em, d.quem, "Recebimento – " + eta(d.eta), [r && "Não estava certo: " + r, d.obs].filter(Boolean).join(". "), r); }
+    else if (d.titulo === "limpeza de unidade") { const r = ruim(d.itens); add(d.em, d.quem, "Limpeza – " + d.local, [r && "Problema em: " + r, d.obs].filter(Boolean).join(". "), r); }
+    else if (d.titulo === "visita de unidade") add(d.em, d.quem, "Visita – " + d.local, [textoMedidas(d.med), d.obs].filter(Boolean).join(". "));
+    else if (d.titulo === "pedido de férias") add(d.em, d.quem, "Pedido de férias", carroHora(d.inicio + "T00:00").slice(0, 10) + ", " + d.dias + " dias. " + (d.obs || ""), true);
+    else if (d.titulo === "pedido de formulário") add(d.em, d.quem, "Formulário – " + d.eta, d.form + ", " + d.folhas + " folha(s). " + (d.obs || ""), true);
+    else add(d.em, d.quem, "Coleta bacteriológica", d.obs); });
+  (await ver("Conserto")).forEach(x => add(x[0], x[1], "Manutenção – " + x[2], x[3] + " (" + x[6] + "): " + x[7], true));
+  (await ver("Leituras")).filter(x => / – Lavagem do filtro /.test(x[2])).forEach(x => add(x[5] || x[0], x[1], String(x[2]).replace(/^\w+ – /, ""), x[6]));
+  (await ver("Quimicos")).map(linhaQuimico).forEach(x => { if (String(x[1]).toLowerCase() !== "deyse") add(x[0], x[1], "Produto químico – " + x[2], x[8] && x[4] + ": " + x[8]); });
+  (await ver("ChecklistVeiculo")).forEach(x => add(x[0], x[1], x[4], [x[6], x[7]].filter(Boolean).join(": "), x[6]));
+  return o.sort((a, b) => new Date(b.em) - new Date(a.em));
+}
+async function obsCarregar() {
+  const box = document.getElementById("ob_box"); if (!box) return; box.textContent = "Carregando...";
+  try { const l = await obsEquipeLista(Number(document.getElementById("ob_dias").value)), so = document.getElementById("ob_al").checked, v = so ? l.filter(d => d.alerta) : l;
+    box.innerHTML = `<div class="nota">${v.length} observação(ões)</div>` + v.slice(0, 150).map(d => `<div class="card" style="margin-top:8px"><b>${d.alerta ? "⚠️ " : ""}${sspEsc(d.tipo)}</b><br>${sspEsc(d.txt)}<div class="nota">${sspEsc(sspNome(d.quem))} · ${formatarQuando(d.em)}</div></div>`).join("");
+  } catch (e) { box.textContent = "Não consegui carregar (" + e.message + ")."; }
+}
+Object.keys(FILTROS_ETA).forEach(k => { TELAS["livro_" + k] = () => telaLivro(k); TELAS["nivelGraf_" + k] = () => telaNivelGraf(k); });
+Object.assign(TELAS, { limpezas: () => telaLimpezas(), visitaEta: () => telaVisita(), obsEquipe: () => { setTimeout(obsCarregar, 0); return `<h2>Observações da equipe</h2><select id="ob_dias" class="campo" onchange="obsCarregar()"><option value="1">Últimas 24 horas</option><option value="3" selected>Últimos 3 dias</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option></select><label><input type="checkbox" id="ob_al" onchange="obsCarregar()"> Só o que precisa de providência</label><div id="ob_box">Carregando...</div>`; } });
+// 21/12 (Deyse): recebimento de plantão. Quem chega confere o que o plantão anterior deixou. Aba Historico, "recebimento de plantão": {eta, hora, de, itens:{item:"ok"|"problema"}, obs, fotos}
+const PLANTAO_EQUIPE = { sd: ["Igor", "Oséias", "Acácio", "Jânio Lima", "Eduardo"], angico: ["Renato", "Ramon"], mozondo: ["Murilo", "Alan", "Juvenson", "Valdesandro"] };
+const plantaoItens = k => ["Tina de sulfato cheia", "Tina de cloro cheia", "Decantador em bom estado", ...(FILTROS_ETA[k].n > 1 ? Array.from({ length: FILTROS_ETA[k].n }, (_, i) => "Filtro " + (i + 1) + " em bom estado") : ["Filtro em bom estado"]), "Água floculando"];
+function telaPlantao(k) {
+  window.fotosEnc = [];
+  const eu = identidadeAtual(); setTimeout(() => livroCarregar(k, 2, "pl_livro"), 0);
+  return `<h2>Receber plantão – ${FILTROS_ETA[k].nome}</h2><div class="nota">Preencha ao chegar. O plantão anterior deve deixar as tinas de sulfato e de cloro cheias.</div>
+    <details class="card" open><summary><b>Livro do plantão – últimos 2 dias</b></summary><div id="pl_livro">Carregando...</div></details><div class="nota">Horário em que recebeu</div><input type="datetime-local" id="pl_hora" class="campo" value="${carroAgora()}">
+    <select id="pl_de" class="campo"><option value="">Recebi o plantão de…</option>${PLANTAO_EQUIPE[k].filter(n => !eu.includes(normalizarNome(n))).map(n => `<option>${n}</option>`).join("")}<option>Outro</option></select>
+    <div class="card">${plantaoItens(k).map((it, i) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #eee"><b style="font-size:16px">${it}?</b>
+      <select id="pl_i${i}" class="campo" style="width:auto;margin:0"><option value="">…</option><option value="ok">Sim</option><option value="problema">Não</option></select></div>`).join("")}</div>
+    <textarea id="pl_obs" class="campo" rows="2" placeholder="Se marcou Não, explique o que encontrou"></textarea>${carroFoto("Foto (opcional; tire se encontrou problema)")}
+    <button class="acao" onclick="salvarPlantao('${k}', this)">Confirmar o recebimento</button>`;
+}
+async function salvarPlantao(k, btn) {
+  const v = id => String((document.getElementById(id) || {}).value || "").trim(), itens = {}, lista = plantaoItens(k), c = { usuario: window.credenciais.usuario, senha: window.credenciais.senha };
+  if (!v("pl_hora") || v("pl_hora") > carroAgora()) { alert("Confira o horário: não pode ficar em branco nem no futuro."); return; }
+  if (!v("pl_de")) { alert("Informe de quem você recebeu o plantão."); return; }
+  const falta = lista.filter((it, i) => { itens[it] = v("pl_i" + i); return !itens[it]; });
+  if (falta.length) { alert("Falta responder: " + falta.join(", ") + "."); return; }
+  if (lista.some(it => itens[it] === "problema") && !v("pl_obs")) { alert("Explique o que encontrou."); return; }
+  sspTravar(btn);
+  try {
+    const fotos = [];
+    for (const a of window.fotosEnc || []) { const f = await chamarApi({ acao: "salvarFoto", ...c, base64: await carimbarFoto(a, null), tipo: "image/jpeg", nome: "plantao-" + k + ".jpg" }); if (f.erro) throw new Error(f.erro); fotos.push(f.url); }
+    const r = await chamarApi({ acao: "gravarVarias", ...c, aba: "Historico", linhas: [[new Date().toISOString(), c.usuario, "recebimento de plantão", JSON.stringify({ eta: k, hora: v("pl_hora"), de: v("pl_de"), itens, obs: v("pl_obs"), fotos })]] });
+    if (r.erro) throw new Error(r.erro);
+    alert("Plantão recebido. Bom trabalho!"); renderAtual(); return;
+  } catch (e) { alert("Não consegui salvar. Verifique a internet."); }
+  sspDestravar(btn);
+}
+async function carregarPlantao(k) {
+  const box = document.getElementById("pl_hist"); if (!box) return;
+  try {
+    const r = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "Historico" });
+    if (r.erro) { box.textContent = r.erro; return; }
+    const l = r.dados.filter(x => x[2] === "recebimento de plantão").map(x => { try { return Object.assign(JSON.parse(x[3]), { quem: x[1], dig: x[0] }); } catch (e) { return {}; } }).filter(d => d.eta === k && d.itens).reverse().slice(0, 60);
+    box.innerHTML = l.length ? l.map(d => { const ruim = Object.keys(d.itens).filter(i => d.itens[i] !== "ok");
+      return `<div class="card" style="margin-top:10px;border-left:6px solid ${ruim.length ? "#A8480A" : "#0C447C"}"><b>${carroHora(d.hora)}</b> · ${sspEsc(d.quem)} recebeu de ${sspEsc(d.de)}<br>${ruim.length ? "<b style='color:#A8480A'>⚠️ Não estava certo: " + sspEsc(ruim.join(", ")) + "</b>" : "✅ Tudo certo"}${d.obs ? "<br>" + sspEsc(d.obs) : ""}
+        <div class="nota">Digitado: ${seloDigitacao(d.hora + ":00-03:00", d.dig)}${(d.fotos || []).map((u, q) => /^https:\/\//.test(u) ? ` · <a href="${sspEsc(u)}" target="_blank" rel="noopener">foto ${q + 1}</a>` : "").join("")}</div></div>`; }).join("") : "Nenhum recebimento ainda.";
+  } catch (e) { box.textContent = "Não consegui carregar. Verifique a internet."; }
+}
+["sd", "angico", "mozondo"].forEach(k => { TELAS["plantao_" + k] = () => telaPlantao(k);
+  TELAS["plantaoHist_" + k] = () => { setTimeout(() => carregarPlantao(k), 0); return `<h2>Recebimento de plantão – ${FILTROS_ETA[k].nome}</h2><div id="pl_hist" class="nota">Carregando...</div>`; }; });
+// 21/12 (Deyse): manutenção e reforma da ETA, com o responsável. Aba Conserto (o servidor manda e-mail à gerência a cada pedido):
+// data | usuário | ETA | o que é | "" | "" | "Resp.: ..." | descrição | JSON { urg, fotos }
+const MANUT_RESP = ["Supervisão de tratamento", "UNBM – manutenção", "UNBA – gestão de operação", "Pedidos diversos e outras reformas"];
+const MANUT_ITENS = ["Dosadora de cloro", "Dosadora de sulfato", "Dosadora de flúor", "Bomba", "Serviço elétrico", "Equipamento de laboratório", "Ar-condicionado", "Reforma ou reparo do prédio", "Outro"];
+function telaManutEta() {
+  const ger = window.MODO_GERENTE && !emPrevia(); window.fotosEnc = [];
+  setTimeout(carregarManutEta, 0);
+  const filtro = `<select id="mt_filtro" class="campo" onchange="carregarManutEta()"><option value="">Todos os responsáveis</option>${MANUT_RESP.map(x => `<option>${x}</option>`).join("")}</select>`;
+  return `<h2>Manutenção e reforma${ger ? " das ETAs" : ""}</h2>` + (ger ? filtro : `
+    <select id="mt_resp" class="campo"><option value="">Quem é o responsável…</option>${MANUT_RESP.map(x => `<option>${x}</option>`).join("")}</select>
+    <select id="mt_item" class="campo" onchange="document.getElementById('mt_outro').style.display = this.value === 'Outro' ? '' : 'none'"><option value="">O que precisa de serviço…</option>${MANUT_ITENS.map(x => `<option>${x}</option>`).join("")}</select>
+    <input id="mt_outro" class="campo" placeholder="O que é" style="display:none">
+    <textarea id="mt_desc" class="campo" rows="3" placeholder="Escreva o pedido: o que está acontecendo"></textarea>
+    <select id="mt_urg" class="campo"><option value="">É urgente?</option><option>Não</option><option>Sim</option></select>
+    ${carroFoto("Foto (opcional, mas ajuda)")}
+    <button class="acao" onclick="enviarManutEta(this)">Enviar pedido</button><h3>Meus pedidos</h3>`) + `<div id="mt_lista">Carregando...</div>`;
+}
+async function enviarManutEta(btn) {
+  const v = id => String(document.getElementById(id).value || "").trim(), item = v("mt_item") === "Outro" ? v("mt_outro") : v("mt_item");
+  if (!v("mt_resp")) { alert("Escolha o responsável."); return; }
+  if (!item) { alert("Informe o que precisa de serviço."); return; }
+  if (!v("mt_desc")) { alert("Escreva o pedido."); return; }
+  if (!v("mt_urg")) { alert("Informe se é urgente."); return; }
+  const k = Object.keys(ETAS_OPERADORES).find(e => ETAS_OPERADORES[e].nomes.some(n => identidadeAtual().includes(n))), c = { usuario: window.credenciais.usuario, senha: window.credenciais.senha };
+  sspTravar(btn);
+  try {
+    const fotos = [];
+    for (const a of window.fotosEnc || []) { const f = await chamarApi({ acao: "salvarFoto", ...c, base64: await carimbarFoto(a, null), tipo: "image/jpeg", nome: "manutencao-eta.jpg" }); if (f.erro) throw new Error(f.erro); fotos.push(f.url); }
+    const r = await chamarApi({ acao: "gravarVarias", ...c, aba: "Conserto", linhas: [[new Date().toISOString(), c.usuario, k ? FILTROS_ETA[k].nome : "", item, "", "", "Resp.: " + v("mt_resp"), (v("mt_urg") === "Sim" ? "URGENTE – " : "") + v("mt_desc"), JSON.stringify({ fotos })]] });
+    if (r.erro) throw new Error(r.erro);
+    alert("Pedido enviado para a gerência."); renderAtual(); return;
+  } catch (e) { alert("Não consegui enviar. Verifique a internet."); }
+  sspDestravar(btn);
+}
+async function carregarManutEta() {
+  const box = document.getElementById("mt_lista"); if (!box) return;
+  const ger = window.MODO_GERENTE && !emPrevia(), eu = String(window.credenciais.usuario).toLowerCase(), f = (document.getElementById("mt_filtro") || {}).value || "";
+  try {
+    const r = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "Conserto" });
+    if (r.erro) { box.textContent = r.erro; return; }
+    const l = r.dados.slice(1).filter(x => /^Resp\.: /.test(String(x[6])) && (ger ? !f || x[6] === "Resp.: " + f : String(x[1]).toLowerCase() === eu)).reverse().slice(0, 60);
+    window.manutLista = l;
+    box.innerHTML = l.length ? l.map((x, n) => { let e = {}; try { e = JSON.parse(x[8]) || {}; } catch (z) {}
+      return `<div class="card" style="margin-top:10px"><b>${sspEsc(x[3])}</b> · ${sspEsc(x[2])}<br><b style="color:#0C447C">${sspEsc(String(x[6]).replace("Resp.: ", ""))}</b><br>${sspEsc(x[7])}<div class="nota">${sspEsc(x[1])} · ${formatarQuando(x[0])}${(e.fotos || []).map((u, q) => /^https:\/\//.test(u) ? ` · <a href="${sspEsc(u)}" target="_blank" rel="noopener">foto ${q + 1}</a>` : "").join("")}</div>${ger ? `<button class="acao" style="background:#15803d" onclick="encaminharManut(${n})">Encaminhar no WhatsApp</button>` : ""}</div>`; }).join("") : `<div class="nota">Nenhum pedido.</div>`;
+  } catch (e) { box.textContent = "Não consegui carregar. Verifique a internet."; }
+}
+function encaminharManut(n) { // abre o WhatsApp para escolher quem recebe
+  const x = (window.manutLista || [])[n]; if (!x) return; let e = {}; try { e = JSON.parse(x[8]) || {}; } catch (z) {}
+  window.open("https://wa.me/?text=" + encodeURIComponent(["*Pedido de manutenção – " + x[2] + "*", "Responsável: " + String(x[6]).replace("Resp.: ", ""), "Item: " + x[3], "Pedido: " + x[7], "Solicitado em: " + formatarQuando(x[0]), ...(e.fotos || []).map(u => "Foto: " + u)].join("\n")), "_blank");
+}
+Object.assign(TELAS, { manutEta: () => telaManutEta() });
+// 21/12 (Deyse): formulários impressos. O operador pede, o escritório (Tiago ou gerência) imprime e avisa que está no balcão.
+// Fica na aba Historico: "pedido de formulário" {id, eta, form, folhas, obs} e "situação de formulário" {id, sit}
+const FORMULARIOS_ETA = ["Bacteriológico", "Sisagua", "Controle de cloro", "Controle de estoque de produto químico", "Consumo de produto químico", "Água bruta"];
+function ehEscritorioForm() { return (window.MODO_GERENTE && !emPrevia()) || ["thiago", "tiago"].some(n => identidadeAtual().includes(n)); }
+function telaFormularios() {
+  setTimeout(carregarFormularios, 0);
+  const pedir = ehEscritorioForm() ? "" : `<div class="nota">O escritório imprime e avisa quando estiver no balcão para buscar.</div>
+    <select id="fm_tipo" class="campo" onchange="document.getElementById('fm_outro').style.display = this.value === 'Outro' ? '' : 'none'"><option value="">Qual formulário…</option>${FORMULARIOS_ETA.map(f => `<option>${f}</option>`).join("")}<option>Outro</option></select>
+    <input id="fm_outro" class="campo" placeholder="Nome do formulário" style="display:none">
+    <input id="fm_qtd" class="campo" type="number" inputmode="numeric" min="1" max="500" placeholder="Quantas folhas">
+    <textarea id="fm_obs" class="campo" rows="2" placeholder="Observação (opcional)"></textarea>
+    <button class="acao" onclick="pedirFormulario(this)">Pedir ao escritório</button>`;
+  return `<h2>${ehEscritorioForm() ? "Pedidos de formulários" : "Pedir formulários"}</h2>${pedir}<div id="fm_lista">Carregando...</div>`;
+}
+async function gravarFormulario(titulo, dados) {
+  const r = await chamarApi({ acao: "gravarVarias", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "Historico",
+    linhas: [[new Date().toISOString(), window.credenciais.usuario, titulo, JSON.stringify(dados)]] });
+  if (r.erro) throw new Error(r.erro);
+}
+async function pedirFormulario(btn) {
+  const v = id => String(document.getElementById(id).value || "").trim(), form = v("fm_tipo") === "Outro" ? v("fm_outro") : v("fm_tipo"), q = Number(v("fm_qtd"));
+  if (!form) { alert("Escolha o formulário."); return; }
+  if (!Number.isInteger(q) || q < 1 || q > 500) { alert("Informe quantas folhas (de 1 a 500)."); return; }
+  const k = Object.keys(ETAS_OPERADORES).find(e => ETAS_OPERADORES[e].nomes.some(n => identidadeAtual().includes(n)));
+  btn.disabled = true;
+  try {
+    await gravarFormulario("pedido de formulário", { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), eta: k ? FILTROS_ETA[k].nome : "", form, folhas: q, obs: v("fm_obs") });
+    alert("Pedido enviado ao escritório."); renderAtual(); return;
+  } catch (e) { alert("Não consegui enviar. Verifique a internet."); }
+  btn.disabled = false;
+}
+async function carregarFormularios() {
+  const box = document.getElementById("fm_lista"); if (!box) return;
+  const esc = ehEscritorioForm(), eu = String(window.credenciais.usuario).toLowerCase();
+  try {
+    const r = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "Historico" });
+    if (r.erro) { box.textContent = r.erro; return; }
+    const ler = x => { try { return JSON.parse(x[3]); } catch (e) { return {}; } }, sit = {};
+    r.dados.forEach(x => { if (x[2] === "situação de formulário") { const d = ler(x); sit[d.id] = d.sit; } });
+    let l = r.dados.filter(x => x[2] === "pedido de formulário").map(x => Object.assign(ler(x), { quem: x[1], em: x[0] })).filter(d => d.id && (esc || String(d.quem).toLowerCase() === eu)).reverse();
+    window.formPedidos = {}; l.forEach(d => { window.formPedidos[d.id] = d; });
+    if (esc) l = [...l.filter(d => !sit[d.id]), ...l.filter(d => sit[d.id] === "balcao"), ...l.filter(d => sit[d.id] === "entregue").slice(0, 20)]; else l = l.slice(0, 20);
+    const nome = { balcao: "Impresso – no balcão do escritório", entregue: "Entregue" };
+    box.innerHTML = l.length ? l.map(d => `<div class="card" style="margin-top:10px"><b>${sspEsc(d.form)}</b> · ${sspEsc(d.folhas)} folha(s)<br>${sspEsc(d.eta)} · ${sspEsc(d.quem)} · ${new Date(d.em).toLocaleString("pt-BR", { timeZone: "America/Bahia", dateStyle: "short", timeStyle: "short" })}${d.obs ? "<br>" + sspEsc(d.obs) : ""}
+      <br><b style="color:${sit[d.id] ? "#0C447C" : "#A8480A"}">${nome[sit[d.id]] || "Aguardando impressão"}</b>
+      ${esc && !sit[d.id] ? `<button class="acao" onclick="situacaoFormulario('${sspEsc(d.id)}','balcao',this)">Já imprimi, está no balcão</button>` : ""}
+      ${esc && sit[d.id] === "balcao" ? `<button class="acao" style="background:#15803d" onclick="avisarFormulario('${sspEsc(d.id)}')">Avisar no WhatsApp</button><button class="acao" style="background:#555" onclick="situacaoFormulario('${sspEsc(d.id)}','entregue',this)">Foi entregue</button>` : ""}</div>`).join("") : `<div class="nota">Nenhum pedido.</div>`;
+  } catch (e) { box.textContent = "Não consegui carregar. Verifique a internet."; }
+}
+async function situacaoFormulario(id, sit, btn) {
+  btn.disabled = true;
+  try { await gravarFormulario("situação de formulário", { id, sit }); carregarFormularios(); } catch (e) { alert("Não consegui salvar. Verifique a internet."); btn.disabled = false; }
+}
+function avisarFormulario(id) { // abre o WhatsApp para escolher o plantonista
+  const d = (window.formPedidos || {})[id]; if (!d) return;
+  window.open("https://wa.me/?text=" + encodeURIComponent("Olá! O formulário " + d.form + " (" + d.folhas + " folha(s)), pedido para a " + d.eta + ", já está impresso no balcão do escritório de São Desidério. Pode vir buscar."), "_blank");
+}
+Object.assign(TELAS, { formularios: () => telaFormularios() });
+// 21/12 (Deyse, opção B): tela inicial do operador de ETA separada por assunto. Cada item leva o grupo; o que não é de nenhum grupo vai para "SS e serviços"
+const GRUPOS_ETA = [["rotina", "Rotina diária"], ["avisar", "Avisar o escritório"], ["servicos", "Serviços"], ["consultar", "Consultar"], ["pedidos", "Meus pedidos"]];
+function menuGruposEta(itens) {
+  if (window.MODO_GERENTE && !emPrevia()) return itens;
+  const k = Object.keys(ETAS_OPERADORES).find(e => ETAS_OPERADORES[e].nomes.some(n => identidadeAtual().includes(n)));
+  if (!k || !ETAS_PAINEL_NOVO.includes(k)) return itens;
+  const hist = [{ nome: "Gráfico do nível dos reservatórios", tela: "nivelGraf_" + k }, { nome: "Livro do plantão", tela: "livro_" + k }, { nome: "Recebimento de plantão", tela: "plantaoHist_" + k }, { nome: "Níveis dos reservatórios e macros", tela: NIVEL_TELAS[k][1] }, { nome: "Lavagem de filtros", tela: "filtroHist_" + k }, { nome: "Uso e recebimento de produto químico", tela: "quimicoHistorico" }];
+  if (k === "sd") hist.unshift({ nome: "Leituras das 7h, consumo e vazão", tela: "leit7Hist" });
+  if (k === "angico") hist.unshift({ nome: "Leituras do Angico", tela: "angHist" });
+  const escala = k === "sd" ? { nome: "Escala", sub: [{ nome: "Escala da ETA São Desidério", tela: "escalaSD" }, { nome: "Escala do escritório – sobreaviso", tela: "escalaSobreaviso" }] } : k === "mozondo" ? { nome: "Escala", tela: "escalaMozondo" } : { nome: "Escala", tela: "escalaAngico" };
+  const g = [
+    { nome: "Receber plantão", dica: "Ao chegar: tinas, decantador, filtros e floculação", tela: "plantao_" + k, largo: true },
+    k === "sd" ? { nome: "Leituras das 7h", dica: "Todo dia", tela: "leit7" } : k === "angico" ? { nome: "Leituras", dica: "Macro às 7h, Coelba e bomba", sub: ANG_BOTAO.sub.filter(i => i.tela !== "angHist") } : { nome: "Macros das 7h", dica: "Todo dia", tela: "macrosMozondo" },
+    { nome: "Níveis", dica: "De 2 em 2 horas", tela: NIVEL_TELAS[k][0] },
+    { nome: "Produto químico", dica: "Usou ou recebeu", sub: [{ nome: "Alimentar o sistema", tela: "quimicoAlimentar" }, { nome: "Consultar estoque", tela: "quimicoEstoque" }, { nome: "Histórico de uso e recebimento", tela: "quimicoHistorico" }] },
+    { nome: "Lavar filtro", dica: "Início e fim", tela: "filtro_" + k }, ...(BACT_ETAS.includes(k) ? [{ nome: "Coleta bacteriológica", dica: "Retirar em 24 horas", tela: "bact_" + k }] : []), { nome: "Livro do plantão", dica: "Anormalidades e ocorrências", tela: "livro_" + k, largo: !BACT_ETAS.includes(k) }].map(i => Object.assign(i, { grupo: "rotina" }))
+    .concat([{ nome: "Ocorrência", sub: [{ nome: "Solicitar abertura", tela: "ocorAbrir" }, { nome: "Minhas ocorrências", tela: "ocorMinhas" }] }, { nome: "Vazamento", tela: "vazPedido" }, { nome: "Coelba", tela: "coelba" }].map(i => Object.assign(i, { grupo: "avisar" })),
+      [k === "sd" ? { nome: "Telemetria", tela: "telemetria" } : null, { nome: "Históricos", sub: hist }, escala, { nome: "Mapa", tela: "mapaCompleto" }].filter(Boolean).map(i => Object.assign(i, { grupo: "consultar" })),
+      PEDIDOS_EQUIPE.filter(i => i.tela !== "conserto").map(i => Object.assign({}, i, { grupo: "pedidos", nome: { ferias: "Férias", pedidoUNBA: "UNBA", aquisicao: "RILC – compra em loja", }[i.tela] || i.nome })), { nome: "Manutenção e reforma", tela: "manutEta", grupo: "pedidos" }, { nome: "Formulários", tela: "formularios", grupo: "pedidos" });
+  const telas = l => l.flatMap(i => i.sub ? telas(i.sub) : [i.tela]);
+  const tem = new Set([...telas(g), "conserto", "consumoQuimico", "leituraDiaria", "macrosSD", "macrosAngico", "escalaSD", "escalaTurno", "escalaAngico", "escalaMozondo", "escalaSobreaviso"]);
+  const solta = l => l.flatMap(i => i.sub && ["Outros", "ETA", "Serviços da ETA", "Rotina diária da ETA"].includes(i.nome) ? solta(i.sub) : [i]);
+  const resto = solta(itens).filter(i => telas([i]).some(t => !tem.has(t))).filter((i, n, a) => a.findIndex(j => j.nome === i.nome && j.tela === i.tela) === n)
+    .map(i => Object.assign({}, i, { grupo: "servicos", prioridade: false, grande: false }));
+  const semCarro = resto.filter(i => i.tela !== "usoCarro"); // carro sempre em primeiro nos serviços
+  resto.splice(0, resto.length, { nome: "Carro – pegar ou devolver", tela: "usoCarro", grupo: "servicos" }, ...(k === "sd" ? [{ nome: "Moto – pegar ou devolver", tela: "usoMoto", grupo: "servicos" }, { nome: "Visita fora da ETA", tela: "visitaEta", grupo: "servicos" },
+    ...(ehEtaSD(ETA_SD_PROPRIOS) ? [{ nome: "Almoxarifado – ETA São Desidério", tela: "almoxarifadoCatalogo", local: "ETA São Desidério", grupo: "servicos" }] : [])] : []), ...semCarro);
+  if (ehEtaSD(ETA_SD_TERC)) resto.unshift({ nome: "SS pendentes", grupo: "servicos", sub: [{ nome: "Limpeza e vistoria das unidades", tela: "limpezas" }, { nome: "Demandas Agersa", tela: "gersa" }] });
+  return GRUPOS_ETA.flatMap(([id]) => id === "servicos" ? resto : g.filter(i => i.grupo === id));
+}
+// Desenha a tela por grupos (opção B). abrir(i) usa a posição do item na lista, por isso a lista já vem na ordem da tela
+function htmlGruposEta(itens) {
+  const est = { rotina: ["repeat(2,minmax(0,1fr))", "min-height:92px;background:#0C447C;color:#fff;border:none;font-size:17px"], avisar: ["repeat(3,minmax(0,1fr))", "min-height:72px;background:#A8480A;color:#fff;border:none;font-size:15px;padding:8px 2px"],
+    servicos: ["repeat(2,minmax(0,1fr))", "min-height:60px;background:#fff;color:#14263A;border:2px solid #0C447C;font-size:15px"], consultar: ["repeat(2,minmax(0,1fr))", "min-height:56px;background:#DCE7F3;color:#14263A;border:none;font-size:15px"],
+    pedidos: ["", "min-height:48px;background:#fff;color:#14263A;border:1px solid #8CA0B5;font-size:15px;padding:0 14px;width:auto"] };
+  return GRUPOS_ETA.map(([id, titulo]) => {
+    const l = itens.map((it, i) => [it, i]).filter(([it]) => it.grupo === id); if (!l.length) return "";
+    return `<h2 style="font-size:17px;margin:18px 0 8px">${titulo}</h2><div style="${est[id][0] ? "display:grid;grid-template-columns:" + est[id][0] : "display:flex;flex-wrap:wrap"};gap:10px">` + l.map(([it, i]) => {
+      const c = CONTAGEM_SS_TELAS[it.tela], q = window.contagemSS && window.contagemSS[c], nome = it.urgente ? `Demandas urgentes (${window.qtdUrgentes || 0})` : c && q !== undefined ? `${it.nome} (${q})` : it.nome;
+      return `<button class="btn" style="margin:0;border-radius:14px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;${est[id][1]}${it.largo ? ";grid-column:1/-1;min-height:72px" : ""}" data-tela="${c ? it.tela : ""}" data-nome="${it.nome}" onclick="abrir(${i})"><span>${nome}</span>${it.dica ? `<span style="font-size:13px;font-weight:400;color:#D5E3F2">${it.dica}</span>` : ""}</button>`; }).join("") + `</div>`; }).join("");
+}
+// Compara a hora da digitação com a hora da leitura: até 30 minutos depois está no horário
+function seloDigitacao(leitura, digitado, tolera) {
+  if (!digitado) return "sem registro";
+  const l = new Date(leitura), d = new Date(digitado); if (isNaN(l) || isNaN(d)) return "sem registro";
+  const min = Math.round((d - l) / 60000), h = d.toLocaleString("pt-BR", { timeZone: "America/Bahia", dateStyle: "short", timeStyle: "short" });
+  const t = min >= 1440 ? Math.floor(min / 1440) + " dia(s)" : min >= 60 ? Math.floor(min / 60) + "h" + String(min % 60).padStart(2, "0") : min + " min";
+  return h + (min > (tolera || 30) ? " ⚠️ " + t + " depois" : " ✅");
+}
+function telaFiltro(k) {
+  const f = FILTROS_ETA[k];
+  return `<h2>Lavagem de filtro – ${f.nome}</h2>
+    <div class="nota">Informe o horário em que a lavagem aconteceu de verdade. A hora da digitação também fica registrada.</div>
+    ${f.n > 1 ? `<select id="lf_f" class="campo"><option value="">Qual filtro…</option>${Array.from({ length: f.n }, (_, i) => `<option value="${i + 1}">Filtro ${i + 1}</option>`).join("")}</select>` : `<input type="hidden" id="lf_f" value="1"><div class="card" style="margin-bottom:10px"><b>Filtro 1</b> (único)</div>`}
+    <div class="nota">Data</div><input type="date" id="lf_dia" class="campo" value="${hojeISO()}" max="${hojeISO()}">
+    <div class="nota">Começou às</div><input type="time" id="lf_ini" class="campo" onchange="filtroDuracao()">
+    <div class="nota">Terminou às</div><input type="time" id="lf_fim" class="campo" onchange="filtroDuracao()">
+    <div id="lf_dur" class="nota"></div>
+    <textarea id="lf_obs" class="campo" rows="2" placeholder="Observação (opcional)"></textarea>
+    <button class="acao" onclick="salvarFiltro('${k}', this)">Salvar lavagem</button>`;
+}
+function filtroMinutos() {
+  const m = id => { const [h, x] = (document.getElementById(id).value || "").split(":"); return h ? Number(h) * 60 + Number(x) : NaN; };
+  const d = m("lf_fim") - m("lf_ini"); return d < 0 ? d + 1440 : d; // terminou depois da meia-noite
+}
+function filtroDuracao() { const d = filtroMinutos(); document.getElementById("lf_dur").innerHTML = isNaN(d) ? "" : "<b>Duração: " + d + " minutos</b>"; }
+async function salvarFiltro(k, btn) {
+  const v = id => document.getElementById(id).value, d = filtroMinutos();
+  if (!v("lf_f")) { alert("Escolha o filtro."); return; }
+  if (!v("lf_dia") || isNaN(d)) { alert("Informe a data, o início e o fim da lavagem."); return; }
+  if (d === 0) { alert("O início e o fim estão iguais. Confira os horários."); return; }
+  const ini = new Date(v("lf_dia") + "T" + v("lf_ini") + ":00-03:00");
+  if (ini.getTime() + d * 60000 > Date.now() + 60000) { alert("A lavagem ainda não terminou nesse horário. Confira a data e as horas."); return; }
+  if (d > 180 && !confirm("A lavagem durou " + d + " minutos. Está certo?")) return;
+  btn.disabled = true;
+  try {
+    const r = await chamarApi({ acao: "gravarVarias", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "Leituras",
+      linhas: [[v("lf_dia") + "T" + v("lf_ini") + ":00", window.credenciais.usuario, FILTROS_ETA[k].pref + " – Lavagem do filtro " + v("lf_f"), d, "", new Date().toISOString(), v("lf_obs")]] });
+    alert(r.erro ? r.erro : "Lavagem salva no histórico.");
+    if (!r.erro) { renderAtual(); return; }
+  } catch (e) { alert("Não consegui salvar. Verifique a internet."); }
+  btn.disabled = false;
+}
+async function carregarFiltros(k) {
+  const box = document.getElementById("lf_hist"); if (!box) return;
+  try {
+    const r = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "Leituras" });
+    if (r.erro) { box.textContent = r.erro; return; }
+    const pre = FILTROS_ETA[k].pref + " – Lavagem do filtro ", hora = d => d.toLocaleTimeString("pt-BR", { timeZone: "America/Bahia", hour: "2-digit", minute: "2-digit" });
+    const l = r.dados.slice(1).filter(x => String(x[2]).startsWith(pre) && !isNaN(new Date(x[0]))).sort((a, b) => new Date(b[0]) - new Date(a[0])).slice(0, 100), dias = {};
+    l.forEach(x => { const d = new Date(x[0]).toLocaleDateString("pt-BR", { timeZone: "America/Bahia" }); (dias[d] = dias[d] || []).push(x); });
+    box.innerHTML = l.length ? Object.keys(dias).map(d => `<div class="card" style="margin-top:10px"><b>${d}</b> · ${dias[d].length} lavagem(ns)` + dias[d].map(x => { const a = new Date(x[0]), z = new Date(a.getTime() + Number(x[3]) * 60000);
+      return `<div style="margin-top:8px"><b>Filtro ${sspEsc(String(x[2]).slice(pre.length))}</b> · ${hora(a)} às ${hora(z)} · ${sspEsc(x[3])} min · ${sspEsc(x[1])}<br><span class="nota">Digitado: ${seloDigitacao(z, x[5])}</span>${x[6] ? "<br>" + sspEsc(x[6]) : ""}</div>`; }).join("") + `</div>`).join("") : "Nenhuma lavagem informada ainda.";
+  } catch (e) { box.textContent = "Não consegui carregar. Verifique a internet."; }
+}
+Object.keys(FILTROS_ETA).forEach(k => { TELAS["filtro_" + k] = () => telaFiltro(k);
+  TELAS["filtroHist_" + k] = () => { setTimeout(() => carregarFiltros(k), 0); return `<h2>Lavagem de filtros – ${FILTROS_ETA[k].nome}</h2><div id="lf_hist" class="nota">Carregando...</div>`; }; });
+// Férias: o pedido fica na aba Historico ("pedido de férias"); a pessoa vê os dela e a gerência vê todos
+function telaFerias() {
+  setTimeout(carregarFerias, 0);
+  const ger = window.MODO_GERENTE && !emPrevia();
+  return `<h2>${ger ? "Pedidos de férias da equipe" : "Marcação de férias"}</h2>` + (ger ? "" : `
+    <div class="nota">O pedido vai para a gerência. As férias só valem depois da confirmação dela.</div>
+    <div class="nota">Início desejado</div><input type="date" id="fe_ini" class="campo">
+    <select id="fe_dias" class="campo"><option value="">Quantos dias…</option>${[10, 15, 20, 30].map(d => `<option value="${d}">${d} dias</option>`).join("")}</select>
+    <textarea id="fe_obs" class="campo" rows="2" placeholder="Observação (opcional)"></textarea>
+    <button class="acao" onclick="enviarFerias(this)">Enviar para a gerência</button>`) + `<div id="fe_lista" class="nota">Carregando...</div>`;
+}
+async function enviarFerias(btn) {
+  const v = id => document.getElementById(id).value;
+  if (!v("fe_ini") || !v("fe_dias")) { alert("Informe o início e a quantidade de dias."); return; }
+  btn.disabled = true;
+  try {
+    const r = await chamarApi({ acao: "gravarVarias", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "Historico",
+      linhas: [[new Date().toISOString(), window.credenciais.usuario, "pedido de férias", JSON.stringify({ inicio: v("fe_ini"), dias: v("fe_dias"), obs: v("fe_obs") })]] });
+    alert(r.erro ? r.erro : "Pedido de férias enviado para a gerência.");
+    if (!r.erro) { renderAtual(); return; }
+  } catch (e) { alert("Não consegui enviar. Verifique a internet."); }
+  btn.disabled = false;
+}
+async function carregarFerias() {
+  const box = document.getElementById("fe_lista"); if (!box) return;
+  const ger = window.MODO_GERENTE && !emPrevia(), eu = String(window.credenciais.usuario).toLowerCase();
+  try {
+    const r = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "Historico" });
+    const l = ((r && r.dados) || []).filter(x => x[2] === "pedido de férias" && (ger || String(x[1]).toLowerCase() === eu)).reverse();
+    box.innerHTML = l.length ? "<b>Pedidos enviados</b>" + l.map(x => { let d = {}; try { d = JSON.parse(x[3]); } catch (e) {}
+      return `<div class="card" style="margin-top:8px"><b>${sspEsc(ger ? x[1] + " – " : "")}${sspEsc(String(d.inicio || "").split("-").reverse().join("/"))}</b> · ${sspEsc(d.dias || "")} dias${d.obs ? "<br>" + sspEsc(d.obs) : ""}</div>`; }).join("") : "Nenhum pedido de férias.";
+  } catch (e) { box.textContent = "Não consegui carregar. Verifique a internet."; }
+}
+// 21/12 (Deyse): ETA São Desidério – painel fixo dos 5 operadores
+const ETA_SD_PROPRIOS = ["acacio", "janiolima", "eduardo"], ETA_SD_TERC = ["igor", "oseias"];
+function ehEtaSD(lista) { return !(window.MODO_GERENTE && !emPrevia()) && (lista || [...ETA_SD_PROPRIOS, ...ETA_SD_TERC]).some(n => identidadeAtual().includes(n)); }
+function menuEtaSD(itens) {
+  const escala = { nome: "Escala", sub: [{ nome: "Escala da ETA São Desidério", tela: "escalaSD" }, { nome: "Escala do escritório – sobreaviso", tela: "escalaSobreaviso" }] };
+  const quimico = { nome: "Estoque diário produto químico", sub: [{ nome: "Alimentar o sistema", tela: "quimicoAlimentar" },
+    { nome: "Histórico de uso e recebimento", tela: "quimicoHistorico" }, { nome: "Consultar estoque", tela: "quimicoEstoque" }] };
+  const vazamento = { nome: "Pedido de abertura de SS de vazamento", tela: "vazPedido" }, mapa = { nome: "Mapa completo por localidade", tela: "mapaCompleto" };
+  if (ehEtaSD(ETA_SD_PROPRIOS)) { // Acácio, Jânio Lima e Eduardo: sem EPI, abastecimento, almoxarifado, rotina do dia 1 e 2ª via
+    const outros = ((itens.find(i => i.nome === "Outros" && i.sub) || {}).sub || []).filter(i => i.nome !== "Escala de turno");
+    return [{ nome: "Telemetria", tela: "telemetria" },
+      { nome: "Serviços da ETA", sub: [{ nome: "Ocorrência operacional", sub: [{ nome: "Solicitar abertura", tela: "ocorAbrir" }, { nome: "Minhas ocorrências", tela: "ocorMinhas" }] }, quimico, { nome: "Reclamação Coelba", tela: "coelba" }] },
+      escala, mapa, vazamento, ...(outros.length ? [{ nome: "Outros", sub: outros }] : [])];
+  }
+  if (ehEtaSD(ETA_SD_TERC)) { // Igor e Oséias: tudo no principal, sem "Outros" e sem 2ª via
+    const lista = itens.flatMap(i => i.nome === "Outros" && i.sub ? i.sub : [i]).filter(i => i.tela !== "pedido2aVia");
+    return lista.map(i => i.nome !== "ETA" || !i.sub ? i : Object.assign({}, i, { sub: [...i.sub.map(j => j.nome === "Escalas" ? escala : j), { nome: "Rotina do dia 1", tela: "rotina" }] }));
+  }
+  return itens;
+}
 // 28/11: os 4 digitadores de SS – Igor e Oséias (ETA São Desidério), Alan e Murilo (ETA Mozondó)
 const DIGITADORES_SS = ["igor", "oseias", "alan", "murilo"];
 function ehDigitadorSS() { return DIGITADORES_SS.some(n => identidadeAtual().includes(n)); }
@@ -1738,6 +2474,8 @@ async function devResponder(linha, btn) {
 }
 
 function mostrarMenu(itens, titulo) {
+  // 21/12 (Deyse): o texto dos químicos vai para o grupo pelo escritório; a equipe só salva no sistema
+  if (!(window.MODO_GERENTE && !emPrevia())) itens = itens.filter(i => i.tela !== "consumoQuimico");
   if (!pilha.length) avisoSCIAtualizar();
   if (!pilha.length) setTimeout(devAvisoAtualizar, 300);
   if (!pilha.length) itens = [{nome: "Demandas urgentes", tela: "servicosUrgentes", urgente: true}, ...itens];
@@ -2001,6 +2739,7 @@ function mostrarMenu(itens, titulo) {
       itens = itens.map(i => i.nome === "Outros" && i.sub ? Object.assign({}, i, { sub: i.sub.filter(fica) }) : i).filter(i => fica(i) || (i.nome === "Outros" && i.sub && i.sub.length));
     }
   }
+  if (!pilha.length) itens = menuGruposEta(menuRotinaEta(menuPedidosEquipe(menuEtaSD(itens)))); // 21/12
 window.menuNaTela = itens; // a lista exatamente como aparece na tela (abrir(i) usa esta lista)
   const app = document.getElementById("app");
   let html = "";
@@ -2011,8 +2750,10 @@ window.menuNaTela = itens; // a lista exatamente como aparece na tela (abrir(i) 
     html += `<div id="lembreteSCI" class="aviso" style="background:#e8f1fb;border-left-color:#0b5394"><b>Existem <span id="lembreteSCIq">${q}</span> SS em aberto no SCI.</b> Caso esteja disponível, solicite o envio ao seu Digiteam em "Solicitação ao Digiteam".</div>`;
   }
   // 09/11: aviso "As SS são atualizadas pelo escritório..." retirado a pedido da gerência
-  html += `<h2>${titulo}</h2><div class="grid"${gradeThiago ? ' style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"' : ""}>`;
-  itens.forEach((it, i) => {
+  const porGrupos = !pilha.length && itens.some(i => i.grupo);
+  if (porGrupos) { html += '<div id="bact_aviso"></div>' + htmlGruposEta(itens); setTimeout(bactAviso, 0); }
+  else html += `<h2>${titulo}</h2><div class="grid"${gradeThiago ? ' style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"' : ""}>`;
+  if (!porGrupos) itens.forEach((it, i) => {
     const nomeBotao = it.urgente ? `Demandas urgentes (${window.qtdUrgentes || 0})` : it.nome;
     const destaque = it.prioridade ? 'style="grid-column:1/-1;font-size:20px;padding:26px;background:#0b5394;color:#fff;font-weight:bold"' : it.urgente && (window.qtdUrgentes || 0) > 0 ? 'style="grid-column:1/-1;font-size:20px;padding:26px;background:#0b5394;color:#fff"' : (it.grande || it.urgente ? 'style="grid-column:1/-1;font-size:20px;padding:26px"' : "");
     const contavel = CONTAGEM_SS_TELAS[it.tela];
@@ -2658,6 +3399,26 @@ function gerarTextoCoelba() {
     '<button class="acao" onclick="abrirOcorrenciaDaReclamacao()">Sim, solicitar abertura</button>';
 }
 
+// 21/12 (Deyse): a reclamação vai direto para o WhatsApp da gerente. O número fica só na planilha (aba Config, linha whatsapp_gerente), nunca neste arquivo público
+async function carregarWhatsGerente() {
+  if (window.whatsGerente) return;
+  try {
+    const r = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "Config" });
+    const l = ((r && r.dados) || []).find(x => String(x[0]).trim() === "whatsapp_gerente");
+    const n = l ? String(l[1]).replace(/\D/g, "") : "";
+    if (/^55\d{10,11}$/.test(n)) window.whatsGerente = n;
+  } catch (e) {}
+}
+function enviarCoelbaGerente() {
+  const v = id => document.getElementById(id).value;
+  if (!v("cb_cidade") || !v("cb_conta")) { alert("Escolha a conta contrato e a localidade."); return; }
+  if (!v("cb_inicio")) { alert("Informe a data e a hora do problema."); return; }
+  if (v("cb_obs") === "Observação…") { alert("Escolha a observação."); return; }
+  gerarTextoCoelba();
+  // sem número cadastrado, o WhatsApp abre para a pessoa escolher o contato
+  window.open("https://wa.me/" + (window.whatsGerente || "") + "?text=" + encodeURIComponent(v("cb_texto")), "_blank");
+}
+
 function abrirOcorrenciaDaReclamacao() {
   document.getElementById("app").innerHTML = '<button class="voltar" onclick="renderAtual()">← Voltar</button>' + TELAS.ocorAbrir();
 }
@@ -2829,6 +3590,49 @@ function turnoMozondo(ano, mes, dia) {
   const diff = Math.round((Date.UTC(ano, mes, dia) - BASE_ESCALA_MOZONDO) / 86400000);
   const par = ((diff % 2) + 2) % 2 === 0;
   return { diurno: par ? "Murilo" : "Alan", noturno: par ? "Juvenson" : "Valdesandro" };
+}
+
+// 21/12 (Deyse): ETA Angico – um operador por dia, dia sim, dia não. 21/12/2026 = Ramon, 22/12 = Renato, até 31/12/2027
+const BASE_ESCALA_ANGICO = Date.UTC(2026, 11, 21), FIM_ESCALA_ANGICO = Date.UTC(2027, 11, 31);
+function plantaoAngico(ano, mes, dia) {
+  const d = Date.UTC(ano, mes, dia); if (d < BASE_ESCALA_ANGICO || d > FIM_ESCALA_ANGICO) return "";
+  return Math.round((d - BASE_ESCALA_ANGICO) / 86400000) % 2 === 0 ? "Ramon" : "Renato";
+}
+function telaEscalaAngico() {
+  const [a, m, d] = hojeISO().split("-").map(Number), hoje = plantaoAngico(a, m - 1, d), am = new Date(Date.UTC(a, m - 1, d + 1)), amanha = plantaoAngico(am.getUTCFullYear(), am.getUTCMonth(), am.getUTCDate());
+  const meses = [[2026, 11], ...Array.from({ length: 12 }, (_, i) => [2027, i])], ini = meses.some(([x, y]) => x === a && y === m - 1) ? [a, m - 1] : meses[0];
+  setTimeout(() => mostrarEscalaAngico(ini[0], ini[1]), 0);
+  return `<h2>Escala – ETA Angico</h2><div class="nota">Um operador por dia, das 5h às 17h.</div>${hoje ? `<div class="aviso"><b>Hoje: ${hoje}</b>${amanha ? " · Amanhã: " + amanha : ""}</div>` : ""}
+    <select class="campo" onchange="mostrarEscalaAngico(...this.value.split('-').map(Number))">${meses.map(([x, y]) => `<option value="${x}-${y}"${x === ini[0] && y === ini[1] ? " selected" : ""}>${NOMES_MESES[y]} ${x}</option>`).join("")}</select><div id="escala_ang"></div>`;
+}
+function mostrarEscalaAngico(ano, mes) {
+  const box = document.getElementById("escala_ang"); if (!box) return; let l = "";
+  for (let d = 1; d <= new Date(Date.UTC(ano, mes + 1, 0)).getUTCDate(); d++) { const q = plantaoAngico(ano, mes, d); if (!q) continue;
+    const dt = String(d).padStart(2, "0") + "/" + String(mes + 1).padStart(2, "0"), hj = hojeISO() === ano + "-" + String(mes + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+    l += `<tr${hj ? ' style="background:#DCE7F3;font-weight:700"' : ""}><td>${dt}</td><td>${new Date(Date.UTC(ano, mes, d)).toLocaleDateString("pt-BR", { weekday: "short", timeZone: "UTC" })}</td><td>${q}</td></tr>`; }
+  box.innerHTML = `<table style="width:100%"><tr><th>Dia</th><th>Semana</th><th>Plantão</th></tr>${l}</table>`;
+}
+
+// 21/12 (Deyse): ETA São Desidério, 21/12/2026 a 31/12/2027. Dia (7h–19h): Igor e Oséias, dia sim, dia não (21/12 = Igor).
+// Noite (19h–7h): escala Rio São Francisco da GPEP (12 horas fixo, 1x1x1x2; EmbasaDoc 46259 e 49706). A = Jânio Lima, B = Eduardo, C = Acácio (Jânio e Acácio pegam plantão juntos).
+// O ciclo é de 5 dias e em 1 deles trabalham dois (A e C). Conferido com os 376 dias dos PDFs.
+const NOITE_SD = [["Eduardo"], ["Jânio Lima", "Acácio"], ["Eduardo"], ["Acácio"], ["Jânio Lima"]];
+function plantaoSD(ano, mes, dia) {
+  const d = Date.UTC(ano, mes, dia); if (d < BASE_ESCALA_ANGICO || d > FIM_ESCALA_ANGICO) return null;
+  const n = Math.round((d - BASE_ESCALA_ANGICO) / 86400000); return { dia: n % 2 ? "Oséias" : "Igor", noite: NOITE_SD[n % 5] };
+}
+function telaEscalaSD() {
+  const [a, m, d] = hojeISO().split("-").map(Number), hoje = plantaoSD(a, m - 1, d), meses = [[2026, 11], ...Array.from({ length: 12 }, (_, i) => [2027, i])], ini = meses.some(([x, y]) => x === a && y === m - 1) ? [a, m - 1] : meses[0];
+  setTimeout(() => mostrarEscalaSD(ini[0], ini[1]), 0);
+  return `<h2>Escala – ETA São Desidério</h2><div class="nota">Dia: 7h às 19h. Noite: 19h às 7h (escala Rio São Francisco).</div>${hoje ? `<div class="aviso"><b>Hoje:</b> dia ${hoje.dia} · noite ${hoje.noite.join(" e ")}</div>` : ""}
+    <select class="campo" onchange="mostrarEscalaSD(...this.value.split('-').map(Number))">${meses.map(([x, y]) => `<option value="${x}-${y}"${x === ini[0] && y === ini[1] ? " selected" : ""}>${NOMES_MESES[y]} ${x}</option>`).join("")}</select><label><input type="checkbox" id="esc_eu" onchange="mostrarEscalaSD(...window.escSD)"> Só os meus plantões</label><div id="escala_sd"></div>`;
+}
+function mostrarEscalaSD(ano, mes) {
+  const box = document.getElementById("escala_sd"); if (!box) return; window.escSD = [ano, mes]; let l = ""; const eu = identidadeAtual(), so = (document.getElementById("esc_eu") || {}).checked, meu = n => eu.includes(normalizarNome(n));
+  for (let d = 1; d <= new Date(Date.UTC(ano, mes + 1, 0)).getUTCDate(); d++) { const q = plantaoSD(ano, mes, d); if (!q || (so && !meu(q.dia) && !q.noite.some(meu))) continue;
+    const dt = String(d).padStart(2, "0") + "/" + String(mes + 1).padStart(2, "0"), hj = hojeISO() === ano + "-" + String(mes + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0"), f = n => meu(n) ? `<b style="color:#0C447C">${n}</b>` : n;
+    l += `<tr${hj ? ' style="background:#DCE7F3"' : ""}><td>${dt}</td><td>${new Date(Date.UTC(ano, mes, d)).toLocaleDateString("pt-BR", { weekday: "short", timeZone: "UTC" })}</td><td>${f(q.dia)}</td><td>${q.noite.map(f).join(" e ")}</td></tr>`; }
+  box.innerHTML = l ? `<table style="width:100%"><tr><th>Data</th><th>Semana</th><th>Dia</th><th>Noite</th></tr>${l}</table>` : `<div class="nota">Nenhum plantão seu neste mês.</div>`;
 }
 
 function mostrarEscalaMes(ano, mes) {
@@ -7821,7 +8625,8 @@ const AGERSA_EQUIPE = {
   "Catolândia": ["Isaque", "Genildo"],
   "Baianópolis": ["Ivo Carlos", "Jânio Gualberto"],
   "Mozondó": ["Murilo", "Alan", "Juvenson", "Valdesandro"],
-  "Captação São Desidério": ["Ramon", "Renato"]
+  "Captação São Desidério": ["Ramon", "Renato"],
+  "ETA São Desidério": ["Igor", "Oseias"] // 21/12: demandas da Agersa para os operadores de dia
 };
 function mostrarResponsaveisAgersa() {
   const local = document.getElementById("ag_nl").value;
@@ -11235,7 +12040,7 @@ async function salvarTela(btn, aba) {
   if (aba === "Leituras" && document.getElementById("mac_wrap")) {
     const wrap = document.getElementById("mac_wrap");
     const data = (area.querySelector('input[type="date"]') || {}).value || "";
-    const linha = [data + "T07:00:00", window.credenciais.usuario, wrap.dataset.chave, document.getElementById("mac_leitura").value, document.getElementById("mac_consumo").value];
+    const linha = [data + "T07:00:00", window.credenciais.usuario, wrap.dataset.chave, document.getElementById("mac_leitura").value, document.getElementById("mac_consumo").value, new Date().toISOString()];
     try {
       const res = await chamarApi({ acao: "gravarVarias", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "Leituras", linhas: [linha.map((c, k) => k >= 3 ? numOuTexto(c) : c)] });
       alert(res.erro ? res.erro : "Macro salvo no histórico.");
@@ -11264,7 +12069,7 @@ async function salvarTela(btn, aba) {
     // Uma linha por reservatório e horário: data-hora da leitura, quem, reservatório, hora e nível
     const data = (area.querySelector('input[type="date"]') || {}).value || "";
     const heads = [...area.querySelectorAll("table th")].map(th => th.textContent).slice(1);
-    const linhas = [], invalidos = [];
+    const linhas = [], invalidos = [], futuros = [];
     area.querySelectorAll("table tr").forEach((tr, idx) => {
       if (idx === 0) return;
       const tds = tr.querySelectorAll("td");
@@ -11275,9 +12080,11 @@ async function salvarTela(btn, aba) {
         if (bruto === "") return;
         const valor = numOuTexto(bruto);
         if (typeof valor !== "number") { invalidos.push(hora); return; }
-        linhas.push([data + "T" + hora + ":00", window.credenciais.usuario, heads[j - 1], hora, valor]);
+        if (new Date(data + "T" + hora + ":00-03:00").getTime() > Date.now() + 10 * 60000) { futuros.push(hora); return; }
+        linhas.push([data + "T" + hora + ":00", window.credenciais.usuario, heads[j - 1], hora, valor, new Date().toISOString()]);
       });
     });
+    if (futuros.length) { alert("Ainda não chegou o horário de: " + [...new Set(futuros)].join(", ") + ". Informe o nível só na hora da leitura."); return; }
     if (invalidos.length) { alert("Nível inválido em: " + invalidos.join(", ") + ". Use só números, por exemplo 4,5."); return; }
     try {
       const res = await chamarApi({ acao: "gravarVarias", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "Niveis", linhas: linhas });
@@ -11416,17 +12223,17 @@ async function carregarNiveis(chave) {
       if (!cfg.reservatorios.includes(l[2])) return;
       const quando = new Date(l[0]);
       if (fmtData.format(quando) !== data) return;
-      valores[fmtHora.format(quando) + "|" + l[2]] = { valor: l[4], operador: l[1], linha: i + 1 };
+      valores[fmtHora.format(quando) + "|" + l[2]] = { valor: l[4], operador: l[1], linha: i + 1, quando: l[0], dig: l[5] };
     });
     const multi = cfg.reservatorios.length > 1;
-    let html = `<table><tr><th>Hora</th>${multi ? "<th>Reservatório</th>" : ""}<th>Nível (MCA)</th><th>Operador</th><th></th></tr>`;
+    let html = `<table><tr><th>Hora</th>${multi ? "<th>Reservatório</th>" : ""}<th>Nível (MCA)</th><th>Operador</th><th>Digitado</th><th></th></tr>`;
     for (let h = cfg.inicio; h <= cfg.fim; h += 2) {
       const hora = String(h).padStart(2, "0") + ":00";
       cfg.reservatorios.forEach(r => {
         const v = valores[hora + "|" + r];
         const minha = v && (String(v.operador).toLowerCase() === String(window.credenciais.usuario).toLowerCase() || (window.MODO_GERENTE && !emPrevia())); // a gerente corrige qualquer nível
         const errado = v && (typeof v.valor !== "number" && (isNaN(Number(String(v.valor).replace(",", "."))) || /^\d{4}-\d{2}-\d{2}T/.test(String(v.valor))));
-        html += `<tr><td>${hora}</td>${multi ? `<td>${r}</td>` : ""}<td>${v ? (errado ? '<b style="color:#0b5394">⚠ valor errado – corrigir</b>' : v.valor) : "—"}</td><td>${v ? v.operador : ""}</td>` +
+        html += `<tr><td>${hora}</td>${multi ? `<td>${r}</td>` : ""}<td>${v ? (errado ? '<b style="color:#0b5394">⚠ valor errado – corrigir</b>' : v.valor) : "—"}</td><td>${v ? v.operador : ""}</td><td>${v ? seloDigitacao(v.quando, v.dig) : ""}</td>` +
           `<td>${minha ? `<button class="acao" style="margin:0;padding:4px 8px" onclick="editarNivel('${chave}', ${v.linha}, '${v.valor}')">Editar</button>` : ""}</td></tr>`;
       });
     }
@@ -11904,7 +12711,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "21/12 07h39";
+const VERSAO_PAINEL = "21/12 23h25";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
@@ -12642,28 +13449,87 @@ async function checkEnviarMoto(btn) {
   if (await checkGravar([new Date().toISOString(), window.credenciais.usuario, nomesDoUsuario(), "moto_semanal", v, km, prob.join(", "), obs, "", CHECK_MOTO.map(i => i + ": " + (prob.includes(i) ? "problema" : "ok")).join(" | ")], btn)) { alert("Checklist enviado."); checkCarregarMoto(); }
 }
 // ---------- carro ----------
-Object.assign(TELAS, { usoCarro: () => { setTimeout(checkCarregarCarro, 0); return `<h2>Uso do carro</h2><div class="nota">Toda vez que usar o carro: checklist na saída e KM na volta.</div><div id="cc_box">Carregando...</div>`; } });
+// 21/12 (Deyse): o carro e a chave ficam no escritório. Retirada e devolução com hora, KM, tanque, foto e comprovante no WhatsApp.
+// Aba ChecklistVeiculo: as 10 colunas de sempre + 11ª com JSON { hora, tanque, fotos, chegou/viagem }
+const CARRO_TANQUE = ["Reserva", "1/4", "1/2", "3/4", "Cheio"];
+// Moto da ETA: mesma tela, com a lista de itens da moto (moto_saida / moto_volta). Não mistura com o checklist semanal das motos (moto_semanal)
+const VEIC_USO = {
+  carro: { nome: "Carro da EMBASA", o: "o carro", do: "do carro", lugar: "no escritório", nota: "O carro e a chave ficam no escritório. Registre ao pegar e ao devolver.", itens: CHECK_CARRO, tit: "CARRO", disp: "Carro disponível no escritório.", com: "Carro com" },
+  moto: { nome: "Moto da ETA São Desidério", o: "a moto", do: "da moto", nota: "A moto fica na ETA, para ir à elevatória ou aos boosters. Registre ao pegar e ao devolver.", itens: CHECK_MOTO, tit: "MOTO", disp: "Moto disponível na ETA.", com: "Moto com" } };
+const veicUso = () => VEIC_USO[window.veicUsoAtual || "carro"];
+function telaVeicUso(k) { window.veicUsoAtual = k; setTimeout(checkCarregarCarro, 0); return `<h2>${VEIC_USO[k].nome}</h2><div class="nota">${VEIC_USO[k].nota}</div><div id="cc_box">Carregando...</div>`; }
+Object.assign(TELAS, { usoCarro: () => telaVeicUso("carro"), usoMoto: () => telaVeicUso("moto") });
+function carroAgora() { return new Date().toLocaleString("sv-SE", { timeZone: "America/Bahia" }).slice(0, 16).replace(" ", "T"); }
+function carroExtra(l) { try { return JSON.parse(l[10]) || {}; } catch (e) { return {}; } }
+function carroHora(v) { const m = String(v || "").match(/^(\d{4})-(\d\d)-(\d\d)T(\d\d:\d\d)/); return m ? m[3] + "/" + m[2] + "/" + m[1] + " " + m[4] : ""; }
+function carroCampos(volta, ultimoKm) {
+  return `<div class="nota">${volta ? "Horário em que devolveu" : "Horário em que pegou"}</div><input type="datetime-local" id="cc_hora" class="campo" value="${carroAgora()}">
+    <input id="cc_km" class="campo" inputmode="numeric" placeholder="${volta ? "KM na devolução" : "KM ao pegar"}${ultimoKm ? " (" + (volta ? "saiu com " : "último: ") + sspEsc(ultimoKm) + ")" : ""}">
+    <select id="cc_tanque" class="campo"><option value="">Como está o tanque…</option>${CARRO_TANQUE.map(t => `<option>${t}</option>`).join("")}</select>`;
+}
+function carroFoto(texto) {
+  return `<div class="card"><b>${texto}</b><br><button class="acao" onclick="document.getElementById('enc_cam').click()">Tirar foto agora</button>
+    <button class="acao" style="background:#555" onclick="document.getElementById('enc_gal').click()">Anexar foto do celular</button>
+    <input type="file" id="enc_cam" accept="image/*" capture="environment" style="display:none" onchange="addFotoEnc(this)"><input type="file" id="enc_gal" accept="image/*" multiple style="display:none" onchange="addFotoEnc(this)">
+    <div id="enc_fotos_lista" class="nota">Nenhuma foto ainda (0 de 10)</div></div>`;
+}
 async function checkCarregarCarro() {
   const box = document.getElementById("cc_box"); if (!box) return;
-  const d = await checkListar(), ger = abaGer();
-  const c = d.filter(l => l[3] === "carro_saida" || l[3] === "carro_volta"), u = c[c.length - 1], emUso = u && u[3] === "carro_saida";
-  const souEu = emUso && normalizarNome(u[1]) === normalizarNome(window.credenciais.usuario);
-  box.innerHTML = (emUso ? `<div class="aviso" style="background:#fff7ed;border-left-color:#b45309"><b>Carro em uso por ${sspEsc(sspNome(u[1]))}</b> desde ${formatarQuando(u[0])}${u[8] ? " · " + sspEsc(u[8]) : ""} · KM ${sspEsc(u[5])}</div>` : `<div class="aviso" style="background:#e7f6ec;border-left-color:#15803d"><b>Carro disponível.</b></div>`)
-    + (emUso && (souEu || ger) ? `<div class="card"><b>Registrar a volta</b><input id="cc_km2" class="campo" inputmode="numeric" placeholder="KM na chegada"><input id="cc_obs2" class="campo" placeholder="Teve algum problema? (opcional)"><button class="acao" style="background:#15803d" onclick="checkVoltaCarro(this,${abaLitros(u[5]) || 0})">Cheguei · devolver o carro</button></div>` : "")
-    + (!emUso ? `<div class="card"><b>Saída</b><input id="cc_km" class="campo" inputmode="numeric" placeholder="KM na saída${u && u[5] ? " (último: " + sspEsc(u[5]) + ")" : ""}"><input id="cc_dest" class="campo" placeholder="Destino / motivo">${checkItens(CHECK_CARRO, "cc_i")}
-      <input id="cc_obs" class="campo" placeholder="Descreva o problema (se tiver)"><button class="acao" onclick="checkSaidaCarro(this)">Sair com o carro</button></div>` : "")
-    + (ger ? checkHist(d, l => l[3] === "carro_saida" || l[3] === "carro_volta") : "");
+  window.fotosEnc = [];
+  const V = veicUso(), K = window.veicUsoAtual || "carro", SAI = K + "_saida", VOL = K + "_volta";
+  let c;
+  try { const r = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "ChecklistVeiculo" }); if (r.erro) throw new Error(r.erro);
+    c = (r.dados || []).slice(1).filter(l => l[3] === SAI || l[3] === VOL); } catch (e) { box.textContent = "Não consegui carregar. Verifique a internet."; return; }
+  const ger = abaGer(), u = c[c.length - 1], emUso = u && u[3] === SAI, eu = normalizarNome(window.credenciais.usuario);
+  const meu = l => normalizarNome(l[1]) === eu; window.carroLinhas = c;
+  const ultMinha = c.map((l, k) => [l, k]).filter(([l]) => l[3] === VOL && meu(l)).pop();
+  box.innerHTML = (emUso ? `<div class="aviso" style="background:#fff7ed;border-left-color:#b45309"><b>${V.com} ${sspEsc(sspNome(u[1]))}</b> desde ${carroHora(carroExtra(u).hora) || formatarQuando(u[0])}${u[8] ? " · " + sspEsc(u[8]) : ""} · KM ${sspEsc(u[5])}</div>` : `<div class="aviso" style="background:#e7f6ec;border-left-color:#15803d"><b>${V.disp}</b></div>`)
+    + (emUso && (meu(u) || ger) ? `<div class="card"><h3 style="margin-top:0">Devolver ${V.o}</h3>${carroCampos(true, u[5])}
+      <select id="cc_anorm" class="campo" onchange="document.getElementById('cc_obs').style.display = this.value === 'Sim' ? '' : 'none'"><option value="">Teve alguma anormalidade na viagem?</option><option>Não</option><option>Sim</option></select>
+      <textarea id="cc_obs" class="campo" rows="2" style="display:none" placeholder="O que aconteceu"></textarea>${carroFoto("Foto " + V.do + " na devolução (mostre também o painel com o KM)")}
+      <button class="acao" style="background:#15803d" onclick="carroSalvar(true, this)">Devolver ${V.o}</button></div>` : "")
+    + (!emUso ? `<div class="card"><h3 style="margin-top:0">Pegar ${V.o}</h3>${carroCampos(false, u && u[5])}<input id="cc_dest" class="campo" placeholder="Destino / motivo">
+      <b>${V.o[0].toUpperCase() + V.o.slice(1)} já estava com algum problema quando você chegou?</b><div class="nota">Marque "Problema" no que encontrar. É a sua segurança.</div>${checkItens(V.itens, "cc_i")}
+      <textarea id="cc_obs" class="campo" rows="2" placeholder="Descreva o problema (se tiver)"></textarea>${carroFoto("Foto " + V.do + " antes de sair (mostre também o painel com o KM)")}
+      <button class="acao" onclick="carroSalvar(false, this)">Pegar ${V.o}</button></div>` : "")
+    + (ultMinha ? `<button class="acao" style="background:#15803d" onclick="carroComprovante(${ultMinha[1]})">Mandar o comprovante da minha última devolução no WhatsApp</button>` : "")
+    + (ger ? `<details class="card"><summary><b>Histórico</b></summary>${c.slice(-40).reverse().map(l => { const x = carroExtra(l);
+      return `<div style="padding:8px 0;border-bottom:1px solid #eee"><b>${l[3] === SAI ? "Pegou" : "Devolveu"}</b> · ${sspEsc(sspNome(l[1]))} · ${carroHora(x.hora) || formatarQuando(l[0])} · KM ${sspEsc(l[5])}${x.tanque ? " · tanque " + sspEsc(x.tanque) : ""}
+        <div class="nota">${l[8] ? sspEsc(l[8]) + " · " : ""}${l[6] ? "⚠ " + sspEsc(l[6]) : "sem problema"}${l[7] ? " · " + sspEsc(l[7]) : ""}${(x.fotos || []).map((f, k) => /^https:\/\//.test(f) ? ` · <a href="${sspEsc(f)}" target="_blank" rel="noopener">foto ${k + 1}</a>` : "").join("")}</div></div>`; }).join("") || "Nenhum ainda."}</details>` : "");
 }
-async function checkSaidaCarro(btn) {
-  const km = document.getElementById("cc_km").value.trim(), dest = document.getElementById("cc_dest").value.trim(), obs = document.getElementById("cc_obs").value.trim(), prob = checkLer(CHECK_CARRO, "cc_i");
-  if (!km || !dest) { alert("Informe o KM e o destino."); return; } if (prob.length && !obs) { alert("Descreva o problema encontrado."); return; }
-  if (await checkGravar([new Date().toISOString(), window.credenciais.usuario, nomesDoUsuario(), "carro_saida", "Carro da EMBASA", km, prob.join(", "), obs, dest, CHECK_CARRO.map(i => i + ": " + (prob.includes(i) ? "problema" : "ok")).join(" | ")], btn)) checkCarregarCarro();
+async function carroSalvar(volta, btn) {
+  const V = veicUso(), K = window.veicUsoAtual || "carro";
+  const v = id => String((document.getElementById(id) || {}).value || "").trim(), km = Number(v("cc_km").replace(/\D/g, "")), obs = v("cc_obs"), c = window.carroLinhas || [], u = c[c.length - 1];
+  const prob = volta ? [] : checkLer(V.itens, "cc_i"), kmAnt = u ? Number(String(u[5]).replace(/\D/g, "")) || 0 : 0, hAnt = volta && u ? carroExtra(u).hora : "";
+  if (!v("cc_hora") || v("cc_hora") > carroAgora()) { alert("Confira o horário: não pode ficar em branco nem no futuro."); return; }
+  if (hAnt && v("cc_hora") < hAnt) { alert("A devolução não pode ser antes da retirada (" + carroHora(hAnt) + ")."); return; }
+  if (!km) { alert("Informe o KM."); return; }
+  if (kmAnt && km < kmAnt) { if (volta) { alert("O KM da devolução está menor que o da retirada (" + kmAnt + ")."); return; } if (!confirm("O último KM registrado foi " + kmAnt + ". Está certo?")) return; }
+  if (!v("cc_tanque")) { alert("Informe como está o tanque."); return; }
+  if (!volta && !v("cc_dest")) { alert("Informe o destino ou o motivo."); return; }
+  if (prob.length && !obs) { alert("Descreva o problema encontrado."); return; }
+  if (volta && !v("cc_anorm")) { alert("Informe se teve anormalidade na viagem."); return; }
+  if (volta && v("cc_anorm") === "Sim" && !obs) { alert("Conte o que aconteceu na viagem."); return; }
+  if (!(window.fotosEnc || []).length) { alert("Tire pelo menos uma foto " + V.do + "."); return; }
+  sspTravar(btn);
+  const fotos = [];
+  try { for (const a of window.fotosEnc) { const r = await chamarApi({ acao: "salvarFoto", usuario: window.credenciais.usuario, senha: window.credenciais.senha, base64: await carimbarFoto(a, null), tipo: "image/jpeg", nome: K + "-" + (volta ? "devolucao" : "retirada") + "-" + v("cc_hora").replace(":", "h") + ".jpg" }); if (r.erro) throw new Error(r.erro); fotos.push(r.url); } }
+  catch (e) { alert("Não consegui enviar as fotos. Verifique a internet."); sspDestravar(btn); return; }
+  const anorm = volta && v("cc_anorm") === "Sim";
+  const linha = [new Date().toISOString(), window.credenciais.usuario, nomesDoUsuario(), K + (volta ? "_volta" : "_saida"), V.nome, km, volta ? (anorm ? "anormalidade na viagem" : "") : prob.join(", "), volta && !anorm ? "" : obs, volta ? (u && u[8]) || "" : v("cc_dest"),
+    volta ? "rodou " + (km - kmAnt) + " km" : V.itens.map(i => i + ": " + (prob.includes(i) ? "problema" : "ok")).join(" | "), JSON.stringify({ hora: v("cc_hora"), tanque: v("cc_tanque"), fotos })];
+  if (!await checkGravar(linha, btn)) return;
+  if (volta) { alert("Devolução registrada. Agora toque no botão verde para mandar o comprovante no seu WhatsApp."); } else alert("Retirada registrada. Boa viagem!");
+  checkCarregarCarro();
 }
-async function checkVoltaCarro(btn, kmSaida) {
-  const km = document.getElementById("cc_km2").value.trim(), obs = document.getElementById("cc_obs2").value.trim();
-  if (!km) { alert("Informe o KM na chegada."); return; } if (kmSaida && abaLitros(km) < kmSaida) { alert("O KM da chegada está menor que o da saída (" + kmSaida + ")."); return; }
-  if (await checkGravar([new Date().toISOString(), window.credenciais.usuario, nomesDoUsuario(), "carro_volta", "Carro da EMBASA", km, obs ? "ver observação" : "", obs, "", kmSaida ? "rodou " + (abaLitros(km) - kmSaida) + " km" : ""], btn)) checkCarregarCarro();
+function carroTexto(k) {
+  const c = window.carroLinhas || [], d = c[k], s = c.slice(0, k).reverse().find(l => /_saida$/.test(l[3])); if (!d) return "";
+  const x = carroExtra(d), y = s ? carroExtra(s) : {}, lk = f => (f || []).map(z => "Foto: " + z).join("\n");
+  return ["*COMPROVANTE DE DEVOLUÇÃO – " + veicUso().tit + " – EMBASA São Desidério*", "Funcionário: " + (s ? sspNome(s[1]) : sspNome(d[1])), d[8] ? "Destino: " + d[8] : "", "",
+    s ? "*Pegou:* " + (carroHora(y.hora) || formatarQuando(s[0])) + "\nKM: " + s[5] + (y.tanque ? "\nTanque: " + y.tanque : "") + "\nProblema ao pegar: " + (s[6] ? s[6] + (s[7] ? " – " + s[7] : "") : "nenhum") + (lk(y.fotos) ? "\n" + lk(y.fotos) : "") + "\n" : "",
+    "*Devolveu:* " + (carroHora(x.hora) || formatarQuando(d[0])) + "\nKM: " + d[5] + (s ? " (rodou " + (Number(d[5]) - Number(s[5])) + " km)" : "") + (x.tanque ? "\nTanque: " + x.tanque : "") + "\nAnormalidade na viagem: " + (d[7] || "nenhuma") + (lk(x.fotos) ? "\n" + lk(x.fotos) : "")].filter((t, n) => t || n === 3).join("\n");
 }
+function carroComprovante(k) { window.open("https://wa.me/?text=" + encodeURIComponent(carroTexto(k)), "_blank"); }
 
 // ===== AVISOS NO CELULAR (OneSignal): SS nova, serviço urgente e pedidos chegam como notificação =====
 // O celular fica ligado ao usuário do painel (external_id = usuário em minúsculas). Quem envia é o Codigo.gs (a cada 5 min).
