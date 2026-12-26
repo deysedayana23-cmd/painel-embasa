@@ -46,19 +46,20 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 26/12 16h30</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 26/12 16h40</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
   <button onclick="sairPainel()" style="margin-top:8px;background:#0b5394;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Sair</button>
   <button id="btnAvisos" onclick="ativarAvisos()" style="display:none;margin-top:8px;background:#4a90d9;color:#1d2330;border:none;border-radius:8px;padding:8px 12px;font-weight:700">🔔 Ativar avisos no celular</button>
-  <button id="btnInstalar" onclick="instalarApp()" style="display:none;margin-top:8px;background:#0b5394;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600">📲 Instalar aplicativo</button>
+  <button id="btnInstalar" onclick="instalarApp()" style="display:none;margin-top:8px;background:#15803d;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-weight:600">📲 Instalar aplicativo</button>
   <div id="versaoMsg" style="font-size:13px;margin-top:6px"></div>
 </header>
 <div class="aviso-proto" style="display:none">As SS são atualizadas pelo escritório com o Excel do SCI, em horário comercial (segunda a sexta, 7h30 às 12h e 13h30 às 17h30).</div>
 
 <div id="login" style="position:fixed;inset:0;background:#0b5394;display:flex;align-items:center;justify-content:center;z-index:9">
   <div style="background:#fff;padding:24px;border-radius:12px;width:90%;max-width:340px">
+    <button id="btnInstalarLogin" onclick="instalarApp()" style="display:none;width:100%;margin-bottom:14px;background:#15803d;color:#fff;border:none;border-radius:8px;padding:14px 12px;font-weight:700;font-size:17px">📲 Instalar aplicativo</button>
     <h2>Entrar no Painel EMBASA</h2>
     <input id="lg_usuario" class="campo" placeholder="Usuário" autocomplete="username">
     <input id="lg_senha" type="password" class="campo" placeholder="Senha" autocomplete="current-password">
@@ -13189,7 +13190,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "26/12 16h30";
+const VERSAO_PAINEL = "26/12 16h40";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
@@ -14041,11 +14042,24 @@ async function ativarAvisos() {
 // Aplicativo instalável (PWA): registra o service worker e mostra "Instalar aplicativo" quando o Chrome permitir
 if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); window.pedidoInstalar = e; const b = document.getElementById("btnInstalar"); if (b) b.style.display = ""; });
-window.addEventListener("appinstalled", () => { const b = document.getElementById("btnInstalar"); if (b) b.style.display = "none"; });
+// 26/12 (Deyse): botão sempre à vista no navegador; some só dentro do aplicativo instalado. Se o celular não liberar a instalação direta, mostra o passo a passo
+const noAplicativo = () => (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+if (!noAplicativo()) ["btnInstalar", "btnInstalarLogin"].forEach(i => { document.getElementById(i).style.display = ""; });
+function instalarAjuda() {
+  const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/i.test(ua), dentro = /; wv\)|WhatsApp|FBAN|FBAV|Instagram/i.test(ua), chrome = /Android/i.test(ua) && /Chrome\//.test(ua) && !/SamsungBrowser|OPR\/|EdgA|Firefox/i.test(ua) && !dentro;
+  const passos = ios ? ["Abra este painel no <b>Safari</b>", "Toque em <b>Compartilhar</b> (quadrado com a seta para cima)", "Toque em <b>Adicionar à Tela de Início</b>", "Toque em <b>Adicionar</b>"]
+    : [...(chrome || !/Android/i.test(ua) ? [] : ["Toque no botão <b>Abrir no Chrome</b> aqui embaixo"]), "No Chrome, toque nos <b>três pontinhos (⋮)</b>, no alto à direita", "Toque em <b>Instalar aplicativo</b> ou <b>Adicionar à tela inicial</b>", "Confirme em <b>Instalar</b>"];
+  const v = document.getElementById("inst_fundo"); if (v) v.remove();
+  const f = document.createElement("div"); f.id = "inst_fundo"; f.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px";
+  f.innerHTML = '<div role="dialog" aria-modal="true" style="background:#fff;color:#111;border-radius:12px;padding:16px;max-width:420px;width:100%;box-sizing:border-box"><div style="font-size:19px;font-weight:bold">Instalar o Painel EMBASA</div><ol style="font-size:17px;line-height:1.5;padding-left:22px;margin:10px 0">' + passos.map(p => "<li>" + p + "</li>").join("") + '</ol><div style="font-size:14px;color:#555">Já instalou antes? Procure o ícone "Painel EMBASA" no celular.</div>'
+    + (/Android/i.test(ua) && !chrome ? '<a class="acao" style="display:block;text-align:center;margin-top:12px;background:#15803d;color:#fff;text-decoration:none" href="intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;end">Abrir no Chrome</a>' : "") + '<button class="acao" id="inst_ok" style="display:block;width:100%;margin-top:10px">Entendi</button></div>';
+  document.body.appendChild(f); document.getElementById("inst_ok").onclick = () => f.remove();
+}
+window.addEventListener("appinstalled", () => ["btnInstalar", "btnInstalarLogin"].forEach(i => { const b = document.getElementById(i); if (b) b.style.display = "none"; }));
 function instalarApp() {
   const p = window.pedidoInstalar;
-  if (!p) { alert("No Chrome, toque nos três pontinhos (⋮) e depois em \"Instalar aplicativo\" ou \"Adicionar à tela inicial\"."); return; }
-  p.prompt(); p.userChoice.finally(() => { window.pedidoInstalar = null; const b = document.getElementById("btnInstalar"); if (b) b.style.display = "none"; });
+  if (!p) { instalarAjuda(); return; }
+  p.prompt(); p.userChoice.finally(() => { window.pedidoInstalar = null; }); // se a pessoa cancelar, o botão continua para tentar de novo
 }
 // 14/12 (Deyse): a setinha de VOLTAR do celular volta dentro do painel (igual ao "← Voltar"), em vez de sair e pedir a senha de novo.
 // Cada tela nova aberta por um toque cria uma entrada no histórico; o voltar do celular desfaz uma etapa. No menu principal, o 1º toque avisa e o 2º sai.
