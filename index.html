@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="atualizarAgora()" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 26/12 19h10</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 26/12 19h20</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -1795,10 +1795,26 @@ function bactZap(id) { const d = (window.bactDados || {})[id]; if (d) window.ope
 function telaBact(k) {
   setTimeout(() => bactCarregar(k), 0);
   const ger = window.MODO_GERENTE && !emPrevia();
-  return `<h2>Coleta bacteriológica – ${FILTROS_ETA[k].nome}</h2>` + (ger ? "" : `<div class="nota">A coleta fica 24 horas na incubadora. Informe a hora em que colocou.</div>
+  return `<h2>Coleta bacteriológica – ${FILTROS_ETA[k].nome}</h2>` + bactFotoHtml(k) + (ger ? "" : `<h3>Incubadora</h3><div class="nota">A coleta fica 24 horas na incubadora. Informe a hora em que colocou.</div>
     <div class="nota">Entrou na incubadora em</div><input type="datetime-local" id="bc_hora" class="campo" value="${carroAgora()}" onchange="bactPrev()"><div id="bc_prev" class="aviso"></div>
     <textarea id="bc_obs" class="campo" rows="2" placeholder="Pontos coletados ou observação (opcional)"></textarea>
     <button class="acao" onclick="bactSalvar('${k}', this)">Salvar coleta</button>`) + `<div id="bc_lista">Carregando...</div>`;
+}
+// 26/12 (Deyse): foto do formulário bacteriológico dentro da própria coleta. Sem data: a folha tem várias. Vai para a aba Historico, "foto de papel", tipo "bact"
+function bactFotoHtml(k) {
+  setTimeout(() => bactFotoCarregar(k), 0); const ger = window.MODO_GERENTE && !emPrevia();
+  return `<div class="card" style="margin-bottom:14px;border-left:6px solid #0C447C"><b style="font-size:18px">📷 Foto do formulário bacteriológico</b><div style="font-size:15px;margin-top:4px"><b>${PAPEL_LOCAL[k][0]}.</b> ${ger ? "" : "Mande a folha inteira, com os números legíveis. Não precisa informar a data. Pode mandar mais de uma foto."}</div>${ger ? "" : `<input type="file" id="bf_arq" accept="image/*" multiple style="display:none" onchange="bactFotoEnviar('${k}')"><button class="acao" id="bf_btn" onclick="bactFotoEscolher()">Enviar foto do formulário</button>`}<div id="bf_lista" style="font-size:15px;margin-top:8px">Carregando...</div></div>`;
+}
+function bactFotoEscolher() { const i = document.getElementById("bf_arq"); i.value = ""; i.click(); }
+async function bactFotoCarregar(k) {
+  const b = document.getElementById("bf_lista"); if (!b) return; const ger = window.MODO_GERENTE && !emPrevia();
+  try { const l = (await lerHist(["foto de papel"])).filter(d => d.tipo === "bact" && d.eta === k && (d.fotos || []).length); b.innerHTML = l.length ? `<b>Já enviadas</b>` + l.slice(0, ger ? 60 : 6).map(d => `<div style="padding:6px 0;border-top:1px solid #e5eaf0">✅ ${formatarQuando(d.em)} · ${sspEsc(sspNome(d.quem))}${linksFotos(d.fotos, "ver")}</div>`).join("") : "Nenhuma foto enviada ainda."; }
+  catch (e) { b.textContent = "Não consegui carregar. Verifique a internet."; }
+}
+async function bactFotoEnviar(k) {
+  const i = document.getElementById("bf_arq"), arq = [...i.files], bt = document.getElementById("bf_btn"); if (!arq.length || window.bfIndo) return; window.bfIndo = true; bt.disabled = true; bt.textContent = "Enviando... não feche a tela"; const dia = hojeISO();
+  try { const fotos = await subirFotos(arq, "papel-bact-" + k + "-" + dia); await gravarFormulario("foto de papel", { eta: k, tipo: "bact", dia, fotos }); } catch (e) { alert("A foto não foi enviada. Verifique a internet e tente de novo."); }
+  window.bfIndo = false; const b2 = document.getElementById("bf_btn"); if (b2) { b2.disabled = false; b2.textContent = "Enviar foto do formulário"; } bactFotoCarregar(k);
 }
 function bactPrev() { const e = document.getElementById("bc_prev"), h = (document.getElementById("bc_hora") || {}).value; if (e) e.innerHTML = h ? "<b>Retirar em " + carroHora(bactMais24(h)) + "</b>" : ""; }
 async function bactCarregar(k) {
@@ -2329,10 +2345,10 @@ async function jupCarregar(k) {
 const PAPEIS = { sisagua: "Papel do Siságua", turb: "Papel da turbidez dos filtros", bact: "Papel do bacteriológico" };
 // Quem manda foto para o escritório de São Desidério digitar. Mozondó está sem computador (21/12). O bacteriológico não é diário: não cobra dia faltando
 // 26/12 (Deyse): São Desidério também manda a foto do Siságua, até a equipe ter a VPN
-const PAPEL_LOCAL = { sd: ["ETA São Desidério", ["sisagua", "turb"]], angico: ["ETA Angico", ["sisagua", "turb"]], mozondo: ["ETA Mozondó", ["sisagua", "turb", "bact"]], catolandia: ["Catolândia", ["bact"]], baianopolis: ["Baianópolis", ["bact"]] };
+const PAPEL_LOCAL = { sd: ["ETA São Desidério", ["sisagua", "turb", "bact"]], angico: ["ETA Angico", ["sisagua", "turb"]], mozondo: ["ETA Mozondó", ["sisagua", "turb", "bact"]], catolandia: ["Catolândia", ["bact"]], baianopolis: ["Baianópolis", ["bact"]] };
 // horários certos das coletas, mostrados na tela da foto
 const PAPEL_HORAS = { sd: { sisagua: "de 2 em 2 horas, da 0h às 22h", turb: "de 4 em 4 horas, nos 5 filtros: 0h, 4h, 8h, 12h, 16h e 20h" }, angico: { sisagua: "de 2 em 2 horas: 5h, 7h, 9h, 11h, 13h, 15h e 17h", turb: "de 4 em 4 horas: 5h, 9h, 13h e 17h" }, mozondo: { sisagua: "de 2 em 2 horas, da 0h às 22h", turb: "de 4 em 4 horas, nos 3 filtros: 0h, 4h, 8h, 12h, 16h e 20h" } };
-const papelMenu = k => ((PAPEL_LOCAL[k] || [])[1] || []).map(t => ({ nome: "Foto: " + PAPEIS[t].toLowerCase().replace("siságua", "Siságua"), dica: t === "bact" ? "A cada resultado" : "Do dia 1 ao 31", tela: "papel_" + t + "_" + k }));
+const papelMenu = k => ((PAPEL_LOCAL[k] || [])[1] || []).map(t => ({ nome: t === "bact" ? "Foto do formulário bacteriológico" : "Foto: " + PAPEIS[t].toLowerCase().replace("siságua", "Siságua"), dica: t === "bact" ? "A cada resultado" : "Do dia 1 ao 31", tela: "papel_" + t + "_" + k }));
 function telaPapel(tipo, k) {
   setTimeout(() => papelCarregar(tipo, k), 0); const [a, m] = hojeISO().split("-").map(Number), l = Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(a, m - 1 - i, 1))).filter(d => d >= Date.UTC(2026, 11, 1));
   return `<h2>Foto: ${PAPEIS[tipo].toLowerCase().replace("siságua", "Siságua")} – ${PAPEL_LOCAL[k][0]}</h2><div class="nota" style="font-size:16px">${tipo === "bact" ? "Mande a foto no mesmo dia em que sair o resultado. " : ""}O escritório de São Desidério digita${tipo === "sisagua" ? " e calcula as médias" : ""}. Toque no dia ${tipo === "bact" ? "da coleta " : ""}e escolha ou tire a foto. Pode mandar mais de uma. A foto precisa mostrar o papel inteiro e os números legíveis.</div>${(PAPEL_HORAS[k] || {})[tipo] ? `<div class="aviso"><b>Horário certo das coletas:</b> ${PAPEL_HORAS[k][tipo]}. Anote a hora em que a coleta foi feita de verdade.</div>` : ""}${tipo !== "bact" ? `<div class="aviso"><b>Mande a foto no fim de cada plantão.</b> ${tipo === "turb" ? "A folha da turbidez de cada filtro, com data, hora e operador. " : k === "angico" ? "" : "Lavou filtro? Preencha o quadro de baixo da folha: <b>hora, duração e filtro</b>. Não precisa lançar a lavagem no painel. " + "No plantão da noite: a folha completa do dia anterior, com 20h e 22h, e a folha do dia novo, de 0h às 6h. "}Não tem problema repetir a parte que o colega já mandou.</div>` : ""}
@@ -2360,7 +2376,7 @@ async function papelEnviar(tipo, k) {
   catch (e) { st.textContent = ""; alert("A foto do dia " + Number(dia.slice(8)) + " não foi enviada. Verifique a internet e tente de novo."); }
   window.papelIndo = false; papelMostrar(tipo, k);
 }
-Object.keys(PAPEL_LOCAL).forEach(k => PAPEL_LOCAL[k][1].forEach(t => { TELAS["papel_" + t + "_" + k] = () => telaPapel(t, k); }));
+Object.keys(PAPEL_LOCAL).forEach(k => PAPEL_LOCAL[k][1].forEach(t => { TELAS["papel_" + t + "_" + k] = () => t === "bact" ? `<h2>Formulário bacteriológico – ${PAPEL_LOCAL[k][0]}</h2>` + bactFotoHtml(k) : telaPapel(t, k); }));
 // 26/12 (Deyse): as 2 fotos do fim do plantão (Siságua e turbidez dos filtros) em um botão só. Grava na mesma "foto de papel", agora também com o turno
 const FOTOS_PLANTAO = [["sisagua", "Folha do Siságua", "Lavou filtro? Anote no quadro de baixo da folha: <b>hora, duração e filtro</b>."], ["turb", "Folha da turbidez dos filtros", "Todos os filtros, com data, hora e operador."]];
 const ftNome = (k, x) => x.slice(8, 10) + "/" + x.slice(5, 7) + (k === "angico" ? "" : x.slice(11) === "noite" ? ", plantão da noite" : ", plantão do dia");
@@ -2734,12 +2750,12 @@ function menuGruposEta(itens) {
     k === "sd" ? { nome: "Leituras das 7h", dica: "Todo dia", tela: "leit7" } : k === "angico" ? { nome: "Leituras", dica: "Macro às 7h, Coelba e bomba", sub: ANG_BOTAO.sub.filter(i => i.tela !== "angHist") } : { nome: "Leituras das 7h", dica: "Saída, vazão e Buriti Cortado", tela: "macrosMozondo" },
     { nome: "Níveis", dica: "De 2 em 2 horas", tela: NIVEL_TELAS[k][0] },
     { nome: "Produto químico", dica: "Usou ou recebeu", sub: [{ nome: "Alimentar o sistema", tela: "quimicoAlimentar" }, { nome: "Consultar estoque", tela: "quimicoEstoque" }, { nome: "Histórico de uso e recebimento", tela: "quimicoHistorico" }] },
-    ...(k === "angico" ? [{ nome: "Lavar filtro", dica: "Início e fim", tela: "filtro_" + k }] : []), ...(BACT_ETAS.includes(k) ? [{ nome: "Coleta bacteriológica", dica: "Retirar em 24 horas", tela: "bact_" + k }] : []), { nome: "Livro do plantão", dica: "Anormalidades e ocorrências", tela: "livro_" + k, largo: !BACT_ETAS.includes(k) }, ...papelMenu(k).filter(i => /^papel_bact/.test(i.tela)), { nome: "Fotos do plantão", dica: "2 fotos para enviar no fim do seu plantão", tela: "fotos_" + k, largo: k !== "sd" }].map(i => Object.assign(i, { grupo: "rotina" }))
+    ...(k === "angico" ? [{ nome: "Lavar filtro", dica: "Início e fim", tela: "filtro_" + k }] : []), ...(BACT_ETAS.includes(k) ? [{ nome: "Coleta bacteriológica", dica: "Foto do formulário e incubadora", tela: "bact_" + k }] : []), { nome: "Livro do plantão", dica: "Anormalidades e ocorrências", tela: "livro_" + k, largo: !BACT_ETAS.includes(k) }, { nome: "Fotos do plantão", dica: "2 fotos para enviar no fim do seu plantão", tela: "fotos_" + k, largo: k === "angico" }].map(i => Object.assign(i, { grupo: "rotina" }))
     .concat([{ nome: "Ocorrência", sub: [{ nome: "Solicitar abertura", tela: "ocorAbrir" }, { nome: "Minhas ocorrências", tela: "ocorMinhas" }] }, { nome: "Vazamento", tela: "vazPedido" }, { nome: "Coelba", tela: "coelba" }].map(i => Object.assign(i, { grupo: "avisar" })),
       [k === "sd" ? { nome: "Telemetria", tela: "telemetria" } : null, { nome: "Históricos", sub: hist }, escala, { nome: "Mapa", tela: "mapaCompleto" }].filter(Boolean).map(i => Object.assign(i, { grupo: "consultar" })),
       PEDIDOS_EQUIPE.filter(i => i.tela !== "conserto").map(i => Object.assign({}, i, { grupo: "pedidos", nome: { ferias: "Férias", pedidoUNBA: "UNBA", aquisicao: "RILC – compra em loja", }[i.tela] || i.nome })), { nome: "Manutenção e reforma", tela: "manutEta", grupo: "pedidos" }, { nome: "Formulários", tela: "formularios", grupo: "pedidos" });
   const telas = l => l.flatMap(i => i.sub ? telas(i.sub) : [i.tela]);
-  const tem = new Set([...telas(g), ...["papel_sisagua_", "papel_turb_", "filtro_", "filtroHist_"].map(t => t + k), "conserto", "consumoQuimico", "leituraDiaria", "macrosSD", "macrosAngico", "escalaSD", "escalaTurno", "escalaAngico", "escalaMozondo", "escalaSobreaviso"]);
+  const tem = new Set([...telas(g), ...["papel_sisagua_", "papel_turb_", "papel_bact_", "filtro_", "filtroHist_"].map(t => t + k), "conserto", "consumoQuimico", "leituraDiaria", "macrosSD", "macrosAngico", "escalaSD", "escalaTurno", "escalaAngico", "escalaMozondo", "escalaSobreaviso"]);
   const solta = l => l.flatMap(i => i.sub && ["Outros", "ETA", "Serviços da ETA", "Rotina diária da ETA"].includes(i.nome) ? solta(i.sub) : [i]);
   const resto = solta(itens).filter(i => telas([i]).some(t => !tem.has(t))).filter((i, n, a) => a.findIndex(j => j.nome === i.nome && j.tela === i.tela) === n)
     .map(i => Object.assign({}, i, { grupo: "servicos", prioridade: false, grande: false }));
@@ -13520,7 +13536,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "26/12 19h10";
+const VERSAO_PAINEL = "26/12 19h20";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
