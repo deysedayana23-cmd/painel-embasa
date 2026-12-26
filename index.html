@@ -43,10 +43,10 @@
 </head>
 <body>
 
-<div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
+<div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="atualizarAgora()" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 26/12 18h50</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 26/12 19h00</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -2340,14 +2340,16 @@ function telaPapel(tipo, k) {
     <input type="file" id="pp_arq" accept="image/*" multiple style="display:none" onchange="papelEnviar('${tipo}','${k}')"><div id="pp_st" class="nota"></div><div id="pp_box">Carregando...</div>`;
 }
 async function papelCarregar(tipo, k) {
-  try { const o = {}; (await lerHist(["foto de papel"])).reverse().forEach(d => { if (d.eta === k && d.tipo === tipo) (o[d.dia] = o[d.dia] || []).push(d); }); window.papelD = o; papelMostrar(tipo, k); }
+  try { const o = {}, f = {}; const h = await lerHist(["foto de papel", "turbidez dos filtros", AGUA.bruta.titulo, AGUA.tratada.titulo]);
+    h.slice().reverse().forEach(d => { if (d.eta !== k) return; if (d.titulo === "foto de papel") { if (d.tipo === tipo) (o[d.dia] = o[d.dia] || []).push(d); } else if (tipo === "turb" ? d.titulo === "turbidez dos filtros" : tipo === "sisagua" && d.titulo !== "turbidez dos filtros") f[d.dia] = (f[d.dia] || 0) + 1; });
+    window.papelD = o; window.papelF = Object.fromEntries(Object.keys(f).filter(d => tipo === "turb" ? d < PEND_INI : f[d] >= 2 && d < hojeISO()).map(d => [d, true])); papelMostrar(tipo, k); }
   catch (e) { const b = document.getElementById("pp_box"); if (b) b.textContent = "Não consegui carregar. Verifique a internet."; }
 }
 function papelMostrar(tipo, k) {
   const b = document.getElementById("pp_box"); if (!b) return; const mes = document.getElementById("pp_mes").value, [a, m] = mes.split("-").map(Number), n = new Date(Date.UTC(a, m, 0)).getUTCDate(), D = window.papelD || {}, ger = window.MODO_GERENTE && !emPrevia();
-  const dias = Array.from({ length: n }, (_, i) => mes + "-" + String(i + 1).padStart(2, "0")), falta = dias.filter(d => d <= hojeISO() && !D[d]).map(d => Number(d.slice(8)));
-  b.innerHTML = (tipo === "bact" ? "" : `<div class="aviso"${falta.length ? "" : ' style="background:#e7f6ec;border-left-color:#15803d"'}><b>${falta.length ? "Faltam " + falta.length + " dia(s): " + falta.join(", ") : "Todos os dias até hoje têm foto."}</b></div>`) + (tipo === "bact" ? dias.filter(d => d <= hojeISO()).reverse() : dias).map(d => { const x = D[d], fut = d > hojeISO(), qt = x ? x.reduce((t, y) => t + (y.fotos || []).length, 0) : 0;
-    return `<div class="card" style="margin-bottom:8px;display:flex;align-items:center;gap:10px;${x ? "border-left:5px solid #15803d" : ""}"><b style="font-size:20px;min-width:34px">${Number(d.slice(8))}</b><div style="flex:1;font-size:14px">${x ? qt + " foto(s) – " + sspEsc(sspNome(x[x.length - 1].quem)) + linksFotos(x.flatMap(y => y.fotos || []), "ver") : fut ? "Ainda não chegou" : "Sem foto"}</div>${fut || ger ? "" : `<button class="acao" style="width:auto;margin:0;padding:12px 14px" onclick="papelEscolher('${d}')">${x ? "Mais foto" : "Enviar foto"}</button>`}</div>`; }).join("");
+  const dias = Array.from({ length: n }, (_, i) => mes + "-" + String(i + 1).padStart(2, "0")), L = window.papelF || {}, agora = pendData(Date.now()), falta = dias.filter(d => d >= PEND_INI && !D[d] && !L[d] && (k === "angico" ? d + "T17:30" : pendMais(d, 1) + "T07:30") <= agora).map(d => Number(d.slice(8)));
+  b.innerHTML = (tipo === "bact" ? "" : `<div class="aviso"${falta.length ? "" : ' style="background:#e7f6ec;border-left-color:#15803d"'}><b>${falta.length ? (falta.length === 1 ? "Falta a foto do dia " : "Faltam as fotos dos dias ") + falta.join(", ") + "." : "Nenhuma foto em atraso. Mande a de hoje no fim do plantão."}</b></div>`) + dias.filter(d => d <= hojeISO()).reverse().map(d => { const x = D[d], fut = d > hojeISO(), qt = x ? x.reduce((t, y) => t + (y.fotos || []).length, 0) : 0;
+    return `<div class="card" style="margin-bottom:8px;display:flex;align-items:center;gap:10px;${x ? "border-left:5px solid #15803d" : ""}"><b style="font-size:20px;min-width:34px">${Number(d.slice(8))}</b><div style="flex:1;font-size:14px">${x ? qt + " foto(s) – " + sspEsc(sspNome(x[x.length - 1].quem)) + linksFotos(x.flatMap(y => y.fotos || []), "ver") : L[d] ? "Já lançado pelo escritório" : tipo === "bact" ? "Sem foto" : d < PEND_INI ? "Não precisa mandar" : falta.includes(Number(d.slice(8))) ? `<b style="color:#A8480A">Falta a foto</b>` : "Mandar no fim do plantão"}</div>${fut || ger || (!x && tipo !== "bact" && (L[d] || d < PEND_INI)) ? "" : `<button class="acao" style="width:auto;margin:0;padding:12px 14px" onclick="papelEscolher('${d}')">${x ? "Mais foto" : "Enviar foto"}</button>`}</div>`; }).join("");
 }
 function papelEscolher(d) { window.papelDia = d; const i = document.getElementById("pp_arq"); i.value = ""; i.click(); }
 async function papelEnviar(tipo, k) {
@@ -13453,7 +13455,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "26/12 18h50";
+const VERSAO_PAINEL = "26/12 19h00";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
@@ -13461,14 +13463,14 @@ async function verificarVersao() {
     const t = await (await fetch(location.pathname + "?v=" + Date.now(), { cache: "no-store" })).text();
     const m = t.match(/const VERSAO_PAINEL = "([^"]+)"/);
     if (m && m[1] !== VERSAO_PAINEL) {
-      msg.innerHTML = `Nova versão ${m[1]} disponível. <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:600">Atualizar agora</button>`;
+      msg.innerHTML = `Nova versão ${m[1]} disponível. <button onclick="atualizarAgora()" style="background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:600">Atualizar agora</button>`;
     } else msg.textContent = "Você já está na versão mais recente (" + VERSAO_PAINEL + ").";
   } catch (e) { msg.textContent = "Não consegui verificar. Veja a internet."; }
 }
 function sairPainel() {
   if (!confirm("Sair do painel?")) return;
   window.credenciais = null;
-  try { localStorage.removeItem("painelLogin"); } catch (e) {}
+  try { localStorage.removeItem("painelLogin"); localStorage.removeItem("painelLoginInfo"); } catch (e) {}
   try { if (window.osPronto) window.osPronto.logout(); } catch (e) {}
   location.replace(location.pathname + "?v=" + Date.now());
 }
@@ -13513,6 +13515,16 @@ async function entrar() {
     msg.textContent = "Não consegui conectar. Verifique a internet. (detalhe: " + (e && e.message ? e.message : e) + ")";
   }
 }
+// 26/12: entra na hora com o login guardado no aparelho e confere a senha por trás. Senha trocada ou acesso retirado: volta para a tela de login
+function entrarGuardado(s, u) {
+  const usa = q => { perfilAtual = MAPA_PERFIS[q.perfil]; window.MODO_GERENTE = q.perfil === "gerente"; window.nomeUsuario = q.nome; window.usuarioLocalidades = String(q.localidades || "").split(",").map(x => x.trim()).filter(Boolean); document.getElementById("perfil").style.display = window.MODO_GERENTE ? "" : "none"; };
+  window.credenciais = { usuario: s.usuario, senha: s.senha }; usa(u); document.getElementById("login").style.display = "none"; init(); avisosVincular(); voltarTelaAposAtualizar();
+  chamarApi({ acao: "login", usuario: s.usuario, senha: s.senha }).then(r => {
+    if (r.erro) { try { localStorage.removeItem("painelLogin"); localStorage.removeItem("painelLoginInfo"); sessionStorage.setItem("loginMsg", r.erro); } catch (e) {} location.reload(); return; }
+    if (!r.usuario) return; const mudou = ["perfil", "nome", "localidades"].some(c => String(r.usuario[c] || "") !== String(u[c] || "")); try { localStorage.setItem("painelLoginInfo", JSON.stringify({ usuario: s.usuario, u: r.usuario })); } catch (e) {}
+    if (mudou && !painelOcupado()) location.reload();
+  }).catch(() => {});
+}
 function voltarTelaAposAtualizar() {
   let s = null; try { s = JSON.parse(sessionStorage.getItem("voltarTela") || "null"); sessionStorage.removeItem("voltarTela"); } catch (e) {}
   if (!s || !s.tela || Date.now() - (s.em || 0) > 120000) return false;
@@ -13535,6 +13547,12 @@ function painelOcupado() {
     if (/^(hidden|button|submit|checkbox|radio|date)$/.test(e.type)) return false;
     return e.offsetParent !== null && String(e.value || "").trim() !== String(e.defaultValue || "").trim();
   }) || Object.keys(window.fotosSsp || {}).some(k => (window.fotosSsp[k] || []).length) || Object.keys(window.fotosPex || {}).some(k => (window.fotosPex[k] || []).length);
+}
+// 26/12 (Deyse): atualizar sem cair na tela de senha e voltando para a mesma tela
+function atualizarAgora() {
+  if (painelOcupado() && !confirm("Você digitou algo que ainda não foi salvo e vai perder. Atualizar mesmo assim?")) return;
+  try { sessionStorage.setItem("voltarTela", JSON.stringify({ tela: window.__telaAtual || "", y: window.scrollY || 0, f: window.ddFiltro || null, em: Date.now() })); } catch (e) {}
+  location.replace(location.pathname + "?v=" + Date.now());
 }
 function atualizarQuandoLivre(nova) {
   if (!painelOcupado()) {
@@ -14370,10 +14388,12 @@ function instalarApp() {
 (function entrarAutomatico() {
   let s = null;
   try { s = JSON.parse(localStorage.getItem("painelLogin") || "null"); } catch (e) { s = null; }
+  try { const lm = sessionStorage.getItem("loginMsg"); if (lm) { sessionStorage.removeItem("loginMsg"); document.getElementById("lg_msg").textContent = lm; } } catch (e) {}
   if (s && s.usuario && s.senha) {
     document.getElementById("lg_usuario").value = s.usuario;
     document.getElementById("lg_senha").value = s.senha;
-    entrar();
+    let inf = null; try { inf = JSON.parse(localStorage.getItem("painelLoginInfo") || "null"); } catch (e) {}
+    if (inf && inf.usuario === s.usuario && inf.u && MAPA_PERFIS[inf.u.perfil]) entrarGuardado(s, inf.u); else entrar();
   }
   ddBaixarJson();
   checarVersaoSilenciosa();
