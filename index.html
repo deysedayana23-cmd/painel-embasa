@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 26/12 17h00</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 26/12 17h10</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -2322,6 +2322,8 @@ Object.keys(PAPEL_LOCAL).forEach(k => PAPEL_LOCAL[k][1].forEach(t => { TELAS["pa
 
 // 26/12 (Deyse): PENDÊNCIAS – o que falta lançar, de que dia e de quem era o plantão. Calculado na hora com as abas Niveis, Leituras, Quimicos e Historico; nada é digitado à mão.
 // Foto enviada e ainda não digitada aparece como "o escritório vai digitar", e não como falta do operador. Lavagem de filtro não entra: pode não ter havido.
+// 26/12 (Deyse): nível de reservatório só é cobrado a partir do plantão de 26/12/2026; os dias anteriores não serão cobrados nem atualizados
+const PEND_NIVEL_INI = "2026-12-26";
 const PEND_CHECK_INI = "2026-12-26T19:00", PEND_VAZAO_SD = "2026-12-22";
 const PEND_MACROS = { sd: [["SD – Leitura Coelba", "Coelba"], ["SD – Macro entrada da ETA", "macro de entrada"], ["SD – Macro saída da ETA", "macro de saída"], ["SD – Vazão macro entrada", "vazão de entrada", PEND_VAZAO_SD], ["SD – Vazão macro saída", "vazão de saída", PEND_VAZAO_SD]],
   mozondo: [["Macro saída da ETA", "macro da saída"], ["Macro Buriti Cortado", "macro de Buriti Cortado"]], angico: [["ANG – Saída da ETA", "macro da saída"]] };
@@ -2346,7 +2348,7 @@ async function pendCalcular(k) {
   for (let dia = hoje; dia >= ini; dia = pendMais(dia, -1)) {
     const turnos = k === "angico" ? ["dia"] : ["dia", "noite"], quemTodos = [...new Set(turnos.map(t => pendQuem(k, dia, t)).filter(Boolean))].join(" / ");
     turnos.forEach(t => { const itens = [], hs = []; for (let x = cfg.inicio; x <= cfg.fim; x += 2) { if (k === "angico" || (t === "dia" ? x >= 8 && x <= 18 : x >= 20)) hs.push(dia + "T" + String(x).padStart(2, "0")); else if (t === "noite" && x <= 6) hs.push(pendMais(dia, 1) + "T" + String(x).padStart(2, "0")); }
-      hs.sort(); const f = hs.filter(x => x + ":30" <= agora && !cfg.reservatorios.every(r => temN.has(r + "|" + x)));
+      hs.sort(); const f = dia < PEND_NIVEL_INI ? [] : hs.filter(x => x + ":30" <= agora && !cfg.reservatorios.every(r => temN.has(r + "|" + x)));
       const entra = dia + (k === "angico" ? "T05:00" : t === "dia" ? "T07:00" : "T19:00");
       if (entra >= PEND_CHECK_INI && entra.slice(0, 13) + ":45" <= agora && !h.some(d => { if (d.titulo !== "recebimento de plantão" || !d.hora) return false; const z = (Date.parse(d.hora.slice(0, 16) + ":00Z") - Date.parse(entra + ":00Z")) / 36e5; return z >= -1.5 && z < 10.5; })) itens.push({ n: "Receber plantão", d: "checklist de chegada", tela: "plantao_" + k });
       if (t === "dia" && dia + "T07:45" <= agora) {
@@ -12733,13 +12735,13 @@ function nivelDiaMuda(chave, passo) {
   const e = document.getElementById("nh_data"), d = new Date((e.value || hojeISO()) + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + passo);
   const n = d.toISOString().slice(0, 10); if (n > hojeISO()) return; e.value = n; carregarNiveis(chave);
 }
-function nivelDiaSvg(horas, topo, n, chave) {
+function nivelDiaSvg(horas, topo, n, semCobranca) {
   const W = 344, H = 188, L = 6, R = 6, T = 22, B = 24, s = (W - L - R) / horas.length, bw = Math.min(20, s - 5), base = H - B, alt = v => Math.max(v > 0 ? 3 : 0, v / topo * (base - T));
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="Nível por horário: ${horas.map(h => h.h + "h " + (h.v === null ? (h.futuro ? "ainda não chegou" : "sem lançamento") : fmtLeit(h.v))).join(", ")}">
     <line x1="${L}" x2="${W - R}" y1="${base}" y2="${base}" stroke="#B8C4D1"/>
     ${horas.map((h, i) => { const x = L + s * i + (s - bw) / 2, c = L + s * i + s / 2, a = h.v === null ? 0 : alt(h.v), y = base - a, r = Math.min(4, a);
       return (h.v !== null ? (a ? `<path d="M${x} ${base}V${y + r}q0 ${-r} ${r} ${-r}h${bw - 2 * r}q${r} 0 ${r} ${r}V${base}z" fill="#0C6BC4"/>` : `<rect x="${x}" y="${base - 2}" width="${bw}" height="2" fill="#0C6BC4"/>`) + `<text x="${c}" y="${y - 5}" text-anchor="middle" font-size="11" font-weight="700" fill="#14263A">${fmtLeit(h.v)}</text>`
-        : h.futuro ? "" : `<rect x="${x}" y="${base - 34}" width="${bw}" height="33" rx="4" fill="none" stroke="#A8480A" stroke-dasharray="3 3"/><text x="${c}" y="${base - 13}" text-anchor="middle" font-size="12" font-weight="700" fill="#A8480A">?</text>`)
+        : h.futuro || semCobranca ? "" : `<rect x="${x}" y="${base - 34}" width="${bw}" height="33" rx="4" fill="none" stroke="#A8480A" stroke-dasharray="3 3"/><text x="${c}" y="${base - 13}" text-anchor="middle" font-size="12" font-weight="700" fill="#A8480A">?</text>`)
         + `<text x="${c}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#52657A">${h.h}h</text><rect x="${L + s * i}" y="0" width="${s}" height="${H}" fill="transparent" style="cursor:pointer" data-n="${n}" data-x="${h.h}h: ${h.v === null ? (h.futuro ? "ainda não chegou o horário" : "sem lançamento") : fmtLeit(h.v) + " mca · " + sspEsc(h.op) + " · digitado " + sspEsc(h.selo)}" onclick="nivelPonto(this)" onmouseenter="nivelPonto(this)"/>`; }).join("")}</svg>`;
 }
 function nivelDiaHtml(chave, data, valores, topos) {
@@ -12747,11 +12749,11 @@ function nivelDiaHtml(chave, data, valores, topos) {
   return cfg.reservatorios.map((r, n) => {
     const horas = []; for (let h = cfg.inicio; h <= cfg.fim; h += 2) { const z = valores[String(h).padStart(2, "0") + ":00|" + r], v = z ? Number(String(z.valor).replace(",", ".")) : NaN;
       horas.push({ h, v: z && String(z.valor).trim() !== "" && !isNaN(v) ? v : null, op: z ? sspNome(z.operador) : "", selo: z ? seloDigitacao(z.quando, z.dig) : "", futuro: hoje && new Date(data + "T" + String(h).padStart(2, "0") + ":00:00-03:00").getTime() > Date.now() }); }
-    const l = horas.filter(h => h.v !== null), falta = horas.filter(h => h.v === null && !h.futuro), tarde = l.filter(h => h.selo.includes("⚠️")).length;
+    const l = horas.filter(h => h.v !== null), falta = data < PEND_NIVEL_INI ? [] : horas.filter(h => h.v === null && !h.futuro), tarde = l.filter(h => h.selo.includes("⚠️")).length;
     const max = l.length ? l.reduce((a, b) => b.v > a.v ? b : a) : null, min = l.length ? l.reduce((a, b) => b.v < a.v ? b : a) : null, ops = [...new Set(l.map(h => h.op))].join(", ");
     return `<div class="card" style="margin-top:12px"><b style="font-size:17px">${cfg.reservatorios.length > 1 ? "Reservatório " + (n + 1) + " – " : ""}${sspEsc(r)}</b>
       ${l.length ? `<div style="margin:4px 0;font-size:15px">Maior <b>${fmtLeit(max.v)}</b> às ${max.h}h · Menor <b>${fmtLeit(min.v)}</b> às ${min.h}h</div>` : `<div style="margin:4px 0;font-weight:700;color:#A8480A">Nenhum nível lançado neste dia</div>`}
-      <div id="ng_t${n}" style="min-height:22px;font-size:14px;color:#14263A">Toque em um horário para ver quem lançou</div>${nivelDiaSvg(horas, topos[r] || 1, n, chave)}
+      <div id="ng_t${n}" style="min-height:22px;font-size:14px;color:#14263A">Toque em um horário para ver quem lançou</div>${nivelDiaSvg(horas, topos[r] || 1, n, data < PEND_NIVEL_INI)}
       ${l.length && falta.length ? `<div style="font-size:15px;color:#A8480A"><b>Falta:</b> ${falta.map(h => h.h + "h").join(", ")}</div>` : ""}
       ${l.length ? `<div class="nota">Lançado por ${sspEsc(ops)}${tarde ? ` · ${tarde} de ${l.length} digitado(s) fora do horário` : ""}</div>` : ""}</div>`; }).join("");
 }
@@ -13270,7 +13272,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "26/12 17h00";
+const VERSAO_PAINEL = "26/12 17h10";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
