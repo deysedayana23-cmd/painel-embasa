@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 26/12 15h30</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 26/12 16h30</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -215,7 +215,7 @@ const TELAS = {
     <select id="qm_local" class="campo">${opcoesEtaPessoa(true)}</select>
     <select id="qm_tipo" class="campo"><option>Retirada</option><option>Recebimento</option></select>
     <div class="nota">Retirada tira do estoque da ETA. Recebimento soma ao estoque.</div>
-    <select id="qm_produto" class="campo" onchange="atualizarUnidadesQuimico()"><option value="">Produto…</option>${PRODUTOS_QUIMICO.map(p => `<option>${p}</option>`).join("")}</select>
+    <select id="qm_produto" class="campo" onchange="atualizarUnidadesQuimico()"><option value="">Produto…</option>${produtosTela().map(p => `<option>${p}</option>`).join("")}</select>
     <input id="qm_qtd" class="campo" placeholder="Quantidade">
     <select id="qm_un" class="campo"><option value="">Escolha o produto primeiro</option></select>
     <div class="nota"><b>Quando foi a retirada ou o recebimento</b> (o dia e a hora em que usou ou recebeu o produto, não a hora de agora):</div>
@@ -1840,10 +1840,10 @@ const QUIM_SEM_USO = { "ETA Angico": ["Flúor"] }; // não cobra nem pede enquan
 async function quim3Dados() {
   const r = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "Quimicos" });
   if (r.erro) throw new Error(r.erro);
-  const fim = new Date(hojeISO() + "T07:00:00-03:00").getTime(), ini = fim - 864e5, l = r.dados.slice(1).map(linhaQuimico).filter(x => ETAS_QUIMICO.includes(x[2]) && PRODUTOS_QUIMICO.includes(x[4]));
+  const fim = new Date(hojeISO() + "T07:00:00-03:00").getTime(), ini = fim - 864e5, l = r.dados.slice(1).map(linhaQuimico).filter(x => ETAS_QUIMICO.includes(x[2]) && produtosTela().includes(x[4]));
   const q = x => (parseFloat(x[5]) || 0) * (x[6] === "Gramas" ? 0.001 : 1), sai = x => x[3] === "Retirada" || x[3] === "Consumo", arr = n => Math.round(n * 100) / 100, t = v => { const d = new Date(v); return isNaN(d) ? 0 : d.getTime(); };
   return ["ETA São Desidério", "ETA Mozondó", "ETA Angico"].map(eta => { const faltou = [], quem = new Set();
-    const itens = PRODUTOS_QUIMICO.map(p => { const m = l.filter(x => x[2] === eta && x[4] === p); let ant = 0, rec = 0, cons = 0, sem = 0, primeiro = Infinity, ok = false;
+    const itens = produtosTela().map(p => { const m = l.filter(x => x[2] === eta && x[4] === p); let ant = 0, rec = 0, cons = 0, sem = 0, primeiro = Infinity, ok = false;
       m.forEach(x => { const quando = t(x[7] || x[0]), n = q(x); primeiro = Math.min(primeiro, quando || Infinity);
         if (quando < ini) ant += sai(x) ? -n : n; else if (sai(x)) cons += n; else rec += n;
         if (sai(x) && quando >= fim - 7 * 864e5) sem += n;
@@ -2154,7 +2154,7 @@ function telaAgua(t, k) {
   const A = AGUA[t]; setTimeout(() => aguaCarregar(t, k), 0);
   return `<h2>${A.nome} – ${FILTROS_ETA[k].nome}</h2><div class="nota">Informe ${t === "bruta" ? "o menor valor, o maior valor e a média do dia" : "a média do dia"}. Se preferir, digite as medições e o painel calcula.</div><div id="br_falta"></div>
     <div class="nota">Dia</div><input type="date" id="br_dia" class="campo" value="${hojeISO()}" max="${hojeISO()}" onchange="aguaMostrar('${t}')"><div id="br_ja" class="nota"></div>
-    ${A.par.map(([c, n]) => `<div class="card" style="margin-bottom:10px"><b style="font-size:17px">${n}</b>
+    ${aguaPar(t).map(([c, n]) => `<div class="card" style="margin-bottom:10px"><b style="font-size:17px">${n}</b>
       <select id="br_${c}_nao" class="campo" onchange="aguaNao('${c}')"><option value="">Foi medido</option>${AGUA_NAO.map(m => `<option value="${m}">Não foi feito: ${m.toLowerCase()}</option>`).join("")}</select>
       <div id="br_${c}_v"><input id="br_${c}_lista" class="campo" placeholder="Medições do dia, separadas por espaço (opcional)" oninput="aguaCalc('${t}','${c}')">
       <div style="display:grid;grid-template-columns:repeat(${A.campos.length},minmax(0,1fr));gap:8px">${A.campos.map(([f, r]) => `<label style="font-size:14px">${r}<input id="br_${c}_${f}" class="campo" inputmode="decimal"></label>`).join("")}</div></div></div>`).join("")}
@@ -2181,14 +2181,15 @@ function aguaMostrar(t) {
   const e = document.getElementById("br_dia"); if (!e || !window.aguaD) return; const d = window.aguaD[e.value], A = AGUA[t];
   document.getElementById("br_ja").innerHTML = d ? "<b>Este dia já foi informado por " + sspEsc(sspNome(d.quem)) + ".</b> Se salvar de novo, vale o novo." : "";
   if (!d && window.aguaLimpo) return; // não apaga o que a pessoa começou a digitar
-  A.par.forEach(([c]) => { const x = d ? d.p[c] || {} : {}, s = (f, v) => { document.getElementById("br_" + c + "_" + f).value = v; };
+  aguaPar(t).forEach(([c]) => { const x = d ? d.p[c] || {} : {}, s = (f, v) => { document.getElementById("br_" + c + "_" + f).value = v; };
     s("lista", ""); if (d) s("nao", x.nao || ""); A.campos.forEach(([f]) => s(f, x[f] === undefined ? "" : String(x[f]).replace(".", ","))); aguaNao(c); });
   document.getElementById("br_obs").value = d ? d.obs || "" : ""; window.aguaLimpo = !d;
 }
 async function aguaSalvar(t, k, btn) {
   const v = id => String(document.getElementById(id).value || "").trim(), p = {}, dia = v("br_dia"), A = AGUA[t];
   if (!dia || dia > hojeISO()) { alert("Confira o dia."); return; }
-  for (const [c, n] of A.par) {
+  const jaD = (window.aguaD || {})[dia]; if (SEM_FLUOR && jaD && jaD.p && jaD.p.flu) p.flu = jaD.p.flu; // mantém o fluoreto já salvo
+  for (const [c, n] of aguaPar(t)) {
     if (v("br_" + c + "_nao")) { p[c] = { nao: v("br_" + c + "_nao") }; if (/^Outro/.test(p[c].nao) && !v("br_obs")) { alert("Escreva na observação por que não mediu: " + n + "."); return; } continue; }
     const o = {}; for (const [f, r] of A.campos) { o[f] = numLeitura(v("br_" + c + "_" + f)); if (isNaN(o[f]) || o[f] < 0) { alert(n + ": preencha " + r.toLowerCase() + " só com números, ou escolha o motivo de não ter feito."); return; } }
     if (t === "bruta" && (o.min > o.max || o.med < o.min || o.med > o.max)) { alert(n + ": confira os valores. A média precisa ficar entre o menor e o maior."); return; }
@@ -2254,13 +2255,14 @@ function relImprimir(nome, mes) {
 }
 async function abrirDez(k) {
   const app = document.getElementById("app"); app.innerHTML = `<button class="voltar" onclick="renderAtual()">← Voltar</button><h2>Estoque de 1 a 21/12 – ${FILTROS_ETA[k].nome}</h2><div id="dz_box">Carregando...</div>`; window.scrollTo(0, 0);
-  try { const e = await estoqueMes(k, "2026-12"); window.dezAb = {}; e.itens.forEach(i => { window.dezAb[i.p] = i.abertura; });
-    document.getElementById("dz_box").innerHTML = `<div class="nota">Copie da folha da ETA. Isto serve só para o relatório: <b>não muda o saldo do painel</b>. Não lance esses dias em "Alimentar o sistema".</div>${PRODUTOS_QUIMICO.map((p, n) => { const x = e.dez ? e.dez.p[p] : {}, z = c => x[c] === undefined ? "" : String(x[c]).replace(".", ","); return `<div class="card" style="margin-bottom:10px"><b>${p} (${p === "Flúor" ? "litros" : "kg"})</b>${[["ini", "Estoque em 1º/12"], ["rec", "Recebido de 1 a 21/12"], ["cons", "Consumo de 1 a 21/12"]].map(([c, t]) => `<label style="display:block;font-size:14px">${t}<input id="dz_${n}_${c}" class="campo" inputmode="decimal" value="${z(c)}"></label>`).join("")}<div class="nota">Saldo no painel em 21/12: ${fmtLeit(window.dezAb[p])}</div></div>`; }).join("")}<button class="acao" onclick="salvarDez('${k}', this)">Salvar</button>`;
+  try { const e = await estoqueMes(k, "2026-12"); window.dezAb = {}; window.dezAnt = e.dez ? e.dez.p : {}; e.itens.forEach(i => { window.dezAb[i.p] = i.abertura; });
+    document.getElementById("dz_box").innerHTML = `<div class="nota">Copie da folha da ETA. Isto serve só para o relatório: <b>não muda o saldo do painel</b>. Não lance esses dias em "Alimentar o sistema".</div>${produtosTela().map((p, n) => { const x = e.dez ? e.dez.p[p] : {}, z = c => x[c] === undefined ? "" : String(x[c]).replace(".", ","); return `<div class="card" style="margin-bottom:10px"><b>${p} (${p === "Flúor" ? "litros" : "kg"})</b>${[["ini", "Estoque em 1º/12"], ["rec", "Recebido de 1 a 21/12"], ["cons", "Consumo de 1 a 21/12"]].map(([c, t]) => `<label style="display:block;font-size:14px">${t}<input id="dz_${n}_${c}" class="campo" inputmode="decimal" value="${z(c)}"></label>`).join("")}<div class="nota">Saldo no painel em 21/12: ${fmtLeit(window.dezAb[p])}</div></div>`; }).join("")}<button class="acao" onclick="salvarDez('${k}', this)">Salvar</button>`;
   } catch (x) { document.getElementById("dz_box").textContent = "Não consegui carregar. Verifique a internet."; }
 }
 async function salvarDez(k, btn) {
   const p = {}, dif = [];
-  for (const [n, nome] of PRODUTOS_QUIMICO.entries()) { const o = {}; for (const c of ["ini", "rec", "cons"]) { o[c] = numLeitura(document.getElementById("dz_" + n + "_" + c).value); if (isNaN(o[c]) || o[c] < 0) { alert(nome + ": preencha os 3 campos só com números. Se não houve, coloque 0."); return; } }
+  if (SEM_FLUOR && (window.dezAnt || {})["Flúor"]) p["Flúor"] = window.dezAnt["Flúor"]; // não perde o que já estava salvo
+  for (const [n, nome] of produtosTela().entries()) { const o = {}; for (const c of ["ini", "rec", "cons"]) { o[c] = numLeitura(document.getElementById("dz_" + n + "_" + c).value); if (isNaN(o[c]) || o[c] < 0) { alert(nome + ": preencha os 3 campos só com números. Se não houve, coloque 0."); return; } }
     const s = Math.round((o.ini + o.rec - o.cons) * 100) / 100; if (Math.abs(s - window.dezAb[nome]) > 0.01) dif.push(nome + ": pela folha sobra " + fmtLeit(s) + ", mas o painel tem " + fmtLeit(window.dezAb[nome])); p[nome] = o; }
   if (dif.length && !confirm("Os valores não fecham com o saldo de 21/12:\n" + dif.join("\n") + "\n\nSalvar mesmo assim?")) return;
   sspTravar(btn); try { await gravarFormulario("estoque dezembro/2026", { eta: k, p, dif }); alert("Salvo para o relatório de dezembro."); renderAtual(); return; } catch (e) { alert("Não consegui salvar. Verifique a internet."); } sspDestravar(btn);
@@ -2285,9 +2287,10 @@ async function jupCarregar(k) {
 // Aba Historico, "foto de papel": {eta, tipo, dia, fotos:[links]}. Várias fotos por dia; todas ficam guardadas.
 const PAPEIS = { sisagua: "Papel do Siságua", turb: "Papel da coleta dos filtros", bact: "Papel do bacteriológico" };
 // Quem manda foto para o escritório de São Desidério digitar. Mozondó está sem computador (21/12). O bacteriológico não é diário: não cobra dia faltando
-const PAPEL_LOCAL = { angico: ["ETA Angico", ["sisagua", "turb"]], mozondo: ["ETA Mozondó", ["sisagua", "turb", "bact"]], catolandia: ["Catolândia", ["bact"]], baianopolis: ["Baianópolis", ["bact"]] };
+// 26/12 (Deyse): São Desidério também manda a foto do Siságua, até a equipe ter a VPN
+const PAPEL_LOCAL = { sd: ["ETA São Desidério", ["sisagua"]], angico: ["ETA Angico", ["sisagua", "turb"]], mozondo: ["ETA Mozondó", ["sisagua", "turb", "bact"]], catolandia: ["Catolândia", ["bact"]], baianopolis: ["Baianópolis", ["bact"]] };
 // horários certos das coletas, mostrados na tela da foto
-const PAPEL_HORAS = { angico: { sisagua: "de 2 em 2 horas: 5h, 7h, 9h, 11h, 13h, 15h e 17h", turb: "de 4 em 4 horas: 5h, 9h, 13h e 17h" }, mozondo: { sisagua: "de 2 em 2 horas, da 0h às 22h", turb: "de 4 em 4 horas, nos 3 filtros: 0h, 4h, 8h, 12h, 16h e 20h" } };
+const PAPEL_HORAS = { sd: { sisagua: "de 2 em 2 horas, da 0h às 22h" }, angico: { sisagua: "de 2 em 2 horas: 5h, 7h, 9h, 11h, 13h, 15h e 17h", turb: "de 4 em 4 horas: 5h, 9h, 13h e 17h" }, mozondo: { sisagua: "de 2 em 2 horas, da 0h às 22h", turb: "de 4 em 4 horas, nos 3 filtros: 0h, 4h, 8h, 12h, 16h e 20h" } };
 const papelMenu = k => ((PAPEL_LOCAL[k] || [])[1] || []).map(t => ({ nome: "Foto: " + PAPEIS[t].toLowerCase().replace("siságua", "Siságua"), dica: t === "bact" ? "A cada resultado" : "Do dia 1 ao 31", tela: "papel_" + t + "_" + k }));
 function telaPapel(tipo, k) {
   setTimeout(() => papelCarregar(tipo, k), 0); const [a, m] = hojeISO().split("-").map(Number), l = Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(a, m - 1 - i, 1))).filter(d => d >= Date.UTC(2026, 11, 1));
@@ -3635,6 +3638,9 @@ function linhaQuimico(l) { return ETAS_QUIMICO.includes(String(l[0] || "").trim(
 // Número digitado com vírgula ou ponto vira número de verdade (a planilha em português transformava "4.5" em data)
 function numOuTexto(v) { const t = String(v == null ? "" : v).trim().replace(",", "."); return t !== "" && !isNaN(t) ? Number(t) : v; }
 const PRODUTOS_QUIMICO = ["Dicloro", "Sulfato", "Flúor"];
+// 26/12 (Deyse): flúor escondido por enquanto nas telas, na cobrança e no texto diário. O que já foi lançado continua no relatório do mês. Para voltar: SEM_FLUOR = false
+const SEM_FLUOR = true;
+const produtosTela = () => PRODUTOS_QUIMICO.filter(p => !(SEM_FLUOR && p === "Flúor")), aguaPar = t => AGUA[t].par.filter(([c]) => !(SEM_FLUOR && c === "flu"));
 
 // Flúor é medido em litros; dicloro e sulfato em quilos ou gramas
 function atualizarUnidadesQuimico() {
@@ -3653,7 +3659,7 @@ async function mostrarEstoqueQuimico() {
     const res = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "Quimicos" });
     if (res.erro) { box.textContent = res.erro; return; }
     const l = res.dados.slice(1).map(linhaQuimico).filter(x => x[2] === local); // data_hora, usuario, local, tipo, produto, quantidade, unidade, data_movimento, observacao
-    box.innerHTML = PRODUTOS_QUIMICO.map(p => {
+    box.innerHTML = produtosTela().map(p => {
       const m = l.filter(x => x[4] === p); let saldo = 0, ult = null; // saldo em quilos (gramas convertidas) ou litros
       m.forEach(x => { const q = (parseFloat(x[5]) || 0) * (x[6] === "Gramas" ? 0.001 : 1), sai = x[3] === "Retirada" || x[3] === "Consumo", t = new Date(x[7] || x[0]).getTime() || 0; saldo += sai ? -q : q; if (!ult || t >= ult.t) ult = { t, q, sai, abre: QUIM_ABERTURA.test(x[8] || ""), quem: x[1] }; });
       const un = p === "Flúor" ? "litros" : "kg";
@@ -12641,13 +12647,40 @@ async function carregarMacrosHist(chave, data) {
 function hojeISO() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
 }
+// 26/12 (Deyse): histórico de níveis em gráfico do dia. Uma coluna por horário; horário sem lançamento fica tracejado, sem inventar nível.
+function nivelDiaMuda(chave, passo) {
+  const e = document.getElementById("nh_data"), d = new Date((e.value || hojeISO()) + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + passo);
+  const n = d.toISOString().slice(0, 10); if (n > hojeISO()) return; e.value = n; carregarNiveis(chave);
+}
+function nivelDiaSvg(horas, topo, n, chave) {
+  const W = 344, H = 188, L = 6, R = 6, T = 22, B = 24, s = (W - L - R) / horas.length, bw = Math.min(20, s - 5), base = H - B, alt = v => Math.max(v > 0 ? 3 : 0, v / topo * (base - T));
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="Nível por horário: ${horas.map(h => h.h + "h " + (h.v === null ? (h.futuro ? "ainda não chegou" : "sem lançamento") : fmtLeit(h.v))).join(", ")}">
+    <line x1="${L}" x2="${W - R}" y1="${base}" y2="${base}" stroke="#B8C4D1"/>
+    ${horas.map((h, i) => { const x = L + s * i + (s - bw) / 2, c = L + s * i + s / 2, a = h.v === null ? 0 : alt(h.v), y = base - a, r = Math.min(4, a);
+      return (h.v !== null ? (a ? `<path d="M${x} ${base}V${y + r}q0 ${-r} ${r} ${-r}h${bw - 2 * r}q${r} 0 ${r} ${r}V${base}z" fill="#0C6BC4"/>` : `<rect x="${x}" y="${base - 2}" width="${bw}" height="2" fill="#0C6BC4"/>`) + `<text x="${c}" y="${y - 5}" text-anchor="middle" font-size="11" font-weight="700" fill="#14263A">${fmtLeit(h.v)}</text>`
+        : h.futuro ? "" : `<rect x="${x}" y="${base - 34}" width="${bw}" height="33" rx="4" fill="none" stroke="#A8480A" stroke-dasharray="3 3"/><text x="${c}" y="${base - 13}" text-anchor="middle" font-size="12" font-weight="700" fill="#A8480A">?</text>`)
+        + `<text x="${c}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#52657A">${h.h}h</text><rect x="${L + s * i}" y="0" width="${s}" height="${H}" fill="transparent" style="cursor:pointer" data-n="${n}" data-x="${h.h}h: ${h.v === null ? (h.futuro ? "ainda não chegou o horário" : "sem lançamento") : fmtLeit(h.v) + " mca · " + sspEsc(h.op) + " · digitado " + sspEsc(h.selo)}" onclick="nivelPonto(this)" onmouseenter="nivelPonto(this)"/>`; }).join("")}</svg>`;
+}
+function nivelDiaHtml(chave, data, valores, topos) {
+  const cfg = NIVEL_HIST[chave], hoje = data === hojeISO();
+  return cfg.reservatorios.map((r, n) => {
+    const horas = []; for (let h = cfg.inicio; h <= cfg.fim; h += 2) { const z = valores[String(h).padStart(2, "0") + ":00|" + r], v = z ? Number(String(z.valor).replace(",", ".")) : NaN;
+      horas.push({ h, v: z && String(z.valor).trim() !== "" && !isNaN(v) ? v : null, op: z ? sspNome(z.operador) : "", selo: z ? seloDigitacao(z.quando, z.dig) : "", futuro: hoje && new Date(data + "T" + String(h).padStart(2, "0") + ":00:00-03:00").getTime() > Date.now() }); }
+    const l = horas.filter(h => h.v !== null), falta = horas.filter(h => h.v === null && !h.futuro), tarde = l.filter(h => h.selo.includes("⚠️")).length;
+    const max = l.length ? l.reduce((a, b) => b.v > a.v ? b : a) : null, min = l.length ? l.reduce((a, b) => b.v < a.v ? b : a) : null, ops = [...new Set(l.map(h => h.op))].join(", ");
+    return `<div class="card" style="margin-top:12px"><b style="font-size:17px">${cfg.reservatorios.length > 1 ? "Reservatório " + (n + 1) + " – " : ""}${sspEsc(r)}</b>
+      ${l.length ? `<div style="margin:4px 0;font-size:15px">Maior <b>${fmtLeit(max.v)}</b> às ${max.h}h · Menor <b>${fmtLeit(min.v)}</b> às ${min.h}h</div>` : `<div style="margin:4px 0;font-weight:700;color:#A8480A">Nenhum nível lançado neste dia</div>`}
+      <div id="ng_t${n}" style="min-height:22px;font-size:14px;color:#14263A">Toque em um horário para ver quem lançou</div>${nivelDiaSvg(horas, topos[r] || 1, n, chave)}
+      ${l.length && falta.length ? `<div style="font-size:15px;color:#A8480A"><b>Falta:</b> ${falta.map(h => h.h + "h").join(", ")}</div>` : ""}
+      ${l.length ? `<div class="nota">Lançado por ${sspEsc(ops)}${tarde ? ` · ${tarde} de ${l.length} digitado(s) fora do horário` : ""}</div>` : ""}</div>`; }).join("");
+}
 function telaNivelHist(chave) {
   return `<h2>Histórico de níveis e macros – ${NIVEL_HIST[chave].titulo}</h2>
-    <input type="date" id="nh_data" class="campo" value="${hojeISO()}" onchange="carregarNiveis('${chave}')">
+    <div style="display:grid;grid-template-columns:56px 1fr 56px;gap:8px;align-items:center"><button class="acao" style="margin:0;padding:12px 0" aria-label="Dia anterior" onclick="nivelDiaMuda('${chave}',-1)">◀</button><input type="date" id="nh_data" class="campo" style="margin:0" value="${hojeISO()}" max="${hojeISO()}" onchange="carregarNiveis('${chave}')"><button class="acao" style="margin:0;padding:12px 0" aria-label="Dia seguinte" onclick="nivelDiaMuda('${chave}',1)">▶</button></div>
+    <h3>Níveis dos reservatórios (mca)</h3>
+    <div id="nh_lista">Carregando...</div>
     <h3>Macros (leitura e consumo das últimas 24 horas)</h3>
-    <div id="nh_macros">Carregando...</div>
-    <h3>Níveis dos reservatórios</h3>
-    <div id="nh_lista">Carregando...</div>`;
+    <div id="nh_macros">Carregando...</div>`;
 }
 async function carregarNiveis(chave) {
   const cfg = NIVEL_HIST[chave];
@@ -12661,9 +12694,10 @@ async function carregarNiveis(chave) {
   try {
     const res = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "Niveis" });
     if (res.erro) { box.textContent = res.erro; return; }
-    const valores = {};
+    const valores = {}, topos = {};
     res.dados.forEach((l, i) => {
       if (i === 0) return;
+      const nv = Number(String(l[4]).replace(",", ".")); if (!isNaN(nv)) topos[l[2]] = Math.max(topos[l[2]] || 0, nv); // mesma escala em todos os dias
       // colunas: data_hora, usuario, reservatorio, hora, nivel_mca (a hora sai da data_hora)
       if (!cfg.reservatorios.includes(l[2])) return;
       const quando = new Date(l[0]);
@@ -12682,7 +12716,7 @@ async function carregarNiveis(chave) {
           `<td>${minha ? `<button class="acao" style="margin:0;padding:4px 8px" onclick="editarNivel('${chave}', ${v.linha}, '${v.valor}')">Editar</button>` : ""}</td></tr>`;
       });
     }
-    box.innerHTML = html + "</table>";
+    box.innerHTML = nivelDiaHtml(chave, data, valores, topos) + `<details style="margin-top:12px"><summary style="font-size:16px;padding:8px 0">Ver a lista ou corrigir um nível</summary>${html}</table></details>`;
   } catch (e) { box.textContent = "Não consegui carregar. Verifique a internet."; }
 }
 async function editarNivel(chave, linha, atual) {
@@ -13155,7 +13189,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "26/12 15h30";
+const VERSAO_PAINEL = "26/12 16h30";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
