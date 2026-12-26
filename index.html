@@ -72,6 +72,7 @@
   .hDet { padding: 0 12px 12px; }
   .hHoras { font-size: 13px; }
   .hHoras th, .hHoras td { padding: 7px 3px; }
+  @media (min-width: 800px) { #app svg { max-width: 640px; } .hTab { max-width: 760px; } }
 </style>
 </head>
 <body>
@@ -79,7 +80,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="atualizarAgora()" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 26/12 19h40</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 26/12 20h00</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -1718,6 +1719,7 @@ async function leit7Dados() {
   r.dados.slice(1).forEach(l => { const q = new Date(l[0]), v = parseFloat(l[3]);
     if (!chaves.includes(l[2]) || isNaN(v) || isNaN(q)) return;
     const d = f.format(q); dias[d] = dias[d] || {}; dias[d][l[2]] = v; dias[d].quem = l[1]; dias[d].dig = l[5]; dias[d].quando = l[0]; });
+  window.leitTodas = r.dados.slice(1); LEIT7_SD.filter(c => c[4] === "leitura").forEach(c => { const m = histMedidor(window.leitTodas, c[1]); Object.keys(m).forEach(d => { if (m[d].conf && dias[d]) delete dias[d][c[1]]; }); }); // número errado não serve de "anterior"
   return dias;
 }
 // valor anterior mais recente da mesma leitura, antes daquele dia
@@ -1760,7 +1762,7 @@ async function leit7Salvar(btn) {
     const bruto = document.getElementById("l7_" + c[0]).value; if (dia < hojeISO() && !bruto.trim()) continue; // dia passado: só o que foi anotado
     const x = leituraMacro(bruto), a = leit7Anterior(window.leit7D, dia, c[1]);
     if (isNaN(x) || x < 0) { alert("Preencha só com números: " + c[2] + "."); return; }
-    if (c[4] === "leitura" && a && x < a.v && !confirm(c[2] + ": " + fmtLeit(x) + " é menor que a anterior (" + fmtLeit(a.v) + "). Está certo?")) return;
+    if (c[4] === "leitura" && !leituraConfirma(c[2], c[3], c[1], dia, x)) return;
     linhas.push([dia + "T07:00:00", window.credenciais.usuario, c[1], x, c[4] === "leitura" && a ? Math.round((x - a.v) * 100) / 100 : "", new Date().toISOString()]);
   }
   if (!linhas.length) { alert("Preencha pelo menos uma leitura."); return; }
@@ -1790,7 +1792,7 @@ const NIVEL_TELAS = { sd: ["nivelSD", "nivelHistSD"], angico: ["nivelAngico", "n
 function menuRotinaEta(itens) {
   if (window.MODO_GERENTE && !emPrevia()) {
     const etas = ["sd", "mozondo", "angico"], curto = k => FILTROS_ETA[k].nome.replace("ETA ", "");
-    return [{ nome: "Pendências das ETAs", sub: etas.map(k => ({ nome: curto(k), tela: "pend_" + k })) }, { nome: "Históricos das ETAs", etas, sub: histAbas("sd", true) }, ...itens].map(i => i.nome === "Outros" && i.sub ? Object.assign({}, i, { sub: [{ nome: "Observações da equipe", tela: "obsEquipe" }, { nome: "Produto químico – texto das 3 ETAs", tela: "quim3" }, { nome: "Pontos de coleta da rede", tela: "pontosColeta" }, { nome: "Cloro do dia na rede", sub: Object.keys(CLORO_LOC).map(k => ({ nome: CLORO_LOC[k][0], tela: "cloro_" + k })) }, { nome: "Fotos do bacteriológico", sub: ["mozondo", "sd", "catolandia", "baianopolis"].map(k => ({ nome: PAPEL_LOCAL[k][0].replace("ETA ", ""), tela: "papel_bact_" + k })) }, { nome: "Descargas – Angico", tela: "descarga" }, { nome: "Limpeza e vistoria das unidades", tela: "limpezas" }, { nome: "Visitas fora da ETA", tela: "visitaEta" }, { nome: "Manutenção e reforma das ETAs", tela: "manutEta" }, { nome: "Pedidos de formulários", tela: "formularios" }, { nome: "Moto da ETA São Desidério", tela: "usoMoto" }, ...i.sub] }) : i);
+    return [{ nome: "Pendências das ETAs", sub: etas.map(k => ({ nome: curto(k), tela: "pend_" + k })) }, { nome: "Históricos das ETAs", etas, sub: histAbas("sd", true) }, ...itens].map(i => i.nome === "Outros" && i.sub ? Object.assign({}, i, { sub: [{ nome: "Avisos à equipe", tela: "avisosEquipe" }, { nome: "Observações da equipe", tela: "obsEquipe" }, { nome: "Produto químico – texto das 3 ETAs", tela: "quim3" }, { nome: "Pontos de coleta da rede", tela: "pontosColeta" }, { nome: "Cloro do dia na rede", sub: Object.keys(CLORO_LOC).map(k => ({ nome: CLORO_LOC[k][0], tela: "cloro_" + k })) }, { nome: "Fotos do bacteriológico", sub: ["mozondo", "sd", "catolandia", "baianopolis"].map(k => ({ nome: PAPEL_LOCAL[k][0].replace("ETA ", ""), tela: "papel_bact_" + k })) }, { nome: "Descargas – Angico", tela: "descarga" }, { nome: "Limpeza e vistoria das unidades", tela: "limpezas" }, { nome: "Visitas fora da ETA", tela: "visitaEta" }, { nome: "Manutenção e reforma das ETAs", tela: "manutEta" }, { nome: "Pedidos de formulários", tela: "formularios" }, { nome: "Moto da ETA São Desidério", tela: "usoMoto" }, ...i.sub] }) : i);
   }
   if (ehEscritorioForm()) return [{ nome: "Pedidos de formulários", tela: "formularios" }, ...itens];
   const k = Object.keys(ETAS_OPERADORES).find(e => ETAS_OPERADORES[e].nomes.some(n => identidadeAtual().includes(n)));
@@ -2309,8 +2311,8 @@ async function relCompletoHtml(k, mes) {
   const [d, niv, leit, qn, qv, hist] = await Promise.all([relMesDados(k, mes), ler("Niveis"), ler("Leituras"), ler("Quimicos"), ler(QUIM_ANTIGO).catch(() => []), lerHist(["anormalidade do plantão", "recebimento de plantão", "coleta bacteriológica", "coleta retirada", "limpeza de unidade", "visita de unidade", "cloro diário", "descarga de água", "turbidez dos filtros"])]);
   const F = FILTROS_ETA[k], hoje = hojeISO(), ult = mes === hoje.slice(0, 7) ? Number(hoje.slice(8)) : new Date(Date.UTC(+mes.slice(0, 4), +mes.slice(5), 0)).getUTCDate(), dias = Array.from({ length: ult }, (_, i) => mes + "-" + String(i + 1).padStart(2, "0")), titMes = NOMES_MESES[+mes.slice(5) - 1] + " de " + mes.slice(0, 4), h = sspEsc, n = v => v === null || v === undefined || v === "" || isNaN(Number(v)) ? "—" : fmtLeit(v), dm = x => x.slice(8, 10) + "/" + x.slice(5, 7);
   const tab = (cab, lin, cls) => `<table class="${cls || ""}"><thead><tr>${cab.map(x => `<th>${x}</th>`).join("")}</tr></thead><tbody>${lin.map(l => `<tr>${l.map(x => `<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table>`, vazio = t => `<p class="nada">${t || "Nada registrado no painel neste mês."}</p>`, sec = [], add = (t, corpo) => sec.push([t, corpo]);
-  const agua = (t, dd, r0) => { const r = Object.assign({}, r0, { par: r0.par.filter(q => q.c !== "flu" || q.med !== null) }); return tab(["Parâmetro", ...(t === "bruta" ? ["Menor", "Maior"] : []), "Média do mês"], r.par.map(q => [`<b>${q.n}</b>`, ...(t === "bruta" ? [n(q.min), n(q.max)] : []), q.med === null && q.nao.length ? "Não medido: " + h(q.nao.join(", ").toLowerCase()) : n(q.med)])) + `<h3>Dia a dia</h3>` + (t === "bruta" ? `<p>Em cada parâmetro: menor / maior / média do dia.</p>` : `<p>Média de cada dia.</p>`) +
-    tab(["Dia", ...r.par.map(q => q.n)], dias.map(x => [dm(x), ...r.par.map(q => { const z = dd[x] && dd[x].p[q.c]; return !z ? "—" : z.nao ? "não medido" : AGUA[t].campos.map(f => n(z[f[0]])).join(" / "); })]), "mini") + (() => { const o = dias.filter(x => dd[x] && dd[x].obs).map(x => `<li>${dm(x)}: ${h(dd[x].obs)}</li>`); return o.length ? `<h3>Observações</h3><ul>${o.join("")}</ul>` : ""; })(); };
+  const agua = (t, dd, r0) => { const par = r0.par.filter(q => q.med !== null), nm = r0.par.filter(q => q.med === null && q.nao.length && q.c !== "flu"), br = t === "bruta"; if (!par.length) return vazio();
+    return `<p>${br ? "Em cada parâmetro: menor / maior / média do dia." : "Média de cada dia."}</p>` + tab(["Dia", ...par.map(q => q.n)], [...dias.map(x => [dm(x), ...par.map(q => { const z = dd[x] && dd[x].p[q.c]; return !z ? "—" : z.nao ? "não medido" : AGUA[t].campos.map(f => n(z[f[0]])).join(" / "); })]), ...(br ? [["Menor", "min"], ["Maior", "max"]] : []).concat([["Média do mês", "med"]]).map(q => [`<b>${q[0]}</b>`, ...par.map(x => `<b>${n(x[q[1]])}</b>`)])], "mini") + (nm.length ? `<p class="obs"><b>Não medido:</b> ${nm.map(q => h(q.n) + " (" + h(q.nao.join(", ").toLowerCase().replace("nesta eta", "nesta ETA")) + ")").join("; ")}.</p>` : "") + (() => { const pad = /Transcrito d[aeo]s? fotos? d[aeo]s? folhas?[^.]*\.\s*/gi, com = dias.filter(x => dd[x] && dd[x].obs), o = com.map(x => [x, String(dd[x].obs).replace(pad, "").trim()]).filter(q => q[1]).map(q => `<b>${dm(q[0])}</b> ${h(q[1])}`); return (com.some(x => pad.test(dd[x].obs) || /Transcrito/.test(dd[x].obs)) ? `<p>Valores transcritos das folhas da ETA pelo escritório.</p>` : "") + (o.length ? `<p class="obs"><b>Observações:</b> ${o.join(" ")}</p>` : ""); })(); };
   add("Água bruta – físico-químico", agua("bruta", d.b, d.rb)); add("Água tratada – físico-químico", agua("tratada", d.t, d.rt));
   const qm = [...qn.map(x => [x, false]), ...qv.map(x => [x, true])].map(([x, v]) => [linhaQuimico(x), v]).filter(([x]) => x[2] === F.nome && histDia(x[7] || x[0]).startsWith(mes) && !QUIM_ABERTURA.test(x[8] || "")).sort((a, b) => new Date(a[0][7] || a[0][0]) - new Date(b[0][7] || b[0][0]));
   const qDia = {}; qm.forEach(([x]) => { const q = (parseFloat(x[5]) || 0) * (x[6] === "Gramas" ? 0.001 : 1), y = qDia[histDia(x[7] || x[0])] = qDia[histDia(x[7] || x[0])] || { q: new Set() }, z = y[x[4]] = y[x[4]] || { s: 0, e: 0 }; if (x[3] === "Retirada" || x[3] === "Consumo") z.s += q; else z.e += q; y.q.add(sspNome(x[1])); });
@@ -2318,15 +2320,16 @@ async function relCompletoHtml(k, mes) {
   add("Produto químico – estoque e consumo", tab(["Produto", "Estoque inicial", "Recebido", "Consumo", "Estoque final"], prods.map(i => [`<b>${i.p}</b> (${i.un})`, i.ini === null ? "falta informar" : n(i.ini), n(i.rec), n(i.cons), n(i.fim)])) + `<h3>Movimento por dia</h3>` + (difQ.length ? `<p>O total do mês vem das folhas de 1 a 21/12. O dia a dia abaixo está incompleto em: ${difQ.map(i => i.p).join(", ")}.</p>` : "") +
     (Object.keys(qDia).length ? tab(["Dia", ...prods.flatMap(i => [i.p + " retirado", i.p + " recebido"]), "Operador"], Object.keys(qDia).sort().map(x => [dm(x), ...prods.flatMap(i => { const z = qDia[x][i.p]; return z ? [n(Math.round(z.s * 100) / 100), z.e ? n(z.e) : "—"] : ["—", "—"]; }), h([...qDia[x].q].join(", "))]), "mini") : vazio()));
   const cfg = NIVEL_HIST[k], hs = []; for (let x = cfg.inicio; x <= cfg.fim; x += 2) hs.push(String(x).padStart(2, "0")); const nv = {}; niv.forEach(l => { if (cfg.reservatorios.includes(l[2]) && String(l[4]).trim() !== "") nv[l[2] + "|" + pendData(l[0]).slice(0, 13)] = l[4]; });
-  add("Níveis dos reservatórios", cfg.reservatorios.map((r, ri) => { const tem = dias.filter(x => hs.some(z => nv[r + "|" + x + "T" + z] !== undefined)); return `<h3${ri ? ' class="res"' : ""}>${h(r)}</h3>` + (tem.length ? `<p>Leitura em MCA, por horário.</p>` + tab(["Dia", ...hs.map(z => Number(z) + "h")], dias.map(x => [dm(x), ...hs.map(z => { const v = nv[r + "|" + x + "T" + z]; return v === undefined ? "—" : n(String(v).replace(",", ".")); })]), "mini") : vazio()); }).join(""));
+  add("Níveis dos reservatórios", cfg.reservatorios.map((r, ri) => { const tem = dias.filter(x => hs.some(z => nv[r + "|" + x + "T" + z] !== undefined)); return `<h3${ri ? ' class="res"' : ""}>${h(r)}</h3>` + (tem.length ? `<p>${k === "angico" ? "Leitura como informada pelo operador, por horário." : "Leitura em MCA, por horário."}</p>` + tab(["Dia", ...hs.map(z => Number(z) + "h")], dias.map(x => [dm(x), ...hs.map(z => { const v = nv[r + "|" + x + "T" + z]; return v === undefined ? "—" : n(String(v).replace(",", ".")); })]), "mini") : vazio()); }).join(""));
   const mac = k === "sd" ? LEIT7_SD.map(x => [x[1], x[2] + " (" + x[3] + ")", x[4] === "leitura"]) : [...new Map([...MACRO_HIST[k].map(x => [x[0], x[1] + " (m³)", true]), ...leit.filter(l => k === "angico" ? /^ANG – /.test(l[2]) && !/Lavagem/.test(l[2]) : /mozond|^MZD – /i.test(l[2]) && !/Lavagem/.test(l[2])).map(l => [l[2], String(l[2]).replace(/^(ANG|MZD) – /, ""), !/vaz|press/i.test(l[2])])].map(x => [x[0], x])).values()];
   const lv = {}; leit.forEach(l => { if (String(l[3]).trim() !== "") lv[l[2] + "|" + pendData(l[0]).slice(0, 10)] = Number(l[3]); });
-  add("Leituras dos macromedidores e da Coelba", mac.length ? tab(["Dia", ...mac.map(m => h(m[1]))], dias.map(x => [dm(x), ...mac.map(m => n(lv[m[0] + "|" + x]))]), "mini") + `<h3>Consumo do mês pelas leituras</h3>` + tab(["Medidor", "Primeira leitura", "Última leitura", "Diferença"], mac.filter(m => m[2]).map(m => { const t = dias.filter(x => lv[m[0] + "|" + x] !== undefined); if (t.length < 2) return [h(m[1]), "—", "—", "—"]; const a = lv[m[0] + "|" + t[0]], b = lv[m[0] + "|" + t[t.length - 1]]; return [h(m[1]), n(a) + " em " + dm(t[0]), n(b) + " em " + dm(t[t.length - 1]), b >= a ? n(b - a) : "conferir"]; })) : vazio());
+  const med = {}; mac.filter(m => m[2]).forEach(m => { med[m[0]] = histMedidor(leit, m[0]); }); const ruim = (m, x) => !!(med[m[0]] && med[m[0]][x] && med[m[0]][x].conf), temRuim = mac.some(m => dias.some(x => ruim(m, x)));
+  add("Leituras dos macromedidores e da Coelba", mac.length ? tab(["Dia", ...mac.map(m => h(m[1]))], dias.map(x => [dm(x), ...mac.map(m => n(lv[m[0] + "|" + x]) + (ruim(m, x) ? " *" : ""))]), "mini") + (temRuim ? `<p>* Leitura fora da sequência, a conferir. Não entra no consumo do mês.</p>` : "") + `<h3>Consumo do mês pelas leituras</h3>` + tab(["Medidor", "Primeira leitura", "Última leitura", "Diferença"], mac.filter(m => m[2]).map(m => { const t = dias.filter(x => lv[m[0] + "|" + x] !== undefined && !ruim(m, x)); if (t.length < 2) return [h(m[1]), "—", "—", "—"]; const a = lv[m[0] + "|" + t[0]], b = lv[m[0] + "|" + t[t.length - 1]]; return [h(m[1]), n(a) + " em " + dm(t[0]), n(b) + " em " + dm(t[t.length - 1]), (() => { const o = med[m[0]] || {}, sw = t.slice(1).filter(x => o[x] && o[x].troca), tot = t.slice(1).reduce((s, x) => s + ((o[x] && o[x].cons) || 0), 0); return sw.length ? n(Math.round(tot)) + "<br>medidor zerado ou trocado até " + sw.map(dm).join(", ") : b >= a ? n(b - a) : "conferir"; })()]; })) : vazio());
   const tf = {}; hist.forEach(x => { if (x.titulo === "turbidez dos filtros" && x.eta === k && String(x.dia).startsWith(mes) && !tf[x.dia]) tf[x.dia] = x; });
   const tl = Object.keys(tf).sort().flatMap(x => (tf[x].l || []).map(y => [dm(x), y.h, ...Array.from({ length: F.n }, (_, q) => y.f[q] === null || y.f[q] === undefined ? "—" : n(y.f[q])), h(y.op || "")])), tv = q => Object.values(tf).flatMap(x => (x.l || []).map(y => y.f[q])).filter(v => v !== null && v !== undefined);
   add("Turbidez de saída dos filtros", tl.length ? tab(["Filtro", "Menor", "Maior", "Média", "Medições"], Array.from({ length: F.n }, (_, q) => { const v = tv(q); return ["Filtro " + (q + 1), ...(v.length ? [n(Math.min(...v)), n(Math.max(...v)), n(Math.round(v.reduce((a, b) => a + b, 0) / v.length * 100) / 100)] : ["—", "—", "—"]), v.length]; })) + `<h3>Por horário (NTU)</h3>` + tab(["Dia", "Hora", ...Array.from({ length: F.n }, (_, q) => "F" + (q + 1)), "Operador"], tl, "mini") : vazio());
   const pre = F.pref + " – Lavagem do filtro ", lav = leit.filter(l => String(l[2]).startsWith(pre) && pendData(l[0]).startsWith(mes)).sort((a, b) => new Date(a[0]) - new Date(b[0]));
-  add("Lavagem de filtros", lav.length ? tab(["Dia", "Filtro", "Início", "Duração", "Lançado por", "Observação"], lav.map(l => [dm(pendData(l[0])), h(String(l[2]).slice(pre.length)), histHora(l[0]), Number(l[3]) > 0 ? n(l[3]) + " min" : "não anotada", h(sspNome(l[1])), h(l[6] || "")])) : vazio());
+  add("Lavagem de filtros", lav.length ? tab(["Dia", "Início", "Filtros lavados", "Duração", "Operador"], Object.values(lav.reduce((o, l) => { const quem = (String(l[6] || "").match(/^Operador: ([^.]+)\./) || [])[1] || sspNome(l[1]), c = [l[0], Number(l[3]) || 0, quem].join("|"); (o[c] = o[c] || { l, quem, f: new Set() }).f.add(Number(String(l[2]).slice(pre.length))); return o; }, {})).map(q => [dm(pendData(q.l[0])), histHora(q.l[0]), [...q.f].sort().join(", "), Number(q.l[3]) > 0 ? n(q.l[3]) + " min" : "não anotada", h(q.quem)])) : vazio());
   const hm = hist.filter(x => x.hora ? String(x.hora).startsWith(mes) : histDia(x.em).startsWith(mes)).sort((a, b) => String(a.hora || a.em) < String(b.hora || b.em) ? -1 : 1), da = x => x.eta === k, qd = x => { const t = String(x.hora || pendData(x.em)); return dm(t) + " " + t.slice(11, 16); };
   const an = hm.filter(x => da(x) && x.titulo === "anormalidade do plantão"), rp = hm.filter(x => da(x) && x.titulo === "recebimento de plantão");
   add("Livro do plantão – ocorrências", an.length ? tab(["Quando", "Operador", "O que aconteceu", "Ficou pendente"], an.map(x => [qd(x), h(sspNome(x.quem)), h(x.txt || ""), x.pend ? "Sim" : "Não"]), "txt") : vazio("Nenhuma ocorrência registrada no painel neste mês."));
@@ -2335,9 +2338,9 @@ async function relCompletoHtml(k, mes) {
   if (k === "sd") { const lp = hm.filter(x => ["limpeza de unidade", "visita de unidade"].includes(x.titulo)); add("Limpeza e visitas às unidades", lp.length ? tab(["Quando", "Unidade", "Serviço", "Operador", "Observação"], lp.map(x => [qd(x), h(x.local || ""), x.titulo === "limpeza de unidade" ? "Limpeza e vistoria" : "Visita", h(sspNome(x.quem)), h(x.obs || "")]), "txt") : vazio()); }
   if (k === "angico") { const ds = hm.filter(x => x.titulo === "descarga de água" && x.loc === "Angico"); add("Descarga de água", ds.length ? tab(["Quando", "Local", "Operador", "Observação"], ds.map(x => [qd(Object.assign({}, x, { hora: x.ini || x.hora })), h(x.local || ""), h(sspNome(x.quem)), h(x.obs || "")]), "txt") : vazio()); }
   const parcial = mes === hoje.slice(0, 7);
-  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relatorio ${F.nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "")} ${mes}</title><style>@page{size:A4;margin:16mm 12mm 16mm 25mm}*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;font-size:11pt;color:#111;margin:0}h1{font-size:26pt;margin:0 0 6mm}h2{font-size:15pt;margin:0 0 4mm;border-bottom:2px solid #0C447C;padding-bottom:2mm}h3{font-size:12pt;margin:6mm 0 2mm;page-break-after:avoid}table{border-collapse:collapse;width:100%;font-size:10.5pt}th,td{border:1px solid #555;padding:3px 4px;text-align:center}th{background:#e8edf3}thead{display:table-header-group}tr{page-break-inside:avoid}.mini{font-size:10pt}.txt td{text-align:left;vertical-align:top}section{page-break-before:always}section.segue{page-break-before:auto;margin-top:12mm}section.segue h2{page-break-after:avoid}.res{page-break-before:always}.capa{height:240mm;display:flex;flex-direction:column;justify-content:center}.nada{padding:6mm;border:1px dashed #777;text-align:center}ul{margin:0;padding-left:6mm;font-size:10pt}ol{font-size:12pt;line-height:1.7}.ass{margin-top:18mm}</style></head><body>
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relatorio ${F.nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "")} ${mes}</title><style>@page{size:A4;margin:16mm 12mm 16mm 25mm}*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;font-size:11pt;color:#111;margin:0}h1{font-size:26pt;margin:0 0 6mm}h2{font-size:15pt;margin:0 0 4mm;border-bottom:2px solid #0C447C;padding-bottom:2mm}h3{font-size:12pt;margin:6mm 0 2mm;page-break-after:avoid}table{border-collapse:collapse;width:100%;font-size:10.5pt}th,td{border:1px solid #555;padding:3px 4px;text-align:center}th{background:#e8edf3}thead{display:table-header-group}tr{page-break-inside:avoid}.mini{font-size:10pt}.txt td{text-align:left;vertical-align:top}section{page-break-before:always}section.segue{page-break-before:auto;margin-top:12mm}section.segue h2,section.segue h2+p{page-break-after:avoid}section.curta{page-break-inside:avoid}.obs{font-size:10pt;line-height:1.35}p{margin:3mm 0}.res{page-break-before:always}.capa{height:240mm;display:flex;flex-direction:column;justify-content:center}.nada{padding:6mm;border:1px dashed #777;text-align:center}ul{margin:0;padding-left:6mm;font-size:10pt}ol{font-size:12pt;line-height:1.7}.ass{margin-top:18mm}</style></head><body>
     <div class="capa"><p style="font-size:14pt;margin:0"><b>EMBASA</b> – Escritório Local de São Desidério</p><h1 style="margin-top:10mm">${F.nome}</h1><p style="font-size:18pt;margin:0 0 10mm">Relatório mensal de operação<br>${titMes}</p>${parcial ? `<p><b>Relatório parcial:</b> dados até ${dm(hoje)}.</p>` : ""}<ol>${sec.map(s => `<li>${s[0]}</li>`).join("")}</ol><p class="ass">Responsável: ____________________________________ &nbsp; Data: ____/____/______</p></div>
-    ${sec.map((s, i) => `<section class="${i > 6 ? "segue" : ""}"><h2>${i + 1}. ${s[0]}</h2><p style="margin:0 0 4mm">${F.nome} · ${titMes}</p>${s[1]}</section>`).join("")}</body></html>`;
+    ${sec.map((s, i) => `<section class="${i > 6 || (/class="nada"/.test(s[1]) && s[1].length < 200) ? "segue" : ""}${/class="nada"/.test(s[1]) && s[1].length < 200 ? " curta" : ""}"><h2>${i + 1}. ${s[0]}</h2><p style="margin:0 0 4mm">${F.nome} · ${titMes}</p>${s[1]}</section>`).join("")}</body></html>`;
 }
 async function relCompletoImprimir(k, btn) {
   const w = window.open("", "_blank"); if (!w) { alert("Libere a abertura de janelas para imprimir."); return; } w.document.write("<p style='font-family:Arial;font-size:18px'>Montando o relatório...</p>"); sspTravar(btn, "Montando...");
@@ -3389,6 +3392,7 @@ window.menuNaTela = itens; // a lista exatamente como aparece na tela (abrir(i) 
   html += `</div>` + (porGrupos ? "" : maisHtml(itens));
   app.innerHTML = html;
   window.scrollTo(0,0);
+  if (!pilha.length) setTimeout(avisosMostrar, 0);
   if (princ.some(i => CONTAGEM_SS_TELAS[i.tela])) atualizarContagemSS();
   if (itens.some(i => i.tela === "locConfirmadas")) lcContarNovas();
   if (itens.some(i => i.tela === "lnMatricula")) lnContar();
@@ -3773,12 +3777,12 @@ async function carregarUltimasLeituras() {
   try {
     const res = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "Leituras" });
     if (res.erro) return;
-    const hoje = (document.querySelector('#app input[type="date"]') || {}).value || "";
+    const hoje = (document.querySelector('#app input[type="date"]') || {}).value || "", mm = {}; window.leitTodas = res.dados.slice(1);
     res.dados.slice(1).forEach(l => {
       const dia = String(l[0]).slice(0, 10);
       const macro = l[2];
       const leitura = parseFloat(l[3]);
-      if (dia < hoje && !isNaN(leitura)) {
+      if (dia < hoje && !isNaN(leitura) && !((mm[macro] = mm[macro] || histMedidor(window.leitTodas, macro))[dia] || {}).conf) {
         const atual = window.ultimasLeituras[macro];
         if (!atual || dia > atual.dia) window.ultimasLeituras[macro] = { dia: dia, leitura: leitura };
       }
@@ -12752,7 +12756,7 @@ async function salvarTela(btn, aba) {
   if (aba === "Leituras" && document.getElementById("mac_wrap")) {
     const wrap = document.getElementById("mac_wrap");
     const data = (area.querySelector('input[type="date"]') || {}).value || "";
-    const vm = leituraMacro(document.getElementById("mac_leitura").value); if (isNaN(vm) || vm < 0) { alert("Digite só números na leitura."); return; } if (!data || data > hojeISO()) { alert("Confira a data."); return; }
+    const vm = leituraMacro(document.getElementById("mac_leitura").value); if (isNaN(vm) || vm < 0) { alert("Digite só números na leitura."); return; } if (!data || data > hojeISO()) { alert("Confira a data."); return; } if (!leituraConfirma("Leitura do macro", "m³", wrap.dataset.chave, data, vm)) return;
     const linha = [data + "T07:00:00", window.credenciais.usuario, wrap.dataset.chave, vm, document.getElementById("mac_consumo").value, new Date().toISOString()];
     try {
       const res = await chamarApi({ acao: "gravarVarias", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "Leituras", linhas: [linha.map((c, k) => k >= 3 ? numOuTexto(c) : c)] });
@@ -12770,7 +12774,7 @@ async function salvarTela(btn, aba) {
     for (const [id, cons, nome, rot] of [["ms_leitura", "ms_consumo", "Macro saída da ETA", "leitura da saída da ETA"], ["ms_vazao", "", "MZD – Vazão macro saída", "vazão da saída da ETA"], ["bc_leitura", "bc_consumo", "Macro Buriti Cortado", "leitura de Buriti Cortado"]]) {
       const e = document.getElementById(id); if (!e || !e.value.trim()) continue;
       const v = leituraMacro(e.value), c = cons ? document.getElementById(cons).value : ""; if (isNaN(v) || v < 0) { alert("Digite só números em: " + rot + "."); return; }
-      if (c !== "" && Number(c) < 0 && !confirm("A " + rot + " está menor que a anterior. Está certo?")) return;
+      if (cons && !leituraConfirma(rot.charAt(0).toUpperCase() + rot.slice(1), "m³", nome, data, v)) return;
       linhas.push([dh, u, nome, v, c, agora]);
     }
     if (!linhas.length) { alert("Preencha pelo menos uma leitura."); return; }
@@ -13091,6 +13095,52 @@ const HIST_ESCALA = { sd: "escalaSD", mozondo: "escalaMozondo", angico: "escalaA
 // assuntos de cada ETA, na ordem em que aparecem; os três últimos são só da gerente
 const histAbas = (k, ger) => [["Níveis", "nivelGraf_" + k], ["Leituras", "histLeit_" + k], ["Produto químico", "histQuim_" + k], ["Água bruta", "histBruta_" + k], ["Água tratada", "histTratada_" + k], ["Filtros", "histFiltros_" + k], ["Livro do plantão", "histLivro_" + k], ...(BACT_ETAS.includes(k) ? [["Bacteriológico", "histBact_" + k]] : []), ["Relatório do mês", "relMes_" + k], ...(ger ? [["Fotos", "fotos_" + k], ["Jupiter", "jup_" + k], ["Escala", HIST_ESCALA[k]]] : [])].map(([nome, tela]) => ({ nome, tela }));
 
+// ---------- aviso ao funcionário: erro de lançamento vira aviso no painel de quem errou ----------
+// 26/12 (Deyse): "sempre que houver um erro, a gente vai notificar o funcionário, para ele não errar de novo".
+// Aba Historico: "aviso ao funcionário" {id, para (como aparece no usuário), nome, txt} e "aviso lido" {id, nome}. Some para a pessoa quando ela toca em "Li e entendi"
+const AVISO_EQUIPE = [["Igor", "igor"], ["Oséias", "oseias"], ["Acácio", "acacio"], ["Jânio Lima", "janiolima"], ["Eduardo", "eduardo"], ["Murilo", "murilo"], ["Alan", "alan"], ["Juvenson", "juvenson"], ["Valdesandro", "valdesandro"], ["Ramon", "ramon"], ["Renato", "renato"], ["Luzenildo", "luzenildo"], ["Joaquim", "joaquim"], ["Carlito", "carlito"], ["Francisco", "francisco"], ["Isaque", "isaque"], ["Genildo", "genildo"], ["Ivo", "ivo"], ["Jânio Gualberto", "janiogualberto"], ["Mateus", "matheus,mateus"], ["Tiago", "tiago,thiago"]];
+async function avisosLer(novo) {
+  if (!novo && window.avC && Date.now() - window.avC.t < 3e5) return window.avC.l;
+  const h = await lerHist(["aviso ao funcionário", "aviso lido"]), lidos = {}; h.forEach(d => { if (d.titulo === "aviso lido") lidos[d.id] = d.em; });
+  const l = h.filter(d => d.titulo === "aviso ao funcionário" && d.id).map(d => Object.assign(d, { lido: lidos[d.id] || "" })); window.avC = { t: Date.now(), l }; return l;
+}
+async function avisosMostrar() { // na tela inicial de quem recebeu
+  if (!window.credenciais || hGer()) return; let l = []; try { l = await avisosLer(); } catch (e) { return; }
+  const app = document.getElementById("app"), eu = identidadeAtual(); if (hGer() || pilha.length || window.abas || document.querySelector("#app > .voltar") || document.getElementById("av_eq")) return;
+  const m = l.filter(d => !d.lido && !(window.avOk || {})[d.id] && String(d.para || "").split(",").some(n => n && eu.includes(n))); if (!m.length) return;
+  app.insertAdjacentHTML("afterbegin", `<div id="av_eq">${m.map(d => `<div class="card" id="av_${sspEsc(d.id)}" style="margin-bottom:12px;background:#FDF1E7;border:2px solid #A8480A"><b style="font-size:19px">⚠️ ${sspEsc(d.nome)}, confira para não repetir</b><div style="font-size:16px;line-height:1.45;margin-top:6px;white-space:pre-line;overflow-wrap:anywhere">${sspEsc(d.txt)}</div><button class="acao" style="background:#A8480A" onclick="avisoEntendi('${sspEsc(d.id)}', this)">Li e entendi</button></div>`).join("")}</div>`);
+}
+async function avisoEntendi(id, btn) {
+  const d = ((window.avC || {}).l || []).find(x => x.id === id); btn.disabled = true;
+  if (!emPrevia()) { try { await gravarFormulario("aviso lido", { id, nome: d ? d.nome : "" }); if (d) d.lido = new Date().toISOString(); } catch (e) { btn.disabled = false; alert("Não consegui registrar. Verifique a internet e toque de novo."); return; } }
+  (window.avOk = window.avOk || {})[id] = true; const e = document.getElementById("av_" + id); if (e) e.remove();
+}
+function telaAvisosEquipe() {
+  setTimeout(() => avisosLista(true), 0);
+  return `<h2>Avisos à equipe</h2><div class="nota" style="font-size:15px;margin-top:0">O aviso aparece no alto do painel da pessoa e só some quando ela toca em "Li e entendi". Não vai WhatsApp.</div>
+    <select id="av_quem" class="campo" aria-label="Para quem"><option value="">Para quem…</option>${AVISO_EQUIPE.map((p, i) => `<option value="${i}">${p[0]}</option>`).join("")}</select>
+    <textarea id="av_txt" class="campo" rows="5" placeholder="O que aconteceu, qual é o certo e como fazer da próxima vez"></textarea><button class="acao" onclick="avisoEnviar(this)">Colocar no painel dele</button><h3>Avisos já enviados</h3><div id="av_lista">Carregando...</div>`;
+}
+async function avisosLista(novo) {
+  const b = document.getElementById("av_lista"); if (!b) return;
+  try { const l = await avisosLer(novo); b.innerHTML = l.length ? l.slice(0, 80).map(d => `<div class="card" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:8px"><b>${sspEsc(d.nome)}</b><b style="white-space:nowrap;color:${d.lido ? "#15603a" : "#A8480A"}">${d.lido ? "✅ Leu" : "Ainda não leu"}</b></div><div style="font-size:15px;margin-top:4px;white-space:pre-line">${sspEsc(d.txt)}</div><div style="font-size:14px;color:#52657A;margin-top:4px">Enviado em ${formatarQuando(d.em)}${d.lido ? " · lido em " + formatarQuando(d.lido) : ""}</div></div>`).join("") : `<div class="card">Nenhum aviso ainda.</div>`; } catch (e) { b.textContent = "Não consegui carregar. Verifique a internet."; }
+}
+async function avisoEnviar(btn) {
+  const p = AVISO_EQUIPE[Number(document.getElementById("av_quem").value || -1)], t = document.getElementById("av_txt"), txt = t.value.trim(); if (!p) { alert("Escolha para quem é o aviso."); return; } if (txt.length < 10) { alert("Escreva o aviso."); return; }
+  btn.disabled = true; try { await gravarFormulario("aviso ao funcionário", { id: "av" + Date.now(), para: p[1], nome: p[0], txt }); t.value = ""; document.getElementById("av_quem").value = ""; await avisosLista(true); } catch (e) { alert("Não consegui enviar. Verifique a internet."); } btn.disabled = false;
+}
+Object.assign(TELAS, { avisosEquipe: () => telaAvisosEquipe() });
+
+// ---------- leitura fora do normal: só grava se a pessoa olhar de novo e digitar outra vez ----------
+function leituraAnterior(chave, dia) { const o = histMedidor(window.leitTodas || [], chave), d = Object.keys(o).filter(x => x < dia && !o[x].conf).sort().pop(); return d ? { dia: d, v: o[d].v, n: Math.round((Date.parse(dia) - Date.parse(d)) / 864e5) } : null; }
+function leituraNormal(chave) { const o = histMedidor(window.leitTodas || [], chave), v = Object.keys(o).sort().map(d => o[d]).filter(x => x.cons !== undefined).slice(-12).map(x => x.cons / x.n).sort((a, b) => a - b); return v.length > 3 ? v[v.length >> 1] : 0; }
+function leituraConfirma(rot, un, chave, dia, x) {
+  const a = leituraAnterior(chave, dia); if (!a || isNaN(x)) return true; const dif = x - a.v, pd = dif / Math.max(1, a.n), nor = leituraNormal(chave), q = a.dia.slice(8) + "/" + a.dia.slice(5, 7);
+  const m = dif < 0 ? "é MENOR que a anterior, " + fmtLeit(a.v) + " em " + q : nor > 0 && pd > 4 * nor ? "dá " + fmtLeit(Math.round(pd)) + " " + un + " por dia, e o normal é perto de " + fmtLeit(Math.round(nor)) : ""; if (!m) return true;
+  const r = prompt("⚠️ " + rot + ": " + fmtLeit(x) + " " + m + ".\n\nOlhe o medidor de novo e digite a leitura outra vez:", ""); if (r === null) return false; if (leituraMacro(r) === x) return true;
+  alert("Os dois números são diferentes. Corrija a leitura na tela e salve de novo."); return false;
+}
+
 // ===== GRUPO EM UMA TELA SÓ =====
 // O botão que tinha outros botões dentro agora abre com as opções em cima e a primeira já aberta. A barra fica fora do #app, então vale para qualquer tela do painel
 const ABA_NOME = { quimicoAlimentar: "Lançar", quimicoEstoque: "Estoque", quimicoHistorico: "Histórico", ocorAbrir: "Solicitar abertura", ocorMinhas: "Minhas ocorrências", horaExtra: "Informar", horaExtraHist: "Histórico", escalaSD: "ETA São Desidério", escalaSobreaviso: "Sobreaviso do escritório", macrosAngico: "Macro das 7h", angCoelba: "Coelba", angPressao: "Pressão da bomba" };
@@ -13113,7 +13163,7 @@ function abasVoltar() { const b = document.querySelector("#app > button.voltar")
 // Para a equipe, os botões de "Outros" aparecem embaixo, menores. Para a gerente, em grupos por assunto que abrem ali mesmo
 const MAIS_GRUPOS = [["ETAs e qualidade da água", ["obsEquipe", "quim3", "pontosColeta", "cloro_catolandia", "descarga", "descargas", "papel_bact_mozondo", "limpezas", "visitaEta", "manutEta", "formularios"]],
   ["SS e demandas", ["pedidosSS", "mapaPedidos", "pedidosDigi", "ssDigiteam", "ssAbertoLocal", "encerrarEscritorio", "pendAbrirEncerrar", "pendenciasEstado", "pendenciasAprovacao", "ocorPedidos", "urgencias", "gersa", "inativas", "substHD", "semLocalizacao", "coelba", "pedidoUNBA", "alertaPrefeitura", "zerarSS"]],
-  ["Equipe", ["cadastroEquipe", "comunicadoDiario", "ferias", "horaExtraGerente", "horaExtraHist", "metas", "metasAdmin", "rotina", "rotinaHist", "escalaSobreaviso"]],
+  ["Equipe", ["avisosEquipe", "cadastroEquipe", "comunicadoDiario", "ferias", "horaExtraGerente", "horaExtraHist", "metas", "metasAdmin", "rotina", "rotinaHist", "escalaSobreaviso"]],
   ["Pedidos de material e compras", ["episHistorico", "ferrHistorico", "pedMatHist", "conertoHistorico", "rilcHistorico", "rilcResponder", "mapaAquisicoes", "almoxarifadoCatalogo", "equipHist"]],
   ["Carro, motos e abastecimento", ["usoCarro", "usoMoto", "checklistMoto", "abastecimento"]],
   ["Relatórios e dados", ["resumoGerencia", "cronograma", "medicao", "backup", "baseLocImport", "baseMatriculas"]]];
@@ -13753,7 +13803,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "26/12 19h40";
+const VERSAO_PAINEL = "26/12 20h00";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
