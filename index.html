@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 26/12 16h40</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 26/12 17h00</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -1757,7 +1757,7 @@ function menuRotinaEta(itens) {
   if (window.MODO_GERENTE && !emPrevia()) {
     const h = { nome: "Rotina das ETAs – histórico", sub: [...Object.keys(FILTROS_ETA).flatMap(k => [{ nome: "Jupiter: o que falta – " + FILTROS_ETA[k].nome, tela: "jup_" + k }, { nome: "Relatório do mês – " + FILTROS_ETA[k].nome, tela: "relMes_" + k }, , { nome: "Gráfico de níveis – " + FILTROS_ETA[k].nome, tela: "nivelGraf_" + k }, { nome: "Livro do plantão – " + FILTROS_ETA[k].nome, tela: "livro_" + k }, ...(BACT_ETAS.includes(k) ? [{ nome: "Coleta bacteriológica – " + FILTROS_ETA[k].nome, tela: "bact_" + k }] : []), { nome: "Recebimento de plantão – " + FILTROS_ETA[k].nome, tela: "plantaoHist_" + k }, { nome: "Níveis – " + FILTROS_ETA[k].nome, tela: NIVEL_TELAS[k][1] }, { nome: "Lavagem de filtros – " + FILTROS_ETA[k].nome, tela: "filtroHist_" + k }]),
       { nome: "Leituras das 7h – São Desidério", tela: "leit7Hist" }, { nome: "Leituras do Angico", tela: "angHist" }, { nome: "Escala – ETA Angico", tela: "escalaAngico" }, { nome: "Escala – ETA Mozondó", tela: "escalaMozondo" }, { nome: "Escala – ETA São Desidério", tela: "escalaSD" }] };
-    return itens.map(i => i.nome === "Outros" && i.sub ? Object.assign({}, i, { sub: [{ nome: "Observações da equipe", tela: "obsEquipe" }, { nome: "Produto químico – texto das 3 ETAs", tela: "quim3" }, h, { nome: "Pontos de coleta da rede", tela: "pontosColeta" }, { nome: "Cloro do dia na rede", sub: Object.keys(CLORO_LOC).map(k => ({ nome: CLORO_LOC[k][0], tela: "cloro_" + k })) }, { nome: "Descargas – Angico", tela: "descarga" }, { nome: "Fotos para digitar no Jupiter", sub: Object.keys(PAPEL_LOCAL).flatMap(l => papelMenu(l).map(i => ({ nome: PAPEL_LOCAL[l][0] + " – " + i.nome.replace("Foto: ", ""), tela: i.tela }))) }, { nome: "Limpeza e vistoria das unidades", tela: "limpezas" }, { nome: "Visitas fora da ETA", tela: "visitaEta" }, { nome: "Manutenção e reforma das ETAs", tela: "manutEta" }, { nome: "Pedidos de formulários", tela: "formularios" }, { nome: "Moto da ETA São Desidério", tela: "usoMoto" }, ...i.sub] }) : i);
+    return [{ nome: "Pendências das ETAs", sub: Object.keys(FILTROS_ETA).map(k => ({ nome: FILTROS_ETA[k].nome, tela: "pend_" + k })) }, ...itens].map(i => i.nome === "Outros" && i.sub ? Object.assign({}, i, { sub: [{ nome: "Observações da equipe", tela: "obsEquipe" }, { nome: "Produto químico – texto das 3 ETAs", tela: "quim3" }, h, { nome: "Pontos de coleta da rede", tela: "pontosColeta" }, { nome: "Cloro do dia na rede", sub: Object.keys(CLORO_LOC).map(k => ({ nome: CLORO_LOC[k][0], tela: "cloro_" + k })) }, { nome: "Descargas – Angico", tela: "descarga" }, { nome: "Fotos para digitar no Jupiter", sub: Object.keys(PAPEL_LOCAL).flatMap(l => papelMenu(l).map(i => ({ nome: PAPEL_LOCAL[l][0] + " – " + i.nome.replace("Foto: ", ""), tela: i.tela }))) }, { nome: "Limpeza e vistoria das unidades", tela: "limpezas" }, { nome: "Visitas fora da ETA", tela: "visitaEta" }, { nome: "Manutenção e reforma das ETAs", tela: "manutEta" }, { nome: "Pedidos de formulários", tela: "formularios" }, { nome: "Moto da ETA São Desidério", tela: "usoMoto" }, ...i.sub] }) : i);
   }
   if (ehEscritorioForm()) return [{ nome: "Pedidos de formulários", tela: "formularios" }, ...itens];
   const k = Object.keys(ETAS_OPERADORES).find(e => ETAS_OPERADORES[e].nomes.some(n => identidadeAtual().includes(n)));
@@ -2320,6 +2320,85 @@ async function papelEnviar(tipo, k) {
 }
 Object.keys(PAPEL_LOCAL).forEach(k => PAPEL_LOCAL[k][1].forEach(t => { TELAS["papel_" + t + "_" + k] = () => telaPapel(t, k); }));
 
+// 26/12 (Deyse): PENDÊNCIAS – o que falta lançar, de que dia e de quem era o plantão. Calculado na hora com as abas Niveis, Leituras, Quimicos e Historico; nada é digitado à mão.
+// Foto enviada e ainda não digitada aparece como "o escritório vai digitar", e não como falta do operador. Lavagem de filtro não entra: pode não ter havido.
+const PEND_CHECK_INI = "2026-12-26T19:00", PEND_VAZAO_SD = "2026-12-22";
+const PEND_MACROS = { sd: [["SD – Leitura Coelba", "Coelba"], ["SD – Macro entrada da ETA", "macro de entrada"], ["SD – Macro saída da ETA", "macro de saída"], ["SD – Vazão macro entrada", "vazão de entrada", PEND_VAZAO_SD], ["SD – Vazão macro saída", "vazão de saída", PEND_VAZAO_SD]],
+  mozondo: [["Macro saída da ETA", "macro da saída"], ["Macro Buriti Cortado", "macro de Buriti Cortado"]], angico: [["ANG – Saída da ETA", "macro da saída"]] };
+const PEND_LEIT_TELA = { sd: "leit7", mozondo: "macrosMozondo", angico: "macrosAngico" };
+const pendData = v => { const d = new Date(v); return isNaN(d) ? "" : new Date(d.getTime() - 3 * 36e5).toISOString().slice(0, 16); }; // hora da Bahia
+const pendMais = (dia, n) => new Date(Date.parse(dia + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+function pendQuem(k, dia, turno) {
+  const [a, m, d] = dia.split("-").map(Number); let q = "";
+  if (k === "sd") { const e = plantaoSD(a, m - 1, d); q = e ? (turno === "dia" ? e.dia : e.noite.join(" e ")) : ""; }
+  else if (k === "mozondo") { const e = turnoMozondo(a, m - 1, d); q = turno === "dia" ? e.diurno : e.noturno; }
+  else q = plantaoAngico(a, m - 1, d);
+  return q || "";
+}
+async function pendCalcular(k) {
+  const c = { acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha }, ler = async aba => { const r = await chamarApi({ ...c, aba }); if (r.erro) throw new Error(r.erro); return r.dados.slice(1); };
+  const [niv, leit, quim, hist] = await Promise.all([ler("Niveis"), ler("Leituras"), ler("Quimicos"), lerHist([AGUA.bruta.titulo, AGUA.tratada.titulo, "foto de papel", "recebimento de plantão"])]);
+  const hoje = hojeISO(), ini = (Number(hoje.slice(8)) <= 5 ? pendMais(hoje.slice(0, 8) + "01", -1).slice(0, 8) : hoje.slice(0, 8)) + "01", agora = pendData(Date.now()), cfg = NIVEL_HIST[k];
+  const temN = new Set(niv.filter(l => String(l[4]).trim() !== "").map(l => l[2] + "|" + pendData(l[0]).slice(0, 13))), temL = new Set(leit.filter(l => String(l[3]).trim() !== "").map(l => l[2] + "|" + pendData(l[0]).slice(0, 10)));
+  const temQ = new Set(quim.map(linhaQuimico).filter(x => x[2] === FILTROS_ETA[k].nome).map(x => x[4] + "|" + pendData(x[7] || x[0]).slice(0, 10)));
+  const h = hist.filter(d => d.eta === k), tem = (t, dia) => h.some(d => d.titulo === t && d.dia === dia), foto = (tp, dia) => h.some(d => d.titulo === "foto de papel" && d.tipo === tp && d.dia === dia && (d.fotos || []).length);
+  const out = [], horasTxt = l => l.map(x => Number(x.slice(11, 13)) + "h").join(", ");
+  for (let dia = hoje; dia >= ini; dia = pendMais(dia, -1)) {
+    const turnos = k === "angico" ? ["dia"] : ["dia", "noite"], quemTodos = [...new Set(turnos.map(t => pendQuem(k, dia, t)).filter(Boolean))].join(" / ");
+    turnos.forEach(t => { const itens = [], hs = []; for (let x = cfg.inicio; x <= cfg.fim; x += 2) { if (k === "angico" || (t === "dia" ? x >= 8 && x <= 18 : x >= 20)) hs.push(dia + "T" + String(x).padStart(2, "0")); else if (t === "noite" && x <= 6) hs.push(pendMais(dia, 1) + "T" + String(x).padStart(2, "0")); }
+      hs.sort(); const f = hs.filter(x => x + ":30" <= agora && !cfg.reservatorios.every(r => temN.has(r + "|" + x)));
+      const entra = dia + (k === "angico" ? "T05:00" : t === "dia" ? "T07:00" : "T19:00");
+      if (entra >= PEND_CHECK_INI && entra.slice(0, 13) + ":45" <= agora && !h.some(d => { if (d.titulo !== "recebimento de plantão" || !d.hora) return false; const z = (Date.parse(d.hora.slice(0, 16) + ":00Z") - Date.parse(entra + ":00Z")) / 36e5; return z >= -1.5 && z < 10.5; })) itens.push({ n: "Receber plantão", d: "checklist de chegada", tela: "plantao_" + k });
+      if (t === "dia" && dia + "T07:45" <= agora) {
+        const m = PEND_MACROS[k].filter(q => (!q[2] || dia >= q[2]) && !temL.has(q[0] + "|" + dia)); if (m.length) itens.push({ n: "Leituras das 7h", d: m.map(q => q[1]).join(", "), tela: PEND_LEIT_TELA[k] });
+        const q = dia >= "2026-12-22" ? produtosTela().filter(p => !temQ.has(p + "|" + dia)) : []; if (q.length) itens.push({ n: "Produto químico", d: q.join(" e ").toLowerCase(), tela: "quimicoAlimentar" }); }
+      if (f.length) itens.push({ n: "Níveis", d: f.length === hs.length ? "todos os horários" : horasTxt(f), tela: NIVEL_TELAS[k][0], dia: f[0].slice(0, 10) });
+      if (itens.length) out.push({ dia, turno: k === "angico" ? "" : t, quem: pendQuem(k, dia, t), itens }); });
+    if (dia + (k === "angico" ? "T17:30" : "T22:30") <= agora) { // folha do dia: um resultado só
+      const itens = [], esc = [], pf = (PAPEL_LOCAL[k] || [])[1] || [], sis = foto("sisagua", dia);
+      ["bruta", "tratada"].forEach(t => { if (!tem(AGUA[t].titulo, dia)) (sis ? esc : itens).push({ n: t === "bruta" ? "Água bruta" : "Água tratada", d: "resultado do dia", tela: t + "_" + k }); });
+      if (pf.includes("sisagua") && !sis && dia >= "2026-12-21") itens.push({ n: "Foto do Siságua", d: "folha inteira", tela: "papel_sisagua_" + k });
+      if (pf.includes("turb") && !foto("turb", dia) && dia >= "2026-12-21") itens.push({ n: "Foto da coleta dos filtros", d: "folha inteira", tela: "papel_turb_" + k });
+      if (itens.length || esc.length) out.push({ dia, turno: "folha", quem: quemTodos, itens, esc });
+    }
+  }
+  return out;
+}
+const pendMeu = p => p.quem.split(/ e | \/ /).some(q => q && identidadeAtual().includes(normalizarNome(q).replace(/\s+/g, "")));
+const pendEtaDaTela = () => window.pendK;
+function telaPend(k) {
+  window.pendK = k; const ger = window.MODO_GERENTE && !emPrevia(); setTimeout(() => pendCarregar(k), 0);
+  return `<h2>Pendências – ${FILTROS_ETA[k].nome}</h2><select id="pd_f" class="campo" onchange="pendMostrar()">${ger ? "" : `<option value="meu">Só os meus plantões</option>`}<option value="todos">Todos os operadores</option></select><div id="pd_box">Conferindo o painel...</div>`;
+}
+async function pendCarregar(k) { try { window.pendL = await pendCalcular(k); pendMostrar(); } catch (e) { const b = document.getElementById("pd_box"); if (b) b.textContent = "Não consegui carregar. Verifique a internet."; } }
+function pendMostrar() {
+  const b = document.getElementById("pd_box"); if (!b || !window.pendL) return; const k = window.pendK, ger = window.MODO_GERENTE && !emPrevia(), meu = document.getElementById("pd_f").value === "meu";
+  const l = window.pendL.filter(p => !meu || !p.quem || pendMeu(p)), dias = [...new Set(l.map(p => p.dia))], tot = l.reduce((s, p) => s + p.itens.length, 0), hoje = hojeISO();
+  const sem = d => new Date(d + "T12:00:00Z").toLocaleDateString("pt-BR", { weekday: "long", timeZone: "UTC" });
+  b.innerHTML = (tot ? `<div class="aviso"><b style="font-size:18px">Faltam ${tot} lançamento(s) em ${new Set(l.filter(p => p.itens.length).map(p => p.dia)).size} dia(s)</b><br>Toque no item para lançar. Quando for lançado, some daqui sozinho.</div>` : `<div class="aviso" style="background:#e7f6ec;border-left-color:#15803d"><b style="font-size:18px">✅ Tudo em dia!</b></div>`)
+    + dias.map((d, i) => { const g = l.filter(p => p.dia === d), n = g.reduce((s, p) => s + p.itens.length, 0);
+      return `<details class="card" style="margin-top:12px" ${i < 2 ? "open" : ""}><summary style="font-size:18px;font-weight:700;padding:4px 0">${d === hoje ? "Hoje, " : ""}${d.slice(8)}/${d.slice(5, 7)} <span style="font-weight:400;font-size:14px;color:#555">${sem(d)}</span> <span style="float:right;color:${n ? "#A8480A" : "#555"}">${n || "–"}</span></summary>`
+        + g.map(p => `<div style="border-top:1px solid #E1E7EE;margin-top:8px;padding-top:8px"><div style="font-size:15px"><b>${{ dia: "Plantão do dia", noite: "Plantão da noite", folha: "Folha do dia" }[p.turno] || "Plantão"}</b> · ${p.quem ? "Responsável: <b>" + sspEsc(p.quem) + "</b>" : "sem escala no painel"}</div>`
+          + p.itens.map(q => `<button onclick="pendAbrir('${q.tela}','${q.dia || p.dia}')" ${ger ? "disabled" : ""} style="display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;margin-top:8px;padding:12px;border:1px solid #E8B48F;border-radius:10px;background:#FDF1E7;color:#14263A;font-size:16px"><span><b>${q.n}</b><br><span style="font-size:14px;color:#52657A">${sspEsc(q.d)}</span></span>${ger ? "" : `<span style="color:#A8480A;font-weight:700;white-space:nowrap">Lançar ›</span>`}</button>`).join("")
+          + ((p.esc || []).length ? `<div style="margin-top:8px;padding:10px 12px;border-radius:10px;background:#EAF2FB;font-size:15px">📷 Foto recebida: o escritório vai digitar ${p.esc.map(q => q.n.toLowerCase()).join(" e ")}</div>` : "") + `</div>`).join("") + `</details>`; }).join("")
+    + (ger && tot ? `<h3>Mensagem para cobrar</h3><select id="pd_q" class="campo" onchange="pendTexto()">${[...new Set(l.filter(p => p.quem && p.itens.length).flatMap(p => p.quem.split(/ e | \/ /)))].map(q => `<option>${sspEsc(q)}</option>`).join("")}</select><textarea id="pd_txt" class="campo" rows="12"></textarea><button class="acao" onclick="copiarTexto('pd_txt')">Copiar texto</button>` : "");
+  if (ger && tot) pendTexto();
+}
+function pendTexto() {
+  const s = document.getElementById("pd_q"), t = document.getElementById("pd_txt"); if (!s || !t) return; const q = s.value, l = window.pendL.filter(p => p.itens.length && p.quem.split(/ e | \/ /).includes(q)).slice().reverse();
+  t.value = "Olá, " + q + "! Conferi o Painel EMBASA da " + FILTROS_ETA[window.pendK].nome + " e, nos seus plantões, falta lançar:\n\n" + l.map(p => "*" + p.dia.slice(8) + "/" + p.dia.slice(5, 7) + (p.turno === "noite" ? " (noite)" : p.turno === "folha" ? " (folha do dia)" : "") + "*\n" + p.itens.map(i => "• " + i.n + ": " + i.d).join("\n")).join("\n\n") + "\n\nEstá tudo no botão *Pendências* do painel. Lance só o que foi medido; se algum dado não foi anotado, me diga qual e o motivo. Obrigada!";
+}
+function pendAbrir(tela, dia) {
+  const app = document.getElementById("app"), k = window.pendK; app.innerHTML = `<button class="voltar" onclick="pendVoltar()">← Voltar às pendências</button><div id="pd_tela">${TELAS[tela]()}</div>`; window.scrollTo(0, 0);
+  const e = app.querySelector("#pd_tela input[type=date]"); if (e && dia) { e.value = dia; const at = e.getAttribute("onchange"); if (at) setTimeout(() => e.dispatchEvent(new Event("change")), 900); }
+}
+function pendVoltar() { const app = document.getElementById("app"); app.innerHTML = `<button class="voltar" onclick="renderAtual()">← Voltar</button>` + telaPend(window.pendK); window.scrollTo(0, 0); }
+// número no botão da tela inicial (confere no máximo a cada 5 minutos)
+async function pendContar(k) {
+  try { if (!window.pendCt || window.pendCt.k !== k || Date.now() - window.pendCt.t > 3e5) { const l = await pendCalcular(k); window.pendCt = { k, t: Date.now(), n: l.filter(p => !p.quem || pendMeu(p)).reduce((s, p) => s + p.itens.length, 0) }; }
+    const b = document.querySelector('button[data-nome="Pendências"]'); if (b && b.children[1]) { const n = window.pendCt.n; b.children[1].textContent = n ? n + " lançamento(s) seu(s) faltando" : "✅ Tudo em dia"; b.style.background = n ? "#A8480A" : "#15803d"; } } catch (e) {}
+}
+["sd", "angico", "mozondo"].forEach(k => { TELAS["pend_" + k] = () => telaPend(k); });
 // ---------- gráfico do nível dos reservatórios ----------
 function telaNivelGraf(k) { setTimeout(() => nivelGrafCarregar(k), 0);
   return `<h2>Nível dos reservatórios – ${FILTROS_ETA[k].nome}</h2><select id="ng_dias" class="campo" onchange="nivelGrafCarregar('${k}')"><option value="1">Últimas 24 horas</option><option value="3" selected>Últimos 3 dias</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option></select><div id="ng_box">Carregando...</div>`; }
@@ -2556,6 +2635,7 @@ function menuGruposEta(itens) {
   if (k === "angico") hist.unshift({ nome: "Leituras do Angico", tela: "angHist" });
   const escala = k === "sd" ? { nome: "Escala", sub: [{ nome: "Escala da ETA São Desidério", tela: "escalaSD" }, { nome: "Escala do escritório – sobreaviso", tela: "escalaSobreaviso" }] } : k === "mozondo" ? { nome: "Escala", tela: "escalaMozondo" } : { nome: "Escala", tela: "escalaAngico" };
   const g = [
+    { nome: "Pendências", dica: "Ver o que falta lançar", tela: "pend_" + k, largo: true },
     { nome: "Receber plantão", dica: "Ao chegar: tinas, decantador, filtros e floculação", tela: "plantao_" + k, largo: true },
     k === "sd" ? { nome: "Leituras das 7h", dica: "Todo dia", tela: "leit7" } : k === "angico" ? { nome: "Leituras", dica: "Macro às 7h, Coelba e bomba", sub: ANG_BOTAO.sub.filter(i => i.tela !== "angHist") } : { nome: "Leituras das 7h", dica: "Saída, vazão e Buriti Cortado", tela: "macrosMozondo" },
     { nome: "Níveis", dica: "De 2 em 2 horas", tela: NIVEL_TELAS[k][0] },
@@ -3108,7 +3188,7 @@ window.menuNaTela = itens; // a lista exatamente como aparece na tela (abrir(i) 
   }
   // 09/11: aviso "As SS são atualizadas pelo escritório..." retirado a pedido da gerência
   const porGrupos = !pilha.length && itens.some(i => i.grupo);
-  if (porGrupos) { html += '<div id="bact_aviso"></div>' + htmlGruposEta(itens); setTimeout(bactAviso, 0); }
+  if (porGrupos) { html += '<div id="bact_aviso"></div>' + htmlGruposEta(itens); setTimeout(bactAviso, 0); const pk = etaDaPessoa(); if (pk) setTimeout(() => pendContar(pk), 0); }
   else html += `<h2>${titulo}</h2><div class="grid"${gradeThiago ? ' style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"' : ""}>`;
   if (!porGrupos) itens.forEach((it, i) => {
     const nomeBotao = it.urgente ? `Demandas urgentes (${window.qtdUrgentes || 0})` : it.nome;
@@ -13190,7 +13270,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "26/12 16h40";
+const VERSAO_PAINEL = "26/12 17h00";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
