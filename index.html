@@ -80,7 +80,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="atualizarAgora()" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 26/12 20h00</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 26/12 20h10</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -1843,7 +1843,7 @@ function bactFotoHtml(k) {
 function bactFotoEscolher() { const i = document.getElementById("bf_arq"); i.value = ""; i.click(); }
 async function bactFotoCarregar(k) {
   const b = document.getElementById("bf_lista"); if (!b) return; const ger = window.MODO_GERENTE && !emPrevia();
-  try { const l = (await lerHist(["foto de papel"])).filter(d => d.tipo === "bact" && d.eta === k && (d.fotos || []).length); b.innerHTML = l.length ? `<b>Já enviadas</b>` + l.slice(0, ger ? 60 : 6).map(d => `<div style="padding:6px 0;border-top:1px solid #e5eaf0">✅ ${formatarQuando(d.em)} · ${sspEsc(sspNome(d.quem))}${linksFotos(d.fotos, "ver")}</div>`).join("") : "Nenhuma foto enviada ainda."; }
+  try { const l = (await lerHist(["foto de papel"])).filter(d => d.tipo === "bact" && d.eta === k && (d.fotos || []).length && fotoMinha(d)); b.innerHTML = l.length ? `<b>${ger ? "Já enviadas" : "As suas fotos já enviadas"}</b>` + l.slice(0, ger ? 60 : 6).map(d => `<div style="padding:6px 0;border-top:1px solid #e5eaf0">✅ ${formatarQuando(d.em)} · ${sspEsc(sspNome(d.quem))}${linksFotos(d.fotos, "ver")}</div>`).join("") : (ger ? "Nenhuma foto enviada ainda." : "Você ainda não mandou foto."); }
   catch (e) { b.textContent = "Não consegui carregar. Verifique a internet."; }
 }
 async function bactFotoEnviar(k) {
@@ -2415,12 +2415,15 @@ async function papelEnviar(tipo, k) {
 Object.keys(PAPEL_LOCAL).forEach(k => PAPEL_LOCAL[k][1].forEach(t => { TELAS["papel_" + t + "_" + k] = () => t === "bact" ? `<h2>Formulário bacteriológico – ${PAPEL_LOCAL[k][0]}</h2>` + bactFotoHtml(k) : telaPapel(t, k); }));
 // 26/12 (Deyse): as 2 fotos do fim do plantão (Siságua e turbidez dos filtros) em um botão só. Grava na mesma "foto de papel", agora também com o turno
 const FOTOS_PLANTAO = [["sisagua", "Folha do Siságua", "Lavou filtro? Anote no quadro de baixo da folha: <b>hora, duração e filtro</b>."], ["turb", "Folha da turbidez dos filtros", "Todos os filtros, com data, hora e operador."]];
+// 26/12 (Deyse): a foto aparece só para ela e para o operador que mandou. O colega do mesmo plantão vê que já foi enviada, sem a foto
+const fotoMinha = d => (window.MODO_GERENTE && !emPrevia()) || (!!normalizarNome(d.quem) && identidadeAtual().includes(normalizarNome(d.quem)));
+const ftMeu = (k, x) => pendQuem(k, x.slice(0, 10), x.slice(11)).split(" e ").some(q => q && identidadeAtual().includes(normalizarNome(q)));
 const ftNome = (k, x) => x.slice(8, 10) + "/" + x.slice(5, 7) + (k === "angico" ? "" : x.slice(11) === "noite" ? ", plantão da noite" : ", plantão do dia");
 function ftPlantoes(k) { // do mais novo para o mais antigo, só os que já começaram
   const l = [], agora = pendData(Date.now()); for (let d = hojeISO(); d >= PEND_INI && l.length < 62; d = pendMais(d, -1)) (k === "angico" ? ["dia"] : ["noite", "dia"]).forEach(t => { if (d + (k === "angico" ? "T05:00" : t === "dia" ? "T07:00" : "T19:00") <= agora) l.push(d + "|" + t); }); return l;
 }
 function ftDeAgora(k) { // na troca de turno, quem está saindo ainda vê o plantão dele por 3 horas
-  const l = ftPlantoes(k), meu = x => pendQuem(k, x.slice(0, 10), x.slice(11)).split(" e ").some(q => q && identidadeAtual().includes(normalizarNome(q))), h = Number(pendData(Date.now()).slice(11, 13)) % 12;
+  const l = ftPlantoes(k), meu = x => ftMeu(k, x), h = Number(pendData(Date.now()).slice(11, 13)) % 12;
   return l[1] && h >= 7 && h < 10 && k !== "angico" && meu(l[1]) && !meu(l[0]) ? l[1] : l[0] || PEND_INI + "|dia";
 }
 function telaFotos(k) {
@@ -2431,14 +2434,14 @@ async function ftCarregar() { try { window.ftH = (await lerHist(["foto de papel"
 // a foto antiga não tem o turno: vale o horário em que chegou (até 19h30 = dia)
 const ftDe = (x, t) => (window.ftH || []).filter(d => d.tipo === t && d.dia === x.slice(0, 10) && (window.ftK === "angico" || (d.turno || (pendData(d.em) >= x.slice(0, 10) + "T19:30" ? "noite" : "dia")) === x.slice(11)));
 function ftMostrar(x) {
-  const b = document.getElementById("ft_box"), k = window.ftK; if (!b) return; if (x) { window.ftX = x; window.scrollTo(0, 0); } x = window.ftX; const ger = window.MODO_GERENTE && !emPrevia(), l = ftPlantoes(k), foi = FOTOS_PLANTAO.filter(f => ftDe(x, f[0]).length).length, ok = '<b style="color:#15603a">✅</b>', nao = '<b style="color:#A8480A">falta</b>';
+  const b = document.getElementById("ft_box"), k = window.ftK; if (!b) return; if (x) { window.ftX = x; window.scrollTo(0, 0); } x = window.ftX; const ger = window.MODO_GERENTE && !emPrevia(), l = ftPlantoes(k).filter((q, i) => ger || i === 0 || q === x || ftMeu(k, q) || FOTOS_PLANTAO.some(f => ftDe(q, f[0]).some(fotoMinha))), foi = FOTOS_PLANTAO.filter(f => ftDe(x, f[0]).length).length, ok = '<b style="color:#15603a">✅</b>', nao = '<b style="color:#A8480A">falta</b>';
   b.innerHTML = `<select class="campo" aria-label="Plantão" onchange="ftMostrar(this.value)">${l.map(q => `<option value="${q}"${q === x ? " selected" : ""}>${ftNome(k, q)}${pendQuem(k, q.slice(0, 10), q.slice(11)) ? " – " + sspEsc(pendQuem(k, q.slice(0, 10), q.slice(11))) : ""}</option>`).join("")}</select>
     ${foi === FOTOS_PLANTAO.length ? `<div class="aviso" style="background:#e7f6ec;border-left-color:#15803d"><b>✅ As 2 fotos deste plantão já foram enviadas.</b></div>` : ""}
-    ${FOTOS_PLANTAO.map(([t, nome, dica], i) => { const f = ftDe(x, t), qt = f.reduce((s, d) => s + d.fotos.length, 0);
-      return `<div class="card" style="margin-bottom:10px;border-left:6px solid ${qt ? "#15803d" : "#A8480A"}"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:18px">${i + 1}. ${nome}</b>${qt ? `<b style="color:#15603a;white-space:nowrap">✅ Enviada</b>` : `<b style="color:#A8480A;white-space:nowrap">Falta</b>`}</div><div style="font-size:15px;margin-top:4px">${qt ? qt + " foto(s), " + sspEsc(sspNome(f[0].quem)) + linksFotos(f.flatMap(d => d.fotos), "ver") : t === "sisagua" && k === "angico" ? "" : dica}</div>${ger ? "" : `<button class="acao" style="${qt ? "background:#555" : ""}" onclick="ftEscolher('${t}')">📷 ${qt ? "Mandar mais uma" : "Enviar foto"}</button>`}</div>`; }).join("")}
+    ${FOTOS_PLANTAO.map(([t, nome, dica], i) => { const f = ftDe(x, t), vejo = f.filter(fotoMinha), qt = f.reduce((s, d) => s + d.fotos.length, 0);
+      return `<div class="card" style="margin-bottom:10px;border-left:6px solid ${qt ? "#15803d" : "#A8480A"}"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:18px">${i + 1}. ${nome}</b>${qt ? `<b style="color:#15603a;white-space:nowrap">✅ Enviada</b>` : `<b style="color:#A8480A;white-space:nowrap">Falta</b>`}</div><div style="font-size:15px;margin-top:4px">${qt ? (vejo.length ? vejo.reduce((s, d) => s + d.fotos.length, 0) + " foto(s), " + sspEsc(sspNome(vejo[0].quem)) + linksFotos(vejo.flatMap(d => d.fotos), "ver") : "Já enviada por " + sspEsc(sspNome(f[0].quem)) + ".") : t === "sisagua" && k === "angico" ? "" : dica}</div>${ger ? "" : `<button class="acao" style="${qt ? "background:#555" : ""}" onclick="ftEscolher('${t}')">📷 ${qt ? "Mandar mais uma" : "Enviar foto"}</button>`}</div>`; }).join("")}
     <div class="nota" style="font-size:15px">O papel inteiro, com os números legíveis. Pode mandar mais de uma foto. Não tem problema repetir a parte do colega.${x.slice(11) === "noite" ? " <b>No plantão da noite:</b> a folha completa do dia anterior, com 20h e 22h, e a folha do dia novo, de 0h às 6h." : ""}</div>
     <details class="card" style="margin-top:10px"><summary><b>Horário certo das coletas</b></summary>${FOTOS_PLANTAO.map(f => `<div style="margin-top:6px"><b>${f[1].replace("Folha d", "D").replace(/^Do |^Da /, "")}:</b> ${(PAPEL_HORAS[k] || {})[f[0]] || ""}</div>`).join("")}<div class="nota">Anote a hora em que a coleta foi feita de verdade.</div></details>
-    ${l.length > 1 ? `<h3>Todos os plantões</h3>` + l.map(q => `<button onclick="ftMostrar('${q}')" class="card" style="display:block;width:100%;text-align:left;margin-bottom:8px;font-size:16px;color:#14263A"><b>${ftNome(k, q)}</b> <span style="color:#52657A">${sspEsc(pendQuem(k, q.slice(0, 10), q.slice(11)))}</span><br>Siságua ${ftDe(q, "sisagua").length ? ok : nao} · Turbidez ${ftDe(q, "turb").length ? ok : nao}</button>`).join("") : ""}`;
+    ${l.length > 1 ? `<h3>${ger ? "Todos os plantões" : "Seus plantões"}</h3>` + l.map(q => `<button onclick="ftMostrar('${q}')" class="card" style="display:block;width:100%;text-align:left;margin-bottom:8px;font-size:16px;color:#14263A"><b>${ftNome(k, q)}</b> <span style="color:#52657A">${sspEsc(pendQuem(k, q.slice(0, 10), q.slice(11)))}</span><br>Siságua ${ftDe(q, "sisagua").length ? ok : nao} · Turbidez ${ftDe(q, "turb").length ? ok : nao}</button>`).join("") : ""}`;
 }
 function ftEscolher(t) { window.ftTipo = t; const i = document.getElementById("ft_arq"); i.value = ""; i.click(); }
 async function ftEnviar() {
@@ -13040,7 +13043,7 @@ function histLeitMostrar() {
 const HIST_AGUA_CURTO = { cor: "Cor", tur: "Turb.", ph: "pH", alc: "Alcal.", turf: "Turb. filtro", phc: "pH coag.", pht: "pH", alcf: "Alcal. filtr.", flu: "Flúor", clo: "Cloro" };
 function telaHistAgua(t, k) { setTimeout(() => histAguaCarregar(t, k), 0); return `<h2>${t === "bruta" ? "Água bruta" : "Água tratada"}</h2><div id="ha_box">Carregando...</div>`; }
 async function histAguaCarregar(t, k) {
-  try { const h = await lerHist([AGUA[t].titulo, "foto de papel"]), o = {}, f = {}; h.forEach(d => { if (d.eta !== k || !d.dia) return; if (d.titulo === "foto de papel") { if (d.tipo === "sisagua") (f[d.dia] = f[d.dia] || []).push(...(d.fotos || [])); } else if (d.p && !o[d.dia]) o[d.dia] = d; });
+  try { const h = await lerHist([AGUA[t].titulo, "foto de papel"]), o = {}, f = {}; h.forEach(d => { if (d.eta !== k || !d.dia) return; if (d.titulo === "foto de papel") { if (d.tipo === "sisagua" && fotoMinha(d)) (f[d.dia] = f[d.dia] || []).push(...(d.fotos || [])); } else if (d.p && !o[d.dia]) o[d.dia] = d; });
     window.haD = { t, k, o, f }; histAguaMostrar(); } catch (e) { const b = document.getElementById("ha_box"); if (b) b.textContent = hFalhou; }
 }
 function histAguaMostrar() {
@@ -13803,7 +13806,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "26/12 20h00";
+const VERSAO_PAINEL = "26/12 20h10";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
