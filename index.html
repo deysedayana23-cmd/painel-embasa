@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 26/12 17h30</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 26/12 17h40</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -95,7 +95,7 @@ function GRADE(nomes, inicio = 0, fim = 22) {
   return `<input type="date" class="campo" value="${hojeISO()}"><div class="nota">Leitura a cada 2 horas, de ${String(inicio).padStart(2, "0")}:00 às ${String(fim).padStart(2, "0")}:00.</div>
     <table><tr><th>Hora</th>${nomes.map(n => `<th>${n}</th>`).join("")}</tr>` +
     horas.map(h => `<tr><td>${h}</td>${nomes.map(() => `<td><input class="campo" style="margin:0;padding:6px" placeholder="MCA"></td>`).join("")}</tr>`).join("") +
-    `</table><button class="acao" style="background:#555" onclick="verHistorico('Niveis')">Ver histórico de níveis</button>`;
+    `</table><button class="acao" style="background:#555" onclick="nivelAbrirDia('${nomes[0]}', this)">Ver histórico de níveis</button>`;
 }
 
 function tabela(cab, linhas) {
@@ -2402,8 +2402,21 @@ async function pendContar(k) {
 }
 ["sd", "angico", "mozondo"].forEach(k => { TELAS["pend_" + k] = () => telaPend(k); });
 // ---------- gráfico do nível dos reservatórios ----------
-function telaNivelGraf(k) { setTimeout(() => nivelGrafCarregar(k), 0);
-  return `<h2>Nível dos reservatórios – ${FILTROS_ETA[k].nome}</h2><select id="ng_dias" class="campo" onchange="nivelGrafCarregar('${k}')"><option value="1">Últimas 24 horas</option><option value="3" selected>Últimos 3 dias</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option></select><div id="ng_box">Carregando...</div>`; }
+// 26/12 (Deyse): todo histórico de nível abre no gráfico do dia; o período continua como opção
+const nivelDiaNav = (k, dia) => `<div style="display:grid;grid-template-columns:56px 1fr 56px;gap:8px;align-items:center"><button class="acao" style="margin:0;padding:12px 0" aria-label="Dia anterior" onclick="nivelDiaMuda('${k}',-1)">◀</button><input type="date" id="nh_data" class="campo" style="margin:0" value="${dia || hojeISO()}" max="${hojeISO()}" onchange="carregarNiveis('${k}')"><button class="acao" style="margin:0;padding:12px 0" aria-label="Dia seguinte" onclick="nivelDiaMuda('${k}',1)">▶</button></div>`;
+function nivelGrafModo(k) {
+  const box = document.getElementById("ng_box"); if (!box) return;
+  if (document.getElementById("ng_dias").value !== "0") { box.textContent = "Carregando..."; nivelGrafCarregar(k); return; }
+  box.innerHTML = nivelDiaNav(k) + `<div id="nh_lista">Carregando...</div>`; carregarNiveis(k);
+}
+function nivelAbrirDia(reservatorio, btn) {
+  const k = Object.keys(NIVEL_HIST).find(x => NIVEL_HIST[x].reservatorios.includes(reservatorio)); if (!k) { verHistorico("Niveis"); return; }
+  const area = btn && btn.closest("#pd_tela, #app"), d = area && area.querySelector('input[type="date"]'), dia = d && d.value, pend = !!document.getElementById("pd_tela");
+  document.getElementById("app").innerHTML = `<button class="voltar" onclick="${pend ? "pendVoltar()" : "renderAtual()"}">← Voltar</button><h2>Histórico de níveis – ${NIVEL_HIST[k].titulo}</h2>` + nivelDiaNav(k, dia) + `<div id="nh_lista">Carregando...</div>`;
+  window.scrollTo(0, 0); carregarNiveis(k);
+}
+function telaNivelGraf(k) { setTimeout(() => nivelGrafModo(k), 0);
+  return `<h2>Nível dos reservatórios – ${FILTROS_ETA[k].nome}</h2><select id="ng_dias" class="campo" onchange="nivelGrafModo('${k}')"><option value="0" selected>Dia a dia, por horário</option><option value="1">Últimas 24 horas</option><option value="3">Últimos 3 dias</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option></select><div id="ng_box">Carregando...</div>`; }
 async function nivelGrafCarregar(k) {
   const box = document.getElementById("ng_box"); if (!box) return; const dias = Number(document.getElementById("ng_dias").value), ini = desdeDias(dias);
   try {
@@ -2642,7 +2655,7 @@ function menuGruposEta(itens) {
     k === "sd" ? { nome: "Leituras das 7h", dica: "Todo dia", tela: "leit7" } : k === "angico" ? { nome: "Leituras", dica: "Macro às 7h, Coelba e bomba", sub: ANG_BOTAO.sub.filter(i => i.tela !== "angHist") } : { nome: "Leituras das 7h", dica: "Saída, vazão e Buriti Cortado", tela: "macrosMozondo" },
     { nome: "Níveis", dica: "De 2 em 2 horas", tela: NIVEL_TELAS[k][0] },
     { nome: "Produto químico", dica: "Usou ou recebeu", sub: [{ nome: "Alimentar o sistema", tela: "quimicoAlimentar" }, { nome: "Consultar estoque", tela: "quimicoEstoque" }, { nome: "Histórico de uso e recebimento", tela: "quimicoHistorico" }] },
-    { nome: "Lavar filtro", dica: "Início e fim", tela: "filtro_" + k }, ...(BACT_ETAS.includes(k) ? [{ nome: "Coleta bacteriológica", dica: "Retirar em 24 horas", tela: "bact_" + k }] : []), { nome: "Livro do plantão", dica: "Anormalidades e ocorrências", tela: "livro_" + k, largo: !BACT_ETAS.includes(k) }, ...papelMenu(k), { nome: "Água bruta", dica: "Físico-químico do dia", tela: "bruta_" + k }, { nome: "Água tratada", dica: "Físico-químico do dia", tela: "tratada_" + k }, ...(k !== "sd" ? [] : [{ nome: "Jupiter: o que falta digitar", dica: "Siságua e bacteriológico", tela: "jup_" + k, largo: true }])].map(i => Object.assign(i, { grupo: "rotina" }))
+    { nome: "Lavar filtro", dica: "Início e fim", tela: "filtro_" + k }, ...(BACT_ETAS.includes(k) ? [{ nome: "Coleta bacteriológica", dica: "Retirar em 24 horas", tela: "bact_" + k }] : []), { nome: "Livro do plantão", dica: "Anormalidades e ocorrências", tela: "livro_" + k, largo: !BACT_ETAS.includes(k) }, ...papelMenu(k), { nome: "Água bruta", dica: "Físico-químico do dia", tela: "bruta_" + k }, { nome: "Água tratada", dica: "Físico-químico do dia", tela: "tratada_" + k }].map(i => Object.assign(i, { grupo: "rotina" }))
     .concat([{ nome: "Ocorrência", sub: [{ nome: "Solicitar abertura", tela: "ocorAbrir" }, { nome: "Minhas ocorrências", tela: "ocorMinhas" }] }, { nome: "Vazamento", tela: "vazPedido" }, { nome: "Coelba", tela: "coelba" }].map(i => Object.assign(i, { grupo: "avisar" })),
       [k === "sd" ? { nome: "Telemetria", tela: "telemetria" } : null, { nome: "Históricos", sub: hist }, escala, { nome: "Mapa", tela: "mapaCompleto" }].filter(Boolean).map(i => Object.assign(i, { grupo: "consultar" })),
       PEDIDOS_EQUIPE.filter(i => i.tela !== "conserto").map(i => Object.assign({}, i, { grupo: "pedidos", nome: { ferias: "Férias", pedidoUNBA: "UNBA", aquisicao: "RILC – compra em loja", }[i.tela] || i.nome })), { nome: "Manutenção e reforma", tela: "manutEta", grupo: "pedidos" }, { nome: "Formulários", tela: "formularios", grupo: "pedidos" });
@@ -13272,7 +13285,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "26/12 17h30";
+const VERSAO_PAINEL = "26/12 17h40";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
