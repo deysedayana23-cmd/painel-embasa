@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 26/12 17h40</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 26/12 17h50</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -3017,7 +3017,7 @@ function mostrarMenu(itens, titulo) {
   if (!pilha.length && ["luzenildo", "joaquim", "carlito", "francisco"].some(n => identidadeAtual().includes(n)))
     itens = itens.map(i => ["pendExecutar", "ssDigiteam"].includes(i.tela) ? Object.assign({}, i, { prioridade: true }) : i);
   // 09/11: Telemetria só para quem é de São Desidério (gerência, escritório, agentes e operadores da ETA de São Desidério)
-  const ehDeSD = (window.MODO_GERENTE && !emPrevia()) || ["deyse", "thiago", "tiago", "igor", "oseias", "luzenildo", "joaquim", "carlito", "francisco", "acacio", "janiolima", "eduardo"].some(n => identidadeAtual().includes(n));
+  const ehDeSD = true; // 26/12 (Deyse): a telemetria aparece para toda a equipe (antes, só São Desidério)
   if (!ehDeSD) itens = itens.filter(i => i.tela !== "telemetria").map(i => i.nome === "Outros" && i.sub ? Object.assign({}, i, { sub: i.sub.filter(j => j.tela !== "telemetria") }) : i);
   // 20/11: entrega de contas à prefeitura é só do Matheus (e da gerência) – sai do menu de todos os outros
   const ehPrefeitura = (window.MODO_GERENTE && !emPrevia()) || ["sinval", "simval", "cival", "matheus", "mateus", "deyse"].some(n => identidadeAtual().includes(n));
@@ -3192,6 +3192,7 @@ function mostrarMenu(itens, titulo) {
     }
   }
   if (!pilha.length) itens = menuRede(menuAguaBruta(menuGruposEta(menuRotinaEta(menuPedidosEquipe(menuEtaSD(itens)))))); // 21/12
+  if (!pilha.length && !JSON.stringify(itens).includes('"telemetria"')) { const kT = itens.findIndex(i => i.nome === "Outros"), bT = { nome: "Telemetria", tela: "telemetria", grupo: "consultar" }; itens = kT >= 0 ? [...itens.slice(0, kT), bT, ...itens.slice(kT)] : [...itens, bT]; } // 26/12 (Deyse): para todos
 window.menuNaTela = itens; // a lista exatamente como aparece na tela (abrir(i) usa esta lista)
   const app = document.getElementById("app");
   let html = "";
@@ -10705,9 +10706,9 @@ async function carregarTelemetria() {
     let topo = "";
     if (cards) {
       const q = Date.parse(String(ult[1] || "")), horas = isNaN(q) ? null : (Date.now() - q) / 36e5;
-      topo = `<div class="nota" style="margin-bottom:8px">Atualizado ${isNaN(q) ? "" : "em " + formatarQuando(new Date(q).toISOString())} · atualização automática às 7h, 10h, 15h e 18h.</div>` +
-        (horas !== null && horas > 5 ? `<div style="background:#fef3c7;color:#92400e;border-radius:8px;padding:8px;margin-bottom:8px;font-weight:bold">⚠ Dados atrasados: a última atualização foi há ${Math.round(horas)} horas.</div>` : "");
-    } else topo = `<div class="card" style="border-left:6px solid #b45309">Os dados da telemetria ainda não chegaram ao painel. A atualização é automática, às 6h, 10h, 13h, 15h, 18h e 21h.</div>`;
+      topo = `<div class="nota" style="margin-bottom:8px">Atualizado ${isNaN(q) ? "" : "em " + formatarQuando(new Date(q).toISOString())}.</div>` +
+        (horas !== null && horas > 5 ? `<div style="background:#fef3c7;color:#92400e;border-radius:8px;padding:8px;margin-bottom:8px;font-weight:bold">⚠ Atenção: estes dados são de ${Math.round(horas)} horas atrás. Se precisar da situação de agora, peça ao escritório.</div>` : "");
+    } else topo = `<div class="card" style="border-left:6px solid #b45309">Os dados da telemetria ainda não chegaram ao painel. Peça a atualização ao escritório.</div>`;
     let acesso = "";
     if (ger && l) {
       const [link, cust, usu, sen] = [0, 1, 2, 3].map(k => String(l[k] || "").trim()); // aba Telemetria: link | customer | usuario | senha
@@ -13285,7 +13286,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "26/12 17h40";
+const VERSAO_PAINEL = "26/12 17h50";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
