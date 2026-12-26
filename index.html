@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 26/12 17h50</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 26/12 18h10</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -2735,7 +2735,7 @@ async function carregarFiltros(k) {
     const l = r.dados.slice(1).filter(x => String(x[2]).startsWith(pre) && !isNaN(new Date(x[0]))).sort((a, b) => new Date(b[0]) - new Date(a[0])).slice(0, 100), dias = {};
     l.forEach(x => { const d = new Date(x[0]).toLocaleDateString("pt-BR", { timeZone: "America/Bahia" }); (dias[d] = dias[d] || []).push(x); });
     box.innerHTML = l.length ? Object.keys(dias).map(d => `<div class="card" style="margin-top:10px"><b>${d}</b> · ${dias[d].length} lavagem(ns)` + dias[d].map(x => { const a = new Date(x[0]), z = new Date(a.getTime() + Number(x[3]) * 60000);
-      return `<div style="margin-top:8px"><b>Filtro ${sspEsc(String(x[2]).slice(pre.length))}</b> · ${hora(a)} às ${hora(z)} · ${sspEsc(x[3])} min · ${sspEsc(x[1])}<br><span class="nota">Digitado: ${seloDigitacao(z, x[5])}</span>${x[6] ? "<br>" + sspEsc(x[6]) : ""}</div>`; }).join("") + `</div>`).join("") : "Nenhuma lavagem informada ainda.";
+      return `<div style="margin-top:8px"><b>Filtro ${sspEsc(String(x[2]).slice(pre.length))}</b> · ${hora(a)}${Number(x[3]) > 0 ? " às " + hora(z) + " · " + sspEsc(x[3]) + " min" : " · duração não anotada"} · ${sspEsc(x[1])}<br><span class="nota">Digitado: ${seloDigitacao(z, x[5])}</span>${x[6] ? "<br>" + sspEsc(x[6]) : ""}</div>`; }).join("") + `</div>`).join("") : "Nenhuma lavagem informada ainda.";
   } catch (e) { box.textContent = "Não consegui carregar. Verifique a internet."; }
 }
 Object.keys(FILTROS_ETA).forEach(k => { TELAS["filtro_" + k] = () => telaFiltro(k);
@@ -12127,6 +12127,7 @@ async function enviarFerramentas() {
     }
   });
   if (linhas.length === 0) { alert("Escolha pelo menos uma ferramenta com quantidade maior que 0."); return; }
+  if (await pedidoJaFeito("Ferramentas", linhas)) return;
   try {
     const res = await chamarApi({ acao: "gravarVarias", usuario: u, senha: window.credenciais.senha, aba: "Ferramentas", linhas: linhas });
     alert(res.erro ? res.erro : "Pedido de ferramentas enviado.");
@@ -12148,6 +12149,7 @@ async function enviarEpi() {
     }
   });
   if (linhas.length === 0) { alert("Escolha pelo menos um item com quantidade maior que 0."); return; }
+  if (await pedidoJaFeito("EPI", linhas)) return;
   try {
     const res = await chamarApi({ acao: "gravarVarias", usuario: u, senha: window.credenciais.senha, aba: "EPI", linhas: linhas });
     alert(res.erro ? res.erro : "Pedido de EPI enviado. Ele aparece em Meus pedidos como pendente.");
@@ -12656,12 +12658,83 @@ async function salvarTela(btn, aba) {
 }
 
 // ===== VER HISTÓRICO (lê as últimas linhas salvas na planilha) =====
+// 26/12 (Deyse): históricos em cartões; o de produto químico tem gráfico por produto e junta os lançamentos de antes de 21/12,
+// que ficaram na aba QUIM_ANTIGO quando o saldo recomeçou. Os antigos só aparecem aqui: não entram no saldo.
+const QUIM_ANTIGO = "Quimicos_historico_ate_21-12-2026";
+const histDia = v => { const d = new Date(v); return isNaN(d) ? "" : new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bahia" }).format(d); };
+const histHora = v => { const d = new Date(v); return isNaN(d) ? "" : d.toLocaleTimeString("pt-BR", { timeZone: "America/Bahia", hour: "2-digit", minute: "2-digit" }); };
+const histTitulo = d => d ? d.slice(8) + "/" + d.slice(5, 7) + " · " + new Date(d + "T12:00:00Z").toLocaleDateString("pt-BR", { timeZone: "UTC", weekday: "long" }) : "Sem data";
+const histChip = (rot, on, acao) => `<button type="button" onclick="${acao}" aria-pressed="${on}" style="flex:1;min-width:90px;padding:11px 6px;border-radius:9px;font-size:15px;font-weight:700;border:1px solid ${on ? "#0C447C" : "#b8c4d1"};background:${on ? "#0C447C" : "#fff"};color:${on ? "#fff" : "#14263A"}">${rot}</button>`;
+const histLinha = (a, b) => `<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #e5eaf0;font-size:16px"><span>${a}</span><span style="text-align:right">${b}</span></div>`;
+const histVoltar = `<button class="voltar" onclick="renderAtual()">← Voltar</button>`;
+async function histQuimico() {
+  const app = document.getElementById("app"), pede = aba => chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba });
+  app.innerHTML = histVoltar + `<h2>Histórico de produto químico</h2><div class="nota">Carregando...</div>`;
+  try {
+    const [r, v] = await Promise.all([pede("Quimicos"), pede(QUIM_ANTIGO).catch(() => ({ dados: [] }))]); if (r.erro) { app.innerHTML = histVoltar + `<p>${sspEsc(r.erro)}</p>`; return; }
+    const mov = (d, velho) => (d || []).slice(1).map(linhaQuimico).map(x => ({ eta: x[2], p: x[4], q: (parseFloat(x[5]) || 0) * (x[6] === "Gramas" ? 0.001 : 1), sai: x[3] === "Retirada" || x[3] === "Consumo", dia: histDia(x[7] || x[0]), hora: x[7] ? histHora(x[7]) : "", quem: sspNome(x[1] || ""), abre: QUIM_ABERTURA.test(x[8] || ""), obs: String(x[8] || ""), velho }));
+    const dez = {}; try { (await lerHist(["estoque dezembro/2026"])).forEach(d => { if (!dez[d.eta]) dez[d.eta] = d.p; }); } catch (e) {}
+    const ks = Object.keys(FILTROS_ETA).filter(k => etasDaPessoa().includes(FILTROS_ETA[k].nome));
+    window.hqD = { l: [...mov(r.dados), ...mov(v.dados, true)].filter(x => x.dia), dez, ks, k: ks[0], mes: hojeISO().slice(0, 7), falhou: !v.dados };
+    histQuimicoMostrar();
+  } catch (e) { app.innerHTML = histVoltar + `<p>Não consegui carregar o histórico. Verifique a internet.</p>`; }
+}
+function histQuimicoGrafico(p, dias, por) {
+  const W = 344, H = 150, B = 20, T = 18, s = (W - 8) / dias.length, bw = Math.max(4, Math.min(26, s - 3)), base = H - B, val = dias.map(d => { const m = por[d] && por[d][p]; return m && m.nSai ? Math.round(m.sai * 100) / 100 : null; }), topo = Math.max(1, ...val.map(x => x || 0)), total = val.reduce((a, b) => a + (b || 0), 0);
+  return `<div class="card" style="margin-top:10px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b style="font-size:17px">${p}</b><span style="font-size:15px">retirada no mês: <b>${nBR(total)} ${p === "Flúor" ? "L" : "kg"}</b></span></div>
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="Retirada de ${p} por dia"><line x1="4" x2="${W - 4}" y1="${base}" y2="${base}" stroke="#B8C4D1"/>${dias.map((d, i) => { const x = 4 + s * i, c = x + s / 2, q = val[i], h = q > 0 ? Math.max(3, q / topo * (base - T)) : 0;
+      return (q > 0 ? `<rect x="${c - bw / 2}" y="${base - h}" width="${bw}" height="${h}" rx="${Math.min(3, bw / 3)}" fill="#0C6BC4"/><text x="${c}" y="${base - h - 4}" text-anchor="middle" font-size="${dias.length > 20 ? 9 : 12}" font-weight="700" fill="#14263A">${nBR(q)}</text>` : q !== null ? `<rect x="${c - bw / 2}" y="${base - 2}" width="${bw}" height="2" fill="#0C6BC4"/>` : "") + (dias.length < 16 || i % 5 === 0 || i === dias.length - 1 ? `<text x="${c}" y="${H - 5}" text-anchor="middle" font-size="11" fill="#52657A">${Number(d.slice(8))}</text>` : "") + `<rect x="${x}" y="0" width="${s}" height="${H}" fill="transparent" onclick="histQuimicoIr('${d}')"/>`; }).join("")}</svg></div>`;
+}
+function histQuimicoIr(d) { const e = document.getElementById("hq_" + d); if (e) { e.scrollIntoView({ behavior: "smooth", block: "center" }); e.style.outline = "3px solid #0C6BC4"; setTimeout(() => { e.style.outline = ""; }, 1600); } }
+function histQuimicoMostrar(k, mes) {
+  const D = window.hqD; if (k) D.k = k; if (mes) D.mes = mes; if (!D.k) { document.getElementById("app").innerHTML = histVoltar + "<p>Você não tem ETA cadastrada.</p>"; return; }
+  const eta = FILTROS_ETA[D.k].nome, prod = produtosTela(), un = p => p === "Flúor" ? "L" : "kg", l = D.l.filter(x => x.eta === eta && prod.includes(x.p)), meses = [...new Set([hojeISO().slice(0, 7), ...D.l.filter(x => x.eta === eta).map(x => x.dia.slice(0, 7))])].sort().reverse(); if (!meses.includes(D.mes)) D.mes = meses[0];
+  const saldo = p => l.filter(x => x.p === p && !x.velho).reduce((s, x) => s + (x.sai ? -x.q : x.q), 0), m = l.filter(x => x.dia.startsWith(D.mes)), por = {};
+  m.forEach(x => { const d = por[x.dia] = por[x.dia] || { quem: new Set(), obs: [] }, y = d[x.p] = d[x.p] || { sai: 0, ent: 0, ini: null, nSai: 0, h: [] };
+    if (x.abre) y.ini = (y.ini || 0) + x.q; else { if (x.sai) { y.sai += x.q; y.nSai++; } else y.ent += x.q; if (x.quem) d.quem.add(x.quem); if (x.q > 0 && x.hora) y.h.push(x.hora); } if (/^Correção/.test(x.obs)) d.obs.push(x.obs); });
+  const fim = D.mes === hojeISO().slice(0, 7) ? Number(hojeISO().slice(8)) : new Date(Date.UTC(+D.mes.slice(0, 4), +D.mes.slice(5), 0)).getUTCDate(), dias = Array.from({ length: fim }, (_, i) => D.mes + "-" + String(i + 1).padStart(2, "0"));
+  const dz = D.mes === "2026-12" && D.dez[D.k], falta = dz ? prod.map(p => { const e = dz[p] || {}, t = g => l.filter(x => x.velho && x.p === p && x.dia.startsWith("2026-12") && g(x)).reduce((s, x) => s + x.q, 0), c = Math.round(((e.cons || 0) - t(x => x.sai)) * 100) / 100, rc = Math.round(((e.rec || 0) - t(x => !x.sai)) * 100) / 100; return [c > 0 ? "retirada de " + nBR(c) + " " + un(p) : "", rc > 0 ? "recebimento de " + nBR(rc) + " " + un(p) : ""].filter(Boolean).map(z => p + ": " + z); }).flat() : [];
+  document.getElementById("app").innerHTML = histVoltar + `<h2>Histórico de produto químico</h2>` + (D.ks.length > 1 ? `<div style="display:flex;gap:6px;margin-bottom:8px">${D.ks.map(q => histChip(FILTROS_ETA[q].nome.replace("ETA ", ""), q === D.k, `histQuimicoMostrar('${q}')`)).join("")}</div>` : `<div class="nota">${eta}</div>`) +
+    `<select class="campo" aria-label="Mês" onchange="histQuimicoMostrar('', this.value)">${meses.map(x => `<option value="${x}"${x === D.mes ? " selected" : ""}>${NOMES_MESES[+x.slice(5) - 1]} ${x.slice(0, 4)}</option>`).join("")}</select>
+    <div style="display:grid;grid-template-columns:repeat(${prod.length},1fr);gap:8px">${prod.map(p => `<div class="card"><div class="nota" style="margin:0">${p} em estoque hoje</div><div style="font-size:26px;font-weight:700">${nBR(saldo(p))} ${un(p)}</div></div>`).join("")}</div>` +
+    (falta.length ? `<div class="aviso" style="margin-top:10px"><b>Dia a dia incompleto.</b> As folhas de 1 a 21/12 têm a mais: ${falta.join("; ")}.</div>` : "") + (D.falhou ? `<div class="nota">Os lançamentos anteriores a 21/12 não abriram agora.</div>` : "") +
+    (m.length ? prod.map(p => histQuimicoGrafico(p, dias, por)).join("") + `<div class="nota" style="margin-top:8px">Toque em um dia do gráfico para ir ao lançamento. Dia sem coluna: nada lançado.</div>` +
+      Object.keys(por).sort().reverse().map(d => `<div class="card" id="hq_${d}" style="margin-top:10px"><div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px"><b style="font-size:17px">${histTitulo(d)}</b><span class="nota" style="margin:0">${sspEsc([...por[d].quem].join(", "))}</span></div>` +
+        prod.map(p => { const y = por[d][p]; if (!y) return ""; const t = []; if (y.ini !== null) t.push(`saldo inicial <b>${nBR(y.ini)} ${un(p)}</b>`); if (y.ent) t.push(`<b style="color:#15603a">+ ${nBR(y.ent)} ${un(p)}</b> recebido`); if (y.nSai) t.push(y.sai > 0 ? `<b>− ${nBR(y.sai)} ${un(p)}</b> retirado` : "não usou"); return histLinha(p + (y.h.length ? ` <span style="color:#52657A;font-size:14px">${[...new Set(y.h)].join(", ")}</span>` : ""), t.join("<br>")); }).join("") + por[d].obs.map(o => `<div style="font-size:14px;color:#52657A">${sspEsc(o)}</div>`).join("") + `</div>`).join("")
+      : `<div class="card" style="margin-top:10px">Nenhum lançamento neste mês.</div>`);
+}
+// demais históricos: [título, texto grande, linhas de detalhe, situação, foto]
+const HIST_CARTAO = {
+  EPI: ["Pedidos de EPI", l => l[2], l => [l[3] && "Tamanho " + l[3], l[4] && "Quantidade " + l[4]], l => l[5]],
+  Ferramentas: ["Pedidos de ferramenta", l => l[2], l => [l[4] && "Quantidade " + l[4], l[3]], l => l[5]],
+  PedidoMaterial: ["Pedidos de material", l => l[3], l => [l[4] && "Quantidade " + l[4], l[2]], l => l[5]],
+  Conserto: ["Pedidos de conserto", l => l[3], l => [[l[4], l[5]].filter(Boolean).join(" / "), l[6], l[2], l[7]], () => ""],
+  RILC: ["Compras em loja (RILC)", l => l[2], l => [l[3] && "Quantidade " + l[3], l[5], l[6]], l => l[4]],
+  HoraExtra: ["Hora extra", l => l[5], l => [l[3] && "SS " + l[3], l[4], [l[6], l[7], l[8]].filter(Boolean).join(" · ")], () => ""],
+  Almoxarifado: ["Almoxarifado", l => l[4], l => [l[2], l[6]], l => (/^Entrada/.test(l[3]) ? "+ " : "− ") + l[5]],
+  Rotina: ["Rotina", l => l[3], l => [l[2] && "Dia " + diaBR(String(l[2]).slice(0, 10))], l => l[4]],
+  Equipamentos: ["Equipamentos cadastrados", l => l[3], l => [[l[5], l[6]].filter(Boolean).join(" / "), l[4], l[7] && "Patrimônio " + l[7], l[8], l[2]], () => "", l => l[9]],
+  Leituras: ["Leituras dos macros", l => l[2], l => [l[4] !== "" && l[4] !== undefined && l[4] !== null && "Consumo " + l[4]], l => l[3]]
+};
+function histCartoes(aba, dados) {
+  const c = HIST_CARTAO[aba], t = l => new Date(l[0]).getTime() || 0; vis = {}, junta = ["EPI", "Ferramentas", "PedidoMaterial"].includes(aba); window.hcD = { aba, l: dados.slice(1).filter(l => l.some(x => x !== "")).sort((a, b) => t(b) - t(a)).filter(l => { if (!junta) return true; const k = l.slice(1, 6).join("|").toLowerCase(), v = vis[k]; if (v && v.t - t(l) <= 18e4) { v.t = t(l); v.l.vezes = (v.l.vezes || 1) + 1; return false; } vis[k] = { t: t(l), l }; return true; }), quem: "", sit: "", n: 40 };
+  document.getElementById("app").innerHTML = histVoltar + `<h2>${c[0]}</h2><div id="hc_filtros"></div><div id="hc_box"></div>`; histCartoesMostrar();
+}
+function histCartoesMostrar(o) {
+  const D = Object.assign(window.hcD, o || {}), c = HIST_CARTAO[D.aba], nome = l => sspNome(l[1] || "") || "Sem nome", st = l => String(c[3](l) || "").trim(), pes = [...new Set(D.l.map(nome))].sort(), sits = ["Almoxarifado", "Leituras"].includes(D.aba) ? [] : [...new Set(D.l.map(st).filter(Boolean))], cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  document.getElementById("hc_filtros").innerHTML = (sits.length > 1 && sits.length < 6 ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${histChip("Todos", !D.sit, "histCartoesMostrar({sit:'',n:40})")}${sits.map((s, i) => histChip(sspEsc(cap(s)), D.sit === s, `histCartoesMostrar({sit:window.hcS[${i}],n:40})`)).join("")}</div>` : "") + (pes.length > 1 ? `<select class="campo" aria-label="Filtrar por pessoa" onchange="histCartoesMostrar({quem:this.value,n:40})"><option value="">Toda a equipe</option>${pes.map(p => `<option${p === D.quem ? " selected" : ""}>${sspEsc(p)}</option>`).join("")}</select>` : ""); window.hcS = sits;
+  const l = D.l.filter(x => (!D.quem || nome(x) === D.quem) && (!D.sit || st(x) === D.sit)), cor = s => /pend/i.test(s) ? "background:#FDF1E7;color:#A8480A" : /entreg|atend|conclu|receb|feito|\+/i.test(s) ? "background:#E5F4EA;color:#15603a" : "background:#EEF2F7;color:#14263A"; let dia = null;
+  document.getElementById("hc_box").innerHTML = (l.length ? `<div class="nota">${l.length} registro${l.length > 1 ? "s" : ""}</div>` : `<div class="card">Nada salvo ainda.</div>`) + l.slice(0, D.n).map(x => { const d = histDia(x[0]), s = st(x), novo = d !== dia; dia = d; const det = c[2](x).filter(Boolean).map(z => sspEsc(z));
+    return (novo ? `<h3 style="margin:14px 0 6px">${histTitulo(d)}</h3>` : "") + `<div class="card" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><b style="font-size:17px;overflow-wrap:anywhere">${sspEsc(String(c[1](x) || "—"))}</b>${s ? `<span style="${cor(s)};padding:3px 10px;border-radius:20px;font-size:14px;font-weight:700;white-space:nowrap">${sspEsc(cap(s))}</span>` : ""}</div>${det.length ? `<div style="font-size:15px;margin-top:4px;overflow-wrap:anywhere">${det.join(" · ")}</div>` : ""}<div style="font-size:14px;color:#52657A;margin-top:4px">${sspEsc(nome(x))}${histHora(x[0]) ? " · " + histHora(x[0]) : ""}${x.vezes ? ` · enviado ${x.vezes} vezes seguidas` : ""}</div>${c[4] && /^https:/.test(c[4](x) || "") ? `<a href="${sspEsc(c[4](x))}" target="_blank" rel="noopener">Ver foto</a>` : ""}</div>`; }).join("") + (l.length > D.n ? `<button class="acao" style="background:#555" onclick="histCartoesMostrar({n:window.hcD.n+40})">Mostrar mais (${l.length - D.n})</button>` : "");
+}
 async function verHistorico(aba) {
+  if (aba === "Quimicos") return histQuimico();
   const app = document.getElementById("app");
   app.innerHTML = `<button class="voltar" onclick="renderAtual()">← Voltar</button><h2>Histórico</h2><div class="nota">Carregando...</div>`;
   try {
     const res = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: aba });
     if (res.erro) { app.innerHTML = `<button class="voltar" onclick="renderAtual()">← Voltar</button><p>${res.erro}</p>`; return; }
+    if (HIST_CARTAO[aba]) { histCartoes(aba, res.dados); return; }
     const linhas = res.dados.slice(1).reverse().slice(0, 50);
     let cabecalho, corpo;
     if (aba === "Equipamentos") {
@@ -12913,12 +12986,59 @@ const MAPA_PERFIS = {
   "gerente": "Gerente (você)"
 };
 
-async function chamarApi(corpo, tentativa = 1) {
+// 26/12 (Deyse): trava contra lançamento repetido, em todas as telas. Enquanto grava, a tela fica bloqueada; o mesmo lançamento
+// mandado de novo em até 3 minutos não vai para a planilha; e o funcionário vê "Recebido".
+const GRAVA_MIN = 3, gravaVistos = {};
+function gravaChave(c) { // horários de "agora" mudam a cada toque: não contam na comparação
+  const agora = Date.now(), n = JSON.stringify([c.usuario, c.aba, c.linhas || c.linha]).replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z/g, t => Math.abs(agora - Date.parse(t)) < 6e5 ? "agora" : t);
+  return n;
+}
+function gravaTela(estado, texto) {
+  let e = document.getElementById("grava_tela"); if (e) e.remove(); if (!estado) return;
+  e = document.createElement("div"); e.id = "grava_tela"; e.setAttribute("role", "status");
+  if (estado === "salvando") { e.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(20,38,58,.55);display:flex;align-items:center;justify-content:center;padding:24px"; e.innerHTML = `<div style="background:#fff;border-radius:14px;padding:22px 26px;text-align:center;font-size:20px;font-weight:700;color:#14263A">Salvando...<div style="font-size:16px;font-weight:400;margin-top:6px">Aguarde. Não precisa tocar de novo.</div></div>`; }
+  else { e.style.cssText = `position:fixed;left:12px;right:12px;top:12px;z-index:99999;background:${estado === "ok" ? "#15803d" : "#A8480A"};color:#fff;border-radius:12px;padding:14px 16px;font-size:17px;font-weight:700;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.3)`; e.textContent = texto; setTimeout(() => { if (e.parentNode) e.remove(); }, 5000); }
+  document.body.appendChild(e);
+}
+// a internet caiu no meio: confere na planilha se o lançamento chegou, antes de mandar outra vez
+async function gravaChegou(c) {
+  const r = await chamarApiDireto({ acao: "listar", usuario: c.usuario, senha: c.senha, aba: c.aba }), fim = (r.dados || []).slice(-60), txt = v => String(v === null || v === undefined ? "" : v).trim(), data = v => /^\d{4}-\d\d-\d\dT/.test(txt(v));
+  const linhas = c.linhas || [c.linha]; return linhas.length > 0 && linhas.every(l => fim.some(f => l.every((v, i) => (data(v) ? (isNaN(Date.parse(f[i])) ? txt(f[i]) === txt(v) : !/Z$/.test(txt(v)) || Math.abs(Date.parse(f[i]) - Date.parse(v)) < 1000) : txt(f[i]) === txt(v)))));
+}
+async function chamarApi(corpo) {
+  if (!["gravar", "gravarVarias"].includes(corpo.acao)) return chamarApiDireto(corpo);
+  const l1 = (corpo.linhas || [corpo.linha])[0] || []; if (corpo.aba === "Historico" && l1[2] === "uso do painel") return chamarApiDireto(corpo);
+  const k = gravaChave(corpo), v = gravaVistos[k], hora = t => new Date(t).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  if (v && v.indo) return v.indo;
+  if (v && v.ok && Date.now() - v.ok < GRAVA_MIN * 6e4) { gravaTela("aviso", "Já recebemos este lançamento às " + hora(v.ok) + ". Não foi gravado de novo."); return { ok: true, repetido: true }; }
+  const x = gravaVistos[k] = {}; gravaTela("salvando");
+  x.indo = (async () => {
+    try {
+      let r = v && v.duvida && await gravaChegou(corpo).catch(() => false) ? { ok: true, repetido: true } : null;
+      if (!r) { try { r = await chamarApiDireto(corpo, 2); } catch (e) { // sem nova tentativa às cegas
+        await new Promise(ok => setTimeout(ok, 1500)); let ch = null; try { ch = await gravaChegou(corpo); } catch (e2) {}
+        if (ch === null) throw e; r = ch ? { ok: true } : await chamarApiDireto(corpo, 2); } }
+      if (r && !r.erro) { x.ok = Date.now(); gravaTela("ok", "✔ Recebido às " + hora(x.ok)); } else { delete gravaVistos[k]; gravaTela(""); }
+      return r;
+    } catch (e) { gravaVistos[k] = { duvida: true }; gravaTela(""); throw e; }
+    finally { delete x.indo; }
+  })();
+  return x.indo;
+}
+// pedido igual que ainda está pendente: pergunta antes de pedir outra vez
+async function pedidoJaFeito(aba, linhas) {
+  try {
+    const n = v => normalizarNome(String(v || "")), r = await chamarApiDireto({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba }), eu = n(window.credenciais.usuario);
+    const ja = linhas.map(l => (r.dados || []).slice(1).filter(x => n(x[1]) === eu && n(x[2]) === n(l[2]) && n(x[3]) === n(l[3]) && /pend/i.test(x[5])).pop()).filter(Boolean); if (!ja.length) return false;
+    return !confirm("Você já pediu e está pendente:\n" + ja.map(x => "• " + x[2] + " (" + histDia(x[0]).split("-").reverse().slice(0, 2).join("/") + ")").join("\n") + "\n\nQuer pedir de novo mesmo assim?");
+  } catch (e) { return false; }
+}
+async function chamarApiDireto(corpo, tentativa = 1) {
   let r;
   try {
     r = await fetch(URL_API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(corpo) });
   } catch (e) {
-    if (tentativa < 2) { await new Promise(ok => setTimeout(ok, 1500)); return chamarApi(corpo, tentativa + 1); }
+    if (tentativa < 2) { await new Promise(ok => setTimeout(ok, 1500)); return chamarApiDireto(corpo, tentativa + 1); }
     throw new Error(navigator.onLine === false ? "o celular está sem internet" : "a conexão falhou (sinal fraco ou foto muito grande)");
   }
   const t = await r.text();
@@ -13286,7 +13406,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "26/12 17h50";
+const VERSAO_PAINEL = "26/12 18h10";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
