@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 26/12 18h10</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 26/12 18h20</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -2148,7 +2148,7 @@ const etaDaPessoa = () => Object.keys(ETAS_OPERADORES).find(e => ETAS_OPERADORES
 function menuAguaBruta(itens) {
   if (window.MODO_GERENTE && !emPrevia()) return itens;
   const k = etaDaPessoa(); if (!k || ETAS_PAINEL_NOVO.includes(k)) return itens;
-  const b = [{ nome: AGUA.bruta.nome, tela: "bruta_" + k }, { nome: AGUA.tratada.nome, tela: "tratada_" + k }, { nome: "Relatório do mês", tela: "relMes_" + k }, ...papelMenu(k)], n = itens.findIndex(i => ["ETA", "Serviços da ETA"].includes(i.nome) && i.sub);
+  const b = [{ nome: "Relatório do mês", tela: "relMes_" + k }, ...papelMenu(k)], n = itens.findIndex(i => ["ETA", "Serviços da ETA"].includes(i.nome) && i.sub);
   return n < 0 ? [...b, ...itens] : itens.map((i, q) => q === n ? Object.assign({}, i, { sub: [...b, ...i.sub.filter(j => !b.some(x => x.tela === j.tela))] }) : i);
 }
 function telaAgua(t, k) {
@@ -2295,7 +2295,7 @@ const PAPEL_HORAS = { sd: { sisagua: "de 2 em 2 horas, da 0h às 22h" }, angico:
 const papelMenu = k => ((PAPEL_LOCAL[k] || [])[1] || []).map(t => ({ nome: "Foto: " + PAPEIS[t].toLowerCase().replace("siságua", "Siságua"), dica: t === "bact" ? "A cada resultado" : "Do dia 1 ao 31", tela: "papel_" + t + "_" + k }));
 function telaPapel(tipo, k) {
   setTimeout(() => papelCarregar(tipo, k), 0); const [a, m] = hojeISO().split("-").map(Number), l = Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(a, m - 1 - i, 1))).filter(d => d >= Date.UTC(2026, 11, 1));
-  return `<h2>Foto: ${PAPEIS[tipo].toLowerCase().replace("siságua", "Siságua")} – ${PAPEL_LOCAL[k][0]}</h2><div class="nota" style="font-size:16px">${tipo === "bact" ? "Mande a foto no mesmo dia em que sair o resultado. " : ""}O escritório de São Desidério digita. Toque no dia ${tipo === "bact" ? "da coleta " : ""}e escolha ou tire a foto. Pode mandar mais de uma. A foto precisa mostrar o papel inteiro e os números legíveis.</div>${(PAPEL_HORAS[k] || {})[tipo] ? `<div class="aviso"><b>Horário certo das coletas:</b> ${PAPEL_HORAS[k][tipo]}. Anote a hora em que a coleta foi feita de verdade.</div>` : ""}
+  return `<h2>Foto: ${PAPEIS[tipo].toLowerCase().replace("siságua", "Siságua")} – ${PAPEL_LOCAL[k][0]}</h2><div class="nota" style="font-size:16px">${tipo === "bact" ? "Mande a foto no mesmo dia em que sair o resultado. " : ""}O escritório de São Desidério digita${tipo === "sisagua" ? " e calcula as médias" : ""}. Toque no dia ${tipo === "bact" ? "da coleta " : ""}e escolha ou tire a foto. Pode mandar mais de uma. A foto precisa mostrar o papel inteiro e os números legíveis.</div>${(PAPEL_HORAS[k] || {})[tipo] ? `<div class="aviso"><b>Horário certo das coletas:</b> ${PAPEL_HORAS[k][tipo]}. Anote a hora em que a coleta foi feita de verdade.</div>` : ""}${tipo === "sisagua" ? `<div class="aviso"><b>Mande a foto no fim de cada plantão.</b> ${k === "angico" ? "" : "No plantão da noite: a folha completa do dia anterior, com 20h e 22h, e a folha do dia novo, de 0h às 6h. "}Não tem problema repetir a parte que o colega já mandou.</div>` : ""}
     <select id="pp_mes" class="campo" onchange="papelMostrar('${tipo}','${k}')">${l.map(d => `<option value="${d.toISOString().slice(0, 7)}">${NOMES_MESES[d.getUTCMonth()]} ${d.getUTCFullYear()}</option>`).join("")}</select>
     <input type="file" id="pp_arq" accept="image/*" multiple style="display:none" onchange="papelEnviar('${tipo}','${k}')"><div id="pp_st" class="nota"></div><div id="pp_box">Carregando...</div>`;
 }
@@ -2343,7 +2343,7 @@ async function pendCalcular(k) {
   const hoje = hojeISO(), ini = (Number(hoje.slice(8)) <= 5 ? pendMais(hoje.slice(0, 8) + "01", -1).slice(0, 8) : hoje.slice(0, 8)) + "01", agora = pendData(Date.now()), cfg = NIVEL_HIST[k];
   const temN = new Set(niv.filter(l => String(l[4]).trim() !== "").map(l => l[2] + "|" + pendData(l[0]).slice(0, 13))), temL = new Set(leit.filter(l => String(l[3]).trim() !== "").map(l => l[2] + "|" + pendData(l[0]).slice(0, 10)));
   const temQ = new Set(quim.map(linhaQuimico).filter(x => x[2] === FILTROS_ETA[k].nome).map(x => x[4] + "|" + pendData(x[7] || x[0]).slice(0, 10)));
-  const h = hist.filter(d => d.eta === k), tem = (t, dia) => h.some(d => d.titulo === t && d.dia === dia), foto = (tp, dia) => h.some(d => d.titulo === "foto de papel" && d.tipo === tp && d.dia === dia && (d.fotos || []).length);
+  const h = hist.filter(d => d.eta === k), tem = (t, dia) => h.some(d => d.titulo === t && d.dia === dia), fotoEm = (dia, de) => h.some(d => d.titulo === "foto de papel" && d.tipo === "sisagua" && d.dia === dia && (d.fotos || []).length && pendData(d.em) >= de), foto = (tp, dia) => h.some(d => d.titulo === "foto de papel" && d.tipo === tp && d.dia === dia && (d.fotos || []).length);
   const out = [], horasTxt = l => l.map(x => Number(x.slice(11, 13)) + "h").join(", ");
   for (let dia = hoje; dia >= ini && dia >= PEND_INI; dia = pendMais(dia, -1)) {
     const turnos = k === "angico" ? ["dia"] : ["dia", "noite"], quemTodos = [...new Set(turnos.map(t => pendQuem(k, dia, t)).filter(Boolean))].join(" / ");
@@ -2355,11 +2355,12 @@ async function pendCalcular(k) {
         const m = PEND_MACROS[k].filter(q => dia >= PEND_NIVEL_INI && (!q[2] || dia >= q[2]) && !temL.has(q[0] + "|" + dia)); if (m.length) itens.push({ n: "Leituras das 7h", d: m.map(q => q[1]).join(", "), tela: PEND_LEIT_TELA[k] });
         const q = dia >= "2026-12-22" ? produtosTela().filter(p => !temQ.has(p + "|" + dia)) : []; if (q.length) itens.push({ n: "Produto químico", d: q.join(" e ").toLowerCase(), tela: "quimicoAlimentar" }); }
       if (f.length) itens.push({ n: "Níveis", d: f.length === hs.length ? "todos os horários" : horasTxt(f), tela: NIVEL_TELAS[k][0], dia: f[0].slice(0, 10) });
+      const fimT = k === "angico" ? dia + "T17:30" : t === "dia" ? dia + "T19:30" : pendMais(dia, 1) + "T07:30", deT = k === "angico" ? dia + "T16:00" : t === "dia" ? dia + "T17:00" : dia + "T21:30";
+      if (fimT <= agora && !fotoEm(dia, deT)) itens.push({ n: "Foto do Siságua", d: "fim do plantão" + (t === "noite" ? ", folha completa do dia " + dia.slice(8) + "/" + dia.slice(5, 7) : ""), tela: "papel_sisagua_" + k });
       if (itens.length) out.push({ dia, turno: k === "angico" ? "" : t, quem: pendQuem(k, dia, t), itens }); });
     if (dia + (k === "angico" ? "T17:30" : "T22:30") <= agora) { // folha do dia: um resultado só
-      const itens = [], esc = [], pf = (PAPEL_LOCAL[k] || [])[1] || [], sis = foto("sisagua", dia);
-      ["bruta", "tratada"].forEach(t => { if (!tem(AGUA[t].titulo, dia)) (sis ? esc : itens).push({ n: t === "bruta" ? "Água bruta" : "Água tratada", d: "resultado do dia", tela: t + "_" + k }); });
-      if (pf.includes("sisagua") && !sis && dia >= "2026-12-21") itens.push({ n: "Foto do Siságua", d: "folha inteira", tela: "papel_sisagua_" + k });
+      const itens = [], esc = [], pf = (PAPEL_LOCAL[k] || [])[1] || [], sis = fotoEm(dia, k === "angico" ? dia + "T16:00" : dia + "T21:30");
+      ["bruta", "tratada"].forEach(t => { if (sis && !tem(AGUA[t].titulo, dia)) esc.push({ n: t === "bruta" ? "Água bruta" : "Água tratada", d: "resultado do dia", tela: t + "_" + k }); });
       if (pf.includes("turb") && !foto("turb", dia) && dia >= "2026-12-21") itens.push({ n: "Foto da coleta dos filtros", d: "folha inteira", tela: "papel_turb_" + k });
       if (itens.length || esc.length) out.push({ dia, turno: "folha", quem: quemTodos, itens, esc });
     }
@@ -2655,7 +2656,7 @@ function menuGruposEta(itens) {
     k === "sd" ? { nome: "Leituras das 7h", dica: "Todo dia", tela: "leit7" } : k === "angico" ? { nome: "Leituras", dica: "Macro às 7h, Coelba e bomba", sub: ANG_BOTAO.sub.filter(i => i.tela !== "angHist") } : { nome: "Leituras das 7h", dica: "Saída, vazão e Buriti Cortado", tela: "macrosMozondo" },
     { nome: "Níveis", dica: "De 2 em 2 horas", tela: NIVEL_TELAS[k][0] },
     { nome: "Produto químico", dica: "Usou ou recebeu", sub: [{ nome: "Alimentar o sistema", tela: "quimicoAlimentar" }, { nome: "Consultar estoque", tela: "quimicoEstoque" }, { nome: "Histórico de uso e recebimento", tela: "quimicoHistorico" }] },
-    { nome: "Lavar filtro", dica: "Início e fim", tela: "filtro_" + k }, ...(BACT_ETAS.includes(k) ? [{ nome: "Coleta bacteriológica", dica: "Retirar em 24 horas", tela: "bact_" + k }] : []), { nome: "Livro do plantão", dica: "Anormalidades e ocorrências", tela: "livro_" + k, largo: !BACT_ETAS.includes(k) }, ...papelMenu(k), { nome: "Água bruta", dica: "Físico-químico do dia", tela: "bruta_" + k }, { nome: "Água tratada", dica: "Físico-químico do dia", tela: "tratada_" + k }].map(i => Object.assign(i, { grupo: "rotina" }))
+    { nome: "Lavar filtro", dica: "Início e fim", tela: "filtro_" + k }, ...(BACT_ETAS.includes(k) ? [{ nome: "Coleta bacteriológica", dica: "Retirar em 24 horas", tela: "bact_" + k }] : []), { nome: "Livro do plantão", dica: "Anormalidades e ocorrências", tela: "livro_" + k, largo: !BACT_ETAS.includes(k) }, ...papelMenu(k)].map(i => Object.assign(i, { grupo: "rotina" }))
     .concat([{ nome: "Ocorrência", sub: [{ nome: "Solicitar abertura", tela: "ocorAbrir" }, { nome: "Minhas ocorrências", tela: "ocorMinhas" }] }, { nome: "Vazamento", tela: "vazPedido" }, { nome: "Coelba", tela: "coelba" }].map(i => Object.assign(i, { grupo: "avisar" })),
       [k === "sd" ? { nome: "Telemetria", tela: "telemetria" } : null, { nome: "Históricos", sub: hist }, escala, { nome: "Mapa", tela: "mapaCompleto" }].filter(Boolean).map(i => Object.assign(i, { grupo: "consultar" })),
       PEDIDOS_EQUIPE.filter(i => i.tela !== "conserto").map(i => Object.assign({}, i, { grupo: "pedidos", nome: { ferias: "Férias", pedidoUNBA: "UNBA", aquisicao: "RILC – compra em loja", }[i.tela] || i.nome })), { nome: "Manutenção e reforma", tela: "manutEta", grupo: "pedidos" }, { nome: "Formulários", tela: "formularios", grupo: "pedidos" });
@@ -2845,7 +2846,9 @@ async function avisoSCIAtualizar(forcar) {
   const gerente = window.MODO_GERENTE && !emPrevia();
   const meu = grupoSCIDoUsuario();
   const grupos = gerente ? AVISO_SCI_GRUPOS : AVISO_SCI_GRUPOS.filter(g => g === meu);
-  if (!grupos.length) { el.style.display = "none"; return; }
+  // 26/12 (Deyse): operadores das ETAs São Desidério e Mozondó não trabalham com SS do SCI. Ramon e Renato continuam vendo: fazem as SS do Angico
+  const semSS = !gerente && ["acacio", "janiolima", "eduardo", "igor", "oseias", "murilo", "alan", "juvenson", "valdesandro"].some(n => identidadeAtual().includes(n));
+  if (!grupos.length || semSS) { el.style.display = "none"; return; }
   try {
     const r = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "ImportSCIStatus" });
     const p = n => String(n).padStart(2, "0");
@@ -3193,6 +3196,8 @@ function mostrarMenu(itens, titulo) {
   }
   if (!pilha.length) itens = menuRede(menuAguaBruta(menuGruposEta(menuRotinaEta(menuPedidosEquipe(menuEtaSD(itens)))))); // 21/12
   if (!pilha.length && !JSON.stringify(itens).includes('"telemetria"')) { const kT = itens.findIndex(i => i.nome === "Outros"), bT = { nome: "Telemetria", tela: "telemetria", grupo: "consultar" }; itens = kT >= 0 ? [...itens.slice(0, kT), bT, ...itens.slice(kT)] : [...itens, bT]; } // 26/12 (Deyse): para todos
+  // 26/12 (Deyse): níveis da ETA São Desidério no principal da equipe do escritório de São Desidério, ao lado da Telemetria
+  if (!pilha.length && !(window.MODO_GERENTE && !emPrevia()) && ["luzenildo", "carlito", "francisco", "joaquim", "tiago", "thiago"].some(n => identidadeAtual().includes(n))) { const kN = itens.findIndex(i => i.tela === "telemetria"), kO = itens.findIndex(i => i.nome === "Outros"), bN = { nome: "Níveis da ETA São Desidério", tela: "nivelGraf_sd" }; const p = kN >= 0 ? kN + 1 : kO >= 0 ? kO : itens.length; itens = [...itens.slice(0, p), bN, ...itens.slice(p)]; }
 window.menuNaTela = itens; // a lista exatamente como aparece na tela (abrir(i) usa esta lista)
   const app = document.getElementById("app");
   let html = "";
@@ -3572,6 +3577,7 @@ function abrir(i) {
 }
 
 function renderAtual() {
+  { const quemV = (window.MODO_GERENTE && !emPrevia()) + identidadeAtual(); if (window.avisoSCIQuem !== quemV) { window.avisoSCIQuem = quemV; const eA = document.getElementById("avisoSCI"); if (eA) eA.style.display = "none"; if (window.credenciais) avisoSCIAtualizar(true); } } // trocou de pessoa na prévia
   window.__telaAtual = null;
   if (pilha.length) {
     const top = pilha[pilha.length-1];
@@ -13406,7 +13412,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "26/12 18h10";
+const VERSAO_PAINEL = "26/12 18h20";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
