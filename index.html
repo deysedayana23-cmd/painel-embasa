@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 26/12 17h10</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 26/12 17h30</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -2322,8 +2322,8 @@ Object.keys(PAPEL_LOCAL).forEach(k => PAPEL_LOCAL[k][1].forEach(t => { TELAS["pa
 
 // 26/12 (Deyse): PENDÊNCIAS – o que falta lançar, de que dia e de quem era o plantão. Calculado na hora com as abas Niveis, Leituras, Quimicos e Historico; nada é digitado à mão.
 // Foto enviada e ainda não digitada aparece como "o escritório vai digitar", e não como falta do operador. Lavagem de filtro não entra: pode não ter havido.
-// 26/12 (Deyse): nível de reservatório só é cobrado a partir do plantão de 26/12/2026; os dias anteriores não serão cobrados nem atualizados
-const PEND_NIVEL_INI = "2026-12-26";
+// 26/12 (Deyse): tudo é cobrado só a partir do plantão de 26/12/2026. O que ficou para trás ela trata no particular
+const PEND_INI = "2026-12-26", PEND_NIVEL_INI = PEND_INI;
 const PEND_CHECK_INI = "2026-12-26T19:00", PEND_VAZAO_SD = "2026-12-22";
 const PEND_MACROS = { sd: [["SD – Leitura Coelba", "Coelba"], ["SD – Macro entrada da ETA", "macro de entrada"], ["SD – Macro saída da ETA", "macro de saída"], ["SD – Vazão macro entrada", "vazão de entrada", PEND_VAZAO_SD], ["SD – Vazão macro saída", "vazão de saída", PEND_VAZAO_SD]],
   mozondo: [["Macro saída da ETA", "macro da saída"], ["Macro Buriti Cortado", "macro de Buriti Cortado"]], angico: [["ANG – Saída da ETA", "macro da saída"]] };
@@ -2345,14 +2345,14 @@ async function pendCalcular(k) {
   const temQ = new Set(quim.map(linhaQuimico).filter(x => x[2] === FILTROS_ETA[k].nome).map(x => x[4] + "|" + pendData(x[7] || x[0]).slice(0, 10)));
   const h = hist.filter(d => d.eta === k), tem = (t, dia) => h.some(d => d.titulo === t && d.dia === dia), foto = (tp, dia) => h.some(d => d.titulo === "foto de papel" && d.tipo === tp && d.dia === dia && (d.fotos || []).length);
   const out = [], horasTxt = l => l.map(x => Number(x.slice(11, 13)) + "h").join(", ");
-  for (let dia = hoje; dia >= ini; dia = pendMais(dia, -1)) {
+  for (let dia = hoje; dia >= ini && dia >= PEND_INI; dia = pendMais(dia, -1)) {
     const turnos = k === "angico" ? ["dia"] : ["dia", "noite"], quemTodos = [...new Set(turnos.map(t => pendQuem(k, dia, t)).filter(Boolean))].join(" / ");
     turnos.forEach(t => { const itens = [], hs = []; for (let x = cfg.inicio; x <= cfg.fim; x += 2) { if (k === "angico" || (t === "dia" ? x >= 8 && x <= 18 : x >= 20)) hs.push(dia + "T" + String(x).padStart(2, "0")); else if (t === "noite" && x <= 6) hs.push(pendMais(dia, 1) + "T" + String(x).padStart(2, "0")); }
       hs.sort(); const f = dia < PEND_NIVEL_INI ? [] : hs.filter(x => x + ":30" <= agora && !cfg.reservatorios.every(r => temN.has(r + "|" + x)));
       const entra = dia + (k === "angico" ? "T05:00" : t === "dia" ? "T07:00" : "T19:00");
       if (entra >= PEND_CHECK_INI && entra.slice(0, 13) + ":45" <= agora && !h.some(d => { if (d.titulo !== "recebimento de plantão" || !d.hora) return false; const z = (Date.parse(d.hora.slice(0, 16) + ":00Z") - Date.parse(entra + ":00Z")) / 36e5; return z >= -1.5 && z < 10.5; })) itens.push({ n: "Receber plantão", d: "checklist de chegada", tela: "plantao_" + k });
       if (t === "dia" && dia + "T07:45" <= agora) {
-        const m = PEND_MACROS[k].filter(q => (!q[2] || dia >= q[2]) && !temL.has(q[0] + "|" + dia)); if (m.length) itens.push({ n: "Leituras das 7h", d: m.map(q => q[1]).join(", "), tela: PEND_LEIT_TELA[k] });
+        const m = PEND_MACROS[k].filter(q => dia >= PEND_NIVEL_INI && (!q[2] || dia >= q[2]) && !temL.has(q[0] + "|" + dia)); if (m.length) itens.push({ n: "Leituras das 7h", d: m.map(q => q[1]).join(", "), tela: PEND_LEIT_TELA[k] });
         const q = dia >= "2026-12-22" ? produtosTela().filter(p => !temQ.has(p + "|" + dia)) : []; if (q.length) itens.push({ n: "Produto químico", d: q.join(" e ").toLowerCase(), tela: "quimicoAlimentar" }); }
       if (f.length) itens.push({ n: "Níveis", d: f.length === hs.length ? "todos os horários" : horasTxt(f), tela: NIVEL_TELAS[k][0], dia: f[0].slice(0, 10) });
       if (itens.length) out.push({ dia, turno: k === "angico" ? "" : t, quem: pendQuem(k, dia, t), itens }); });
@@ -13272,7 +13272,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "26/12 17h10";
+const VERSAO_PAINEL = "26/12 17h30";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
