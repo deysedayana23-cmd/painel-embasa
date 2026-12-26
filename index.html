@@ -46,7 +46,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 22/12 03h40</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 26/12 15h20</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -5660,7 +5660,63 @@ function dd2aViaCurto(d) {
     : "Olá! Aqui é da EMBASA. Está aberta a SS " + ssTxt + "de suspensão do abastecimento do imóvel da matrícula " + d.mat + ", devido ao não pagamento " + fat + ". Segue o PDF com as faturas. Confirme os talões no WhatsApp oficial da Embasa: 0800 0555 195. Este WhatsApp não recebe áudio nem vídeo; envie sua mensagem por escrito ou imagem.";
   return t + "\n" + dd2aViaLinkDireto(d.url);
 }
-function dd2aViaMensagem(b) {
+// 26/12 (Deyse): todo envio de 2ª via pede o WhatsApp do cliente e fica registrado na aba SegundaVia
+// (A "EV…" | B data e hora | C funcionário | D matrícula | E "envio" | F WhatsApp que recebeu | G origem do número e SS | H "Enviada" | I matrícula | J nome).
+// O escritório usa esses registros para atualizar o telefone no SCI. Sem internet, guarda no celular e manda depois.
+const ENV2A_FILA = "env2aFila";
+function env2aLer() { try { return JSON.parse(localStorage.getItem(ENV2A_FILA) || "[]"); } catch (e) { return []; } }
+function env2aSalvar(f) { try { localStorage.setItem(ENV2A_FILA, JSON.stringify(f.slice(-200))); return true; } catch (e) { return false; } }
+async function env2aMandarFila() {
+  const c = window.credenciais, fila = env2aLer();
+  if (!c || !fila.length || window.__env2aIndo) return;
+  window.__env2aIndo = true;
+  try {
+    const minhas = fila.filter(l => l[2] === c.usuario);
+    if (minhas.length) {
+      const r = await chamarApi({ acao: "gravarVarias", usuario: c.usuario, senha: c.senha, aba: "SegundaVia", linhas: minhas });
+      if (r && !r.erro) { const ids = new Set(minhas.map(l => l[0])); env2aSalvar(env2aLer().filter(l => !ids.has(l[0]))); }
+    }
+  } catch (e) {}
+  window.__env2aIndo = false;
+}
+function env2aRegistrar(mat, tel, nome, ss, origem) {
+  const c = window.credenciais, m = String(mat || "").replace(/\D/g, "");
+  if (!c || !m || !tel || emPrevia()) return;
+  window.__env2aFeitos = window.__env2aFeitos || {};
+  const k = m + "|" + tel; if (window.__env2aFeitos[k] && Date.now() - window.__env2aFeitos[k] < 10 * 60e3) return;
+  window.__env2aFeitos[k] = Date.now();
+  const id = "EV" + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
+  env2aSalvar(env2aLer().concat([[id, "'" + p2vAgoraTxt(new Date()), c.usuario, m, "envio", tel, origem + (ss ? " · SS " + ss : ""), "Enviada", m, String(nome || ""), "", "", "", "", "", ""]]));
+  env2aMandarFila();
+}
+function env2aPerguntar(b, seguir) {
+  if (Number(b.dataset.envOk || 0) > Date.now()) { seguir(b); return; }
+  const antes = p2vTel(b.dataset.tel), velho = document.getElementById("env2a_fundo"); if (velho) velho.remove();
+  const f = document.createElement("div"); f.id = "env2a_fundo";
+  f.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px";
+  f.innerHTML = '<div role="dialog" aria-modal="true" style="background:#fff;color:#111;border-radius:12px;padding:16px;max-width:420px;width:100%;box-sizing:border-box">'
+    + '<div style="font-size:18px;font-weight:bold">WhatsApp do cliente</div>'
+    + '<div style="margin:6px 0">Matrícula <b>' + sspEsc(b.dataset.mat || "") + '</b>. ' + (antes ? 'Confira o número. Se for outro, corrija.' : 'Digite o número que vai receber a 2ª via.') + '</div>'
+    + '<input id="env2a_tel" class="campo" type="tel" inputmode="tel" placeholder="(77) 99999-9999" value="' + sspEsc(p2vTelTxt(antes)) + '">'
+    + '<div id="env2a_msg" style="color:#b91c1c;font-size:14px;min-height:18px"></div>'
+    + '<div style="font-size:13px;color:#555">Use o número do cliente, não o seu. Ele fica guardado para atualizar o cadastro.</div>'
+    + '<button class="acao" id="env2a_ok" style="display:block;width:100%;margin-top:10px;background:#15803d">Confirmar e enviar</button>'
+    + '<button class="acao" id="env2a_nao" style="display:block;width:100%;margin-top:8px;background:#64748b">Cancelar</button></div>';
+  document.body.appendChild(f);
+  const inp = document.getElementById("env2a_tel"); if (!antes) inp.focus();
+  document.getElementById("env2a_nao").onclick = () => f.remove();
+  document.getElementById("env2a_ok").onclick = () => {
+    const dig = inp.value.replace(/\D/g, ""), tel = p2vTel(dig);
+    if (!tel || dig.length < 10) { document.getElementById("env2a_msg").textContent = "Número incompleto. Use DDD + número."; return; }
+    b.dataset.tel = tel; b.dataset.envOk = String(Date.now() + 10 * 60e3); f.remove();
+    env2aRegistrar(b.dataset.mat, tel, b.dataset.nome, b.dataset.ss, tel === antes ? "número já no painel" : "número informado pelo funcionário");
+    seguir(b);
+  };
+}
+function dd2aViaMensagem(b) { env2aPerguntar(b, dd2aViaMensagemIr); }
+function dd2aViaEnviar(b) { env2aPerguntar(b, dd2aViaEnviarIr); }
+setInterval(env2aMandarFila, 60e3);
+function dd2aViaMensagemIr(b) {
   const tel = String(b.dataset.tel || "").replace(/\D/g, "");
   const txt = dd2aViaCurto(b.dataset);
   try { if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {}); } catch (e) {}
@@ -5709,7 +5765,7 @@ function dd2aViaPreparar(b) {
   }
   return window.dd2aViaProm[id];
 }
-async function dd2aViaEnviar(b) {
+async function dd2aViaEnviarIr(b) {
   const id = dd2aViaId(b.dataset.url), arq = window.dd2aViaArq[id], so = b.dataset.soArquivo === "1";
   const rotulo = b.dataset.rotulo || "📄 Enviar 2ª via pelo WhatsApp";
   const porLink = () => {
@@ -5816,7 +5872,7 @@ async function p2vCarregar() {
     if (!r || r.erro) throw new Error((r && r.erro) || "sem resposta");
     const porId = {}; (r.dados || []).slice(1).forEach(l => { if (l && l[0]) porId[String(l[0])] = l.map(v => String(v == null ? "" : v).replace(/^'/, "")); });
     const ger = window.MODO_GERENTE && !emPrevia();
-    let lista = Object.values(porId).filter(l => ger || p2vMeu(l)).filter(l => Date.now() - p2vMs(l[1]) < 15 * 864e5);
+    let lista = Object.values(porId).filter(l => !/^EV/.test(l[0])).filter(l => ger || p2vMeu(l)).filter(l => Date.now() - p2vMs(l[1]) < 15 * 864e5);
     lista.sort((a, b) => p2vMs(b[1]) - p2vMs(a[1]));
     window.p2vDados = lista;
     if (!document.getElementById("p2v_lista")) return;
@@ -5836,7 +5892,7 @@ function p2vCartao(l) {
     let bts;
     if (tel) {
       const txt = dd2aViaTexto({ mat: matF, nome: nome, refs: contas, val: total, url: link, solicitado: "1" }, true) + "\n\nA 2ª via em PDF vai na próxima mensagem.";
-      bts = '<a class="acao" style="display:block;text-align:center;margin-top:8px;background:#15803d;color:#fff;text-decoration:none" href="https://wa.me/55' + tel + '?text=' + encodeURIComponent(txt) + '" target="_blank" rel="noopener">1️⃣ Mandar a mensagem para ' + sspEsc(p2vTelTxt(tel)) + '</a>'
+      bts = '<a class="acao" style="display:block;text-align:center;margin-top:8px;background:#15803d;color:#fff;text-decoration:none" href="https://wa.me/55' + tel + '?text=' + encodeURIComponent(txt) + '" target="_blank" rel="noopener" data-mat="' + sspEsc(matF) + '" data-nome="' + sspEsc(nome) + '" data-tel="' + sspEsc(tel) + '" onclick="env2aRegistrar(this.dataset.mat, this.dataset.tel, this.dataset.nome, \'\', \'número do pedido de 2ª via\')">1️⃣ Mandar a mensagem para ' + sspEsc(p2vTelTxt(tel)) + '</a>'
         + '<button class="acao" style="display:block;width:100%;margin-top:8px;background:#15803d" ' + dados + ' data-so-arquivo="1" data-rotulo="2️⃣ Mandar o PDF (escolha a conversa do cliente)" onclick="dd2aViaEnviar(this)">2️⃣ Mandar o PDF (escolha a conversa do cliente)</button>'
         + '<div style="font-size:12px;margin-top:4px;text-align:center;color:#555">Primeiro a mensagem; depois o PDF: a conversa do cliente aparece no alto da lista do WhatsApp.</div>';
     } else {
@@ -13067,7 +13123,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "22/12 03h40";
+const VERSAO_PAINEL = "26/12 15h20";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
