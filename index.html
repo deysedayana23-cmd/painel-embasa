@@ -39,6 +39,39 @@
   .nota { font-size: 13px; color: #555; margin-top: 10px; }
   .cards { display: grid; gap: 8px; }
   .card { background: #fff; border-radius: 10px; padding: 12px; border: 1px solid #e3e8ef; }
+  #abas { padding: 12px 16px 0; }
+  #abas .voltar { padding-top: 0; }
+  #abas button[role=tab] { min-height: 42px; padding: 6px 4px; border-radius: 9px; font-family: inherit; font-size: 14px; font-weight: 700; line-height: 1.2; border: 1px solid #b8c4d1; background: #fff; color: #14263A; cursor: pointer; overflow-wrap: anywhere; }
+  #abas button[role=tab][aria-selected=true] { background: #0C447C; border-color: #0C447C; color: #fff; }
+  .abG { display: grid; gap: 6px; }
+  .abEta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: #DCE3EC; border-radius: 11px; padding: 4px; margin-bottom: 8px; }
+  #abas .abEta button[role=tab] { border-color: transparent; background: transparent; }
+  #abas .abEta button[role=tab][aria-selected=true] { background: #fff; color: #0C447C; box-shadow: 0 1px 3px rgba(20,38,58,.25); }
+  body.comAbas #app > button.voltar { display: none; }
+  .gMais { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .btn.mais { min-height: 54px; padding: 8px 6px; font-size: 15px; color: #14263A; border: 1px solid #8CA0B5; }
+  .gDet { padding: 0; margin-bottom: 8px; }
+  .gDet > summary { display: flex; justify-content: space-between; align-items: center; padding: 14px 12px; font-size: 16px; cursor: pointer; list-style: none; }
+  .gDet > summary::-webkit-details-marker { display: none; }
+  .gDet > summary span { background: #E9EEF6; border-radius: 12px; padding: 2px 10px; font-size: 14px; color: #14263A; }
+  .gDet > .gMais { padding: 0 10px 12px; }
+  .hTab { padding: 0; margin-top: 8px; overflow: hidden; }
+  .hLin { display: grid; gap: 4px; align-items: center; padding: 11px 10px; font-size: 15px; font-variant-numeric: tabular-nums; }
+  .hLin > span { text-align: right; min-width: 0; }
+  .hLin > span:first-child { text-align: left; white-space: nowrap; }
+  .hLin small { display: block; font-size: 11px; font-weight: 400; color: #52657A; }
+  .hCab { background: #E9EEF6; font-size: 13px; font-weight: 700; line-height: 1.15; }
+  .hTab details { border-top: 1px solid #eef1f5; }
+  .hTab summary { cursor: pointer; list-style: none; }
+  .hTab summary::-webkit-details-marker { display: none; }
+  .hTab details[open] { background: #F6F9FD; }
+  .hDia { font-size: 13px; color: #52657A; }
+  .hDia b { font-size: 16px; color: #14263A; }
+  .hSeta { color: #8CA0B5; font-size: 18px; transition: transform .15s; }
+  .hTab details[open] .hSeta { transform: rotate(90deg); }
+  .hDet { padding: 0 12px 12px; }
+  .hHoras { font-size: 13px; }
+  .hHoras th, .hHoras td { padding: 7px 3px; }
 </style>
 </head>
 <body>
@@ -46,7 +79,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="atualizarAgora()" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 26/12 19h20</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 26/12 19h40</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -68,6 +101,7 @@
     <div id="lg_msg" class="nota"></div>
   </div>
 </div>
+<div id="abas" style="display:none"></div>
 <main id="app"></main>
 
 <script>
@@ -1755,9 +1789,8 @@ const FILTROS_ETA = { sd: { nome: "ETA São Desidério", pref: "SD", n: 5 }, ang
 const NIVEL_TELAS = { sd: ["nivelSD", "nivelHistSD"], angico: ["nivelAngico", "nivelHistAngico"], mozondo: ["nivelMozondo", "nivelHistMozondo"] };
 function menuRotinaEta(itens) {
   if (window.MODO_GERENTE && !emPrevia()) {
-    const h = { nome: "Rotina das ETAs – histórico", sub: [...Object.keys(FILTROS_ETA).flatMap(k => [{ nome: "Jupiter: o que falta – " + FILTROS_ETA[k].nome, tela: "jup_" + k }, { nome: "Relatório do mês – " + FILTROS_ETA[k].nome, tela: "relMes_" + k }, , { nome: "Gráfico de níveis – " + FILTROS_ETA[k].nome, tela: "nivelGraf_" + k }, { nome: "Livro do plantão – " + FILTROS_ETA[k].nome, tela: "livro_" + k }, ...(BACT_ETAS.includes(k) ? [{ nome: "Coleta bacteriológica – " + FILTROS_ETA[k].nome, tela: "bact_" + k }] : []), { nome: "Recebimento de plantão – " + FILTROS_ETA[k].nome, tela: "plantaoHist_" + k }, { nome: "Níveis – " + FILTROS_ETA[k].nome, tela: NIVEL_TELAS[k][1] }, { nome: "Lavagem de filtros – " + FILTROS_ETA[k].nome, tela: "filtroHist_" + k }]),
-      { nome: "Leituras das 7h – São Desidério", tela: "leit7Hist" }, { nome: "Leituras do Angico", tela: "angHist" }, { nome: "Escala – ETA Angico", tela: "escalaAngico" }, { nome: "Escala – ETA Mozondó", tela: "escalaMozondo" }, { nome: "Escala – ETA São Desidério", tela: "escalaSD" }] };
-    return [{ nome: "Pendências das ETAs", sub: Object.keys(FILTROS_ETA).map(k => ({ nome: FILTROS_ETA[k].nome, tela: "pend_" + k })) }, ...itens].map(i => i.nome === "Outros" && i.sub ? Object.assign({}, i, { sub: [{ nome: "Observações da equipe", tela: "obsEquipe" }, { nome: "Produto químico – texto das 3 ETAs", tela: "quim3" }, h, { nome: "Pontos de coleta da rede", tela: "pontosColeta" }, { nome: "Cloro do dia na rede", sub: Object.keys(CLORO_LOC).map(k => ({ nome: CLORO_LOC[k][0], tela: "cloro_" + k })) }, { nome: "Descargas – Angico", tela: "descarga" }, { nome: "Fotos para digitar no Jupiter", sub: Object.keys(PAPEL_LOCAL).flatMap(l => papelMenu(l).map(i => ({ nome: PAPEL_LOCAL[l][0] + " – " + i.nome.replace("Foto: ", ""), tela: i.tela }))) }, { nome: "Limpeza e vistoria das unidades", tela: "limpezas" }, { nome: "Visitas fora da ETA", tela: "visitaEta" }, { nome: "Manutenção e reforma das ETAs", tela: "manutEta" }, { nome: "Pedidos de formulários", tela: "formularios" }, { nome: "Moto da ETA São Desidério", tela: "usoMoto" }, ...i.sub] }) : i);
+    const etas = ["sd", "mozondo", "angico"], curto = k => FILTROS_ETA[k].nome.replace("ETA ", "");
+    return [{ nome: "Pendências das ETAs", sub: etas.map(k => ({ nome: curto(k), tela: "pend_" + k })) }, { nome: "Históricos das ETAs", etas, sub: histAbas("sd", true) }, ...itens].map(i => i.nome === "Outros" && i.sub ? Object.assign({}, i, { sub: [{ nome: "Observações da equipe", tela: "obsEquipe" }, { nome: "Produto químico – texto das 3 ETAs", tela: "quim3" }, { nome: "Pontos de coleta da rede", tela: "pontosColeta" }, { nome: "Cloro do dia na rede", sub: Object.keys(CLORO_LOC).map(k => ({ nome: CLORO_LOC[k][0], tela: "cloro_" + k })) }, { nome: "Fotos do bacteriológico", sub: ["mozondo", "sd", "catolandia", "baianopolis"].map(k => ({ nome: PAPEL_LOCAL[k][0].replace("ETA ", ""), tela: "papel_bact_" + k })) }, { nome: "Descargas – Angico", tela: "descarga" }, { nome: "Limpeza e vistoria das unidades", tela: "limpezas" }, { nome: "Visitas fora da ETA", tela: "visitaEta" }, { nome: "Manutenção e reforma das ETAs", tela: "manutEta" }, { nome: "Pedidos de formulários", tela: "formularios" }, { nome: "Moto da ETA São Desidério", tela: "usoMoto" }, ...i.sub] }) : i);
   }
   if (ehEscritorioForm()) return [{ nome: "Pedidos de formulários", tela: "formularios" }, ...itens];
   const k = Object.keys(ETAS_OPERADORES).find(e => ETAS_OPERADORES[e].nomes.some(n => identidadeAtual().includes(n)));
@@ -2740,9 +2773,7 @@ function menuGruposEta(itens) {
   if (window.MODO_GERENTE && !emPrevia()) return itens;
   const k = Object.keys(ETAS_OPERADORES).find(e => ETAS_OPERADORES[e].nomes.some(n => identidadeAtual().includes(n)));
   if (!k || !ETAS_PAINEL_NOVO.includes(k)) return itens;
-  const hist = [{ nome: "Relatório do mês (Siságua e estoque)", tela: "relMes_" + k }, { nome: "Gráfico do nível dos reservatórios", tela: "nivelGraf_" + k }, { nome: "Livro do plantão", tela: "livro_" + k }, { nome: "Recebimento de plantão", tela: "plantaoHist_" + k }, { nome: "Níveis dos reservatórios e macros", tela: NIVEL_TELAS[k][1] }, { nome: "Lavagem de filtros", tela: "filtroHist_" + k }, { nome: "Uso e recebimento de produto químico", tela: "quimicoHistorico" }];
-  if (k === "sd") hist.unshift({ nome: "Leituras das 7h, consumo e vazão", tela: "leit7Hist" });
-  if (k === "angico") hist.unshift({ nome: "Leituras do Angico", tela: "angHist" });
+  const hist = histAbas(k);
   const escala = k === "sd" ? { nome: "Escala", sub: [{ nome: "Escala da ETA São Desidério", tela: "escalaSD" }, { nome: "Escala do escritório – sobreaviso", tela: "escalaSobreaviso" }] } : k === "mozondo" ? { nome: "Escala", tela: "escalaMozondo" } : { nome: "Escala", tela: "escalaAngico" };
   const g = [
     { nome: "Pendências", dica: "Ver o que falta lançar", tela: "pend_" + k, largo: true },
@@ -2755,14 +2786,14 @@ function menuGruposEta(itens) {
       [k === "sd" ? { nome: "Telemetria", tela: "telemetria" } : null, { nome: "Históricos", sub: hist }, escala, { nome: "Mapa", tela: "mapaCompleto" }].filter(Boolean).map(i => Object.assign(i, { grupo: "consultar" })),
       PEDIDOS_EQUIPE.filter(i => i.tela !== "conserto").map(i => Object.assign({}, i, { grupo: "pedidos", nome: { ferias: "Férias", pedidoUNBA: "UNBA", aquisicao: "RILC – compra em loja", }[i.tela] || i.nome })), { nome: "Manutenção e reforma", tela: "manutEta", grupo: "pedidos" }, { nome: "Formulários", tela: "formularios", grupo: "pedidos" });
   const telas = l => l.flatMap(i => i.sub ? telas(i.sub) : [i.tela]);
-  const tem = new Set([...telas(g), ...["papel_sisagua_", "papel_turb_", "papel_bact_", "filtro_", "filtroHist_"].map(t => t + k), "conserto", "consumoQuimico", "leituraDiaria", "macrosSD", "macrosAngico", "escalaSD", "escalaTurno", "escalaAngico", "escalaMozondo", "escalaSobreaviso"]);
+  const tem = new Set([...telas(g), ...["papel_sisagua_", "papel_turb_", "papel_bact_", "filtro_", "filtroHist_", "plantaoHist_", "nivelGraf_", "relMes_", "bruta_", "tratada_"].map(t => t + k), "leit7", "leit7Hist", "angHist", "macrosMozondo", "quimicoHistorico", ...NIVEL_TELAS[k], "conserto", "consumoQuimico", "leituraDiaria", "macrosSD", "macrosAngico", "escalaSD", "escalaTurno", "escalaAngico", "escalaMozondo", "escalaSobreaviso"]);
   const solta = l => l.flatMap(i => i.sub && ["Outros", "ETA", "Serviços da ETA", "Rotina diária da ETA"].includes(i.nome) ? solta(i.sub) : [i]);
   const resto = solta(itens).filter(i => telas([i]).some(t => !tem.has(t))).filter((i, n, a) => a.findIndex(j => j.nome === i.nome && j.tela === i.tela) === n)
     .map(i => Object.assign({}, i, { grupo: "servicos", prioridade: false, grande: false }));
   const semCarro = resto.filter(i => !["usoCarro", "usoMoto", "checklistMoto"].includes(i.tela)); // carro e moto: só na ETA São Desidério, em primeiro
   resto.splice(0, resto.length, ...(k === "sd" ? [{ nome: "Carro – pegar ou devolver", tela: "usoCarro", grupo: "servicos" }, { nome: "Moto – pegar ou devolver", tela: "usoMoto", grupo: "servicos" }, { nome: "Visita fora da ETA", tela: "visitaEta", grupo: "servicos" },
     ...(ehEtaSD(ETA_SD_PROPRIOS) ? [{ nome: "Almoxarifado – ETA São Desidério", tela: "almoxarifadoCatalogo", local: "ETA São Desidério", grupo: "servicos" }] : [])] : []), ...semCarro);
-  if (ehEtaSD(ETA_SD_TERC)) resto.unshift({ nome: "SS pendentes", grupo: "servicos", sub: [{ nome: "Limpeza e vistoria das unidades", tela: "limpezas" }, { nome: "Pontos de coleta da rede", tela: "pontosColeta" }, { nome: "Demandas Agersa", tela: "gersa" }] });
+  if (ehEtaSD(ETA_SD_TERC)) { const ss = [{ nome: "Limpeza e vistoria das unidades", tela: "limpezas" }, { nome: "Pontos de coleta da rede", tela: "pontosColeta" }, { nome: "Demandas Agersa", tela: "gersa" }]; resto.splice(0, resto.length, ...ss.map(i => Object.assign(i, { grupo: "servicos" })), ...resto.filter(i => !ss.some(j => j.tela === i.tela))); }
   return GRUPOS_ETA.flatMap(([id]) => id === "servicos" ? resto : g.filter(i => i.grupo === id));
 }
 // 26/12 (Deyse): recado no painel, no lugar do WhatsApp: o que o operador faz no plantão e o que não precisa mais fazer.
@@ -3052,6 +3083,7 @@ async function devResponder(linha, btn) {
 }
 
 function mostrarMenu(itens, titulo) {
+  if (window.abas) abasFechar();
   // 21/12 (Deyse): o texto dos químicos vai para o grupo pelo escritório; a equipe só salva no sistema
   if (!(window.MODO_GERENTE && !emPrevia())) itens = itens.filter(i => i.tela !== "consumoQuimico");
   if (!pilha.length) avisoSCIAtualizar();
@@ -3322,12 +3354,13 @@ function mostrarMenu(itens, titulo) {
   // 26/12 (Deyse): níveis da ETA São Desidério no principal da equipe do escritório de São Desidério, ao lado da Telemetria
   for (const [quemN, telaN, rotN] of [[["luzenildo", "carlito", "francisco", "joaquim", "tiago", "thiago"], "nivelGraf_sd", "Níveis da ETA São Desidério"], [["isaque", "genildo"], "nivelGraf_mozondo", "Níveis da ETA Mozondó"]])
     if (!pilha.length && !(window.MODO_GERENTE && !emPrevia()) && quemN.some(n => identidadeAtual().includes(n))) { const kN = itens.findIndex(i => i.tela === "telemetria"), kO = itens.findIndex(i => i.nome === "Outros"), p = kN >= 0 ? kN + 1 : kO >= 0 ? kO : itens.length; itens = [...itens.slice(0, p), { nome: rotN, tela: telaN }, ...itens.slice(p)]; }
+  const soPrincipal = itens; if (!pilha.length && !itens.some(i => i.grupo)) itens = maisNoInicio(itens); // 26/12 (Deyse): os botões de "Outros" aparecem na própria tela inicial
 window.menuNaTela = itens; // a lista exatamente como aparece na tela (abrir(i) usa esta lista)
   const app = document.getElementById("app");
   let html = "";
   if (pilha.length) html += `<button class="voltar" onclick="voltar()">← Voltar</button>`;
   // 09/11: aviso "Antes de solicitar SS: confirme que você está logado no Digiteam" retirado do início
-  if (!pilha.length && itens.some(i => i.tela === "ssDigiteam") && !(window.MODO_GERENTE && !emPrevia())) {
+  if (!pilha.length && soPrincipal.some(i => i.tela === "ssDigiteam") && !(window.MODO_GERENTE && !emPrevia())) {
     const q = window.contagemSS && window.contagemSS.ssDigiteam !== undefined ? window.contagemSS.ssDigiteam : "…";
     html += `<div id="lembreteSCI" class="aviso" style="background:#e8f1fb;border-left-color:#0b5394"><b>Existem <span id="lembreteSCIq">${q}</span> SS em aberto no SCI.</b> Caso esteja disponível, solicite o envio ao seu Digiteam em "Solicitação ao Digiteam".</div>`;
   }
@@ -3335,7 +3368,8 @@ window.menuNaTela = itens; // a lista exatamente como aparece na tela (abrir(i) 
   const porGrupos = !pilha.length && itens.some(i => i.grupo);
   if (porGrupos) { html += recadoHtml() + '<div id="bact_aviso"></div>' + htmlGruposEta(itens); setTimeout(bactAviso, 0); const pk = etaDaPessoa(); if (pk) setTimeout(() => pendContar(pk), 0); }
   else html += `<h2>${titulo}</h2><div class="grid"${gradeThiago ? ' style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"' : ""}>`;
-  if (!porGrupos) itens.forEach((it, i) => {
+  const princ = itens.filter(i => !i.mais);
+  if (!porGrupos) princ.forEach((it, i) => {
     const nomeBotao = it.urgente ? `Demandas urgentes (${window.qtdUrgentes || 0})` : it.nome;
     const destaque = it.prioridade ? 'style="grid-column:1/-1;font-size:20px;padding:26px;background:#0b5394;color:#fff;font-weight:bold"' : it.urgente && (window.qtdUrgentes || 0) > 0 ? 'style="grid-column:1/-1;font-size:20px;padding:26px;background:#0b5394;color:#fff"' : (it.grande || it.urgente ? 'style="grid-column:1/-1;font-size:20px;padding:26px"' : "");
     const contavel = CONTAGEM_SS_TELAS[it.tela];
@@ -3347,15 +3381,15 @@ window.menuNaTela = itens; // a lista exatamente como aparece na tela (abrir(i) 
         : it.nome === "Solicitação no SCI" ? "Solicitações no SCI" : it.tela === "pedirSS" && !ehLeiturista() ? "Pedir para abrir e encerrar SS" : it.nome;
       const sub = it.nome === "Solicitação no SCI" ? `<span style="font-size:12px;font-weight:normal">2ª via, análise de conta</span>` : "";
       const num = it.urgente ? (window.qtdUrgentes || 0) : contavel ? (window.contagemSS && window.contagemSS[contavel] !== undefined ? window.contagemSS[contavel] : "…") : "";
-      html += `<button class="btn" style="${i === itens.length - 1 && itens.length % 2 ? "grid-column:1/-1;min-height:90px;" : "min-height:130px;"}background:#0C447C;color:#fff;border:none;border-radius:14px;padding:18px 8px;font-size:17px;font-weight:bold;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px" data-tela="${contavel ? it.tela : ""}" data-nome="${nome}" onclick="abrir(${i})"><span>${nome}</span>${sub}<span class="g4n" style="font-size:26px;line-height:1">${num}</span></button>`;
+      html += `<button class="btn" style="${i === princ.length - 1 && princ.length % 2 ? "grid-column:1/-1;min-height:90px;" : "min-height:130px;"}background:#0C447C;color:#fff;border:none;border-radius:14px;padding:18px 8px;font-size:17px;font-weight:bold;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px" data-tela="${contavel ? it.tela : ""}" data-nome="${nome}" onclick="abrir(${i})"><span>${nome}</span>${sub}<span class="g4n" style="font-size:26px;line-height:1">${num}</span></button>`;
       return;
     }
     html += `<button class="btn" ${destaque} data-tela="${contavel ? it.tela : ""}" data-nome="${nomeExibido}" onclick="abrir(${i})">${rotulo}</button>`;
   });
-  html += `</div>`;
+  html += `</div>` + (porGrupos ? "" : maisHtml(itens));
   app.innerHTML = html;
   window.scrollTo(0,0);
-  if (itens.some(i => CONTAGEM_SS_TELAS[i.tela])) atualizarContagemSS();
+  if (princ.some(i => CONTAGEM_SS_TELAS[i.tela])) atualizarContagemSS();
   if (itens.some(i => i.tela === "locConfirmadas")) lcContarNovas();
   if (itens.some(i => i.tela === "lnMatricula")) lnContar();
   if (!pilha.length && itens.some(i => i.tela === "despachoDia")) setTimeout(ddContarMenu, 0);
@@ -3624,14 +3658,19 @@ function abrir(i) {
   const menu = window.menuNaTela || (pilha.length ? pilha[pilha.length-1].itens : menuDoPerfil());
   const it = menu[i];
   if (!it) return;
+  if (it.sub && it.nome !== "Outros" && (it.etas || it.sub.length > 1)) { abrirGrupo(it); return; } // 26/12 (Deyse): sem botão dentro de botão
   usoContar(it.nome);
+  if (it.sub && it.sub.length === 1 && !it.sub[0].sub) return abrirItem(it.sub[0]);
   if (it.sub) {
     pilha.push({itens: it.sub, titulo: it.nome});
     mostrarMenu(it.sub, it.nome);
-  } else {
+  } else abrirItem(it);
+}
+function abrirItem(it) {
+  {
     window.__telaAtual = pilha.length ? null : it.tela; // 02/12: para voltar na mesma tela depois de uma atualização automática
     const app = document.getElementById("app");
-    app.innerHTML = `<button class="voltar" onclick="renderAtual()">← Voltar</button>` +
+    app.innerHTML = `<button class="voltar" data-raiz="1" onclick="renderAtual()">← Voltar</button>` +
       (TELAS[it.tela] ? TELAS[it.tela]() : "<p>Tela em construção.</p>");
     if (["leituraMozondo", "macrosMozondo", "macrosSD", "macrosAngico"].includes(it.tela)) carregarUltimasLeituras();
     if (it.tela === "quimicoHistorico") verHistorico("Quimicos");
@@ -3701,6 +3740,7 @@ function abrir(i) {
 }
 
 function renderAtual() {
+  if (window.abas) { const bv = document.querySelector("#app > button.voltar"); if (bv && !bv.dataset.raiz) { abrirAba(window.abas.n); return; } abasFechar(); } // tela de dentro volta para a opção onde estava; da própria opção, volta para o início
   { const quemV = (window.MODO_GERENTE && !emPrevia()) + identidadeAtual(); if (window.avisoSCIQuem !== quemV) { window.avisoSCIQuem = quemV; const eA = document.getElementById("avisoSCI"); if (eA) eA.style.display = "none"; if (window.credenciais) avisoSCIAtualizar(true); } } // trocou de pessoa na prévia
   window.__telaAtual = null;
   if (pilha.length) {
@@ -12796,16 +12836,16 @@ const histHora = v => { const d = new Date(v); return isNaN(d) ? "" : d.toLocale
 const histTitulo = d => d ? d.slice(8) + "/" + d.slice(5, 7) + " · " + new Date(d + "T12:00:00Z").toLocaleDateString("pt-BR", { timeZone: "UTC", weekday: "long" }) : "Sem data";
 const histChip = (rot, on, acao) => `<button type="button" onclick="${acao}" aria-pressed="${on}" style="flex:1;min-width:90px;padding:11px 6px;border-radius:9px;font-size:15px;font-weight:700;border:1px solid ${on ? "#0C447C" : "#b8c4d1"};background:${on ? "#0C447C" : "#fff"};color:${on ? "#fff" : "#14263A"}">${rot}</button>`;
 const histLinha = (a, b) => `<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #e5eaf0;font-size:16px"><span>${a}</span><span style="text-align:right">${b}</span></div>`;
-const histVoltar = `<button class="voltar" onclick="renderAtual()">← Voltar</button>`;
-async function histQuimico() {
+const histVoltar = `<button class="voltar" data-raiz="1" onclick="renderAtual()">← Voltar</button>`;
+async function histQuimico(so) {
   const app = document.getElementById("app"), pede = aba => chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba });
   app.innerHTML = histVoltar + `<h2>Histórico de produto químico</h2><div class="nota">Carregando...</div>`;
   try {
     const [r, v] = await Promise.all([pede("Quimicos"), pede(QUIM_ANTIGO).catch(() => ({ dados: [] }))]); if (r.erro) { app.innerHTML = histVoltar + `<p>${sspEsc(r.erro)}</p>`; return; }
     const mov = (d, velho) => (d || []).slice(1).map(linhaQuimico).map(x => ({ eta: x[2], p: x[4], q: (parseFloat(x[5]) || 0) * (x[6] === "Gramas" ? 0.001 : 1), sai: x[3] === "Retirada" || x[3] === "Consumo", dia: histDia(x[7] || x[0]), hora: x[7] ? histHora(x[7]) : "", quem: sspNome(x[1] || ""), abre: QUIM_ABERTURA.test(x[8] || ""), obs: String(x[8] || ""), velho }));
     const dez = {}; try { (await lerHist(["estoque dezembro/2026"])).forEach(d => { if (!dez[d.eta]) dez[d.eta] = d.p; }); } catch (e) {}
-    const ks = Object.keys(FILTROS_ETA).filter(k => etasDaPessoa().includes(FILTROS_ETA[k].nome));
-    window.hqD = { l: [...mov(r.dados), ...mov(v.dados, true)].filter(x => x.dia), dez, ks, k: ks[0], mes: hojeISO().slice(0, 7), falhou: !v.dados };
+    const ks = so ? [so] : Object.keys(FILTROS_ETA).filter(k => etasDaPessoa().includes(FILTROS_ETA[k].nome));
+    window.hqD = { l: [...mov(r.dados), ...mov(v.dados, true)].filter(x => x.dia), dez, ks, k: ks[0], mes: (so && window.hMesX) || hojeISO().slice(0, 7), falhou: !v.dados, so }; if (so && !(window.abas && window.abas.itens[window.abas.n].tela === "histQuim_" + so)) return; // já saiu daqui
     histQuimicoMostrar();
   } catch (e) { app.innerHTML = histVoltar + `<p>Não consegui carregar o histórico. Verifique a internet.</p>`; }
 }
@@ -12818,13 +12858,13 @@ function histQuimicoGrafico(p, dias, por) {
 function histQuimicoIr(d) { const e = document.getElementById("hq_" + d); if (e) { e.scrollIntoView({ behavior: "smooth", block: "center" }); e.style.outline = "3px solid #0C6BC4"; setTimeout(() => { e.style.outline = ""; }, 1600); } }
 function histQuimicoMostrar(k, mes) {
   const D = window.hqD; if (k) D.k = k; if (mes) D.mes = mes; if (!D.k) { document.getElementById("app").innerHTML = histVoltar + "<p>Você não tem ETA cadastrada.</p>"; return; }
-  const eta = FILTROS_ETA[D.k].nome, prod = produtosTela(), un = p => p === "Flúor" ? "L" : "kg", l = D.l.filter(x => x.eta === eta && prod.includes(x.p)), meses = [...new Set([hojeISO().slice(0, 7), ...D.l.filter(x => x.eta === eta).map(x => x.dia.slice(0, 7))])].sort().reverse(); if (!meses.includes(D.mes)) D.mes = meses[0];
+  const eta = FILTROS_ETA[D.k].nome, prod = produtosTela(), un = p => p === "Flúor" ? "L" : "kg", l = D.l.filter(x => x.eta === eta && prod.includes(x.p)), meses = [...new Set([hojeISO().slice(0, 7), ...D.l.filter(x => x.eta === eta).map(x => x.dia.slice(0, 7))])].sort().reverse(); if (!meses.includes(D.mes)) D.mes = meses[0]; if (D.so) window.hMesX = D.mes;
   const saldo = p => l.filter(x => x.p === p && !x.velho).reduce((s, x) => s + (x.sai ? -x.q : x.q), 0), m = l.filter(x => x.dia.startsWith(D.mes)), por = {};
   m.forEach(x => { const d = por[x.dia] = por[x.dia] || { quem: new Set(), obs: [] }, y = d[x.p] = d[x.p] || { sai: 0, ent: 0, ini: null, nSai: 0, h: [] };
     if (x.abre) y.ini = (y.ini || 0) + x.q; else { if (x.sai) { y.sai += x.q; y.nSai++; } else y.ent += x.q; if (x.quem) d.quem.add(x.quem); if (x.q > 0 && x.hora) y.h.push(x.hora); } if (/^Correção/.test(x.obs)) d.obs.push(x.obs); });
   const fim = D.mes === hojeISO().slice(0, 7) ? Number(hojeISO().slice(8)) : new Date(Date.UTC(+D.mes.slice(0, 4), +D.mes.slice(5), 0)).getUTCDate(), dias = Array.from({ length: fim }, (_, i) => D.mes + "-" + String(i + 1).padStart(2, "0"));
   const dz = D.mes === "2026-12" && D.dez[D.k], falta = dz ? prod.map(p => { const e = dz[p] || {}, t = g => l.filter(x => x.velho && x.p === p && x.dia.startsWith("2026-12") && g(x)).reduce((s, x) => s + x.q, 0), c = Math.round(((e.cons || 0) - t(x => x.sai)) * 100) / 100, rc = Math.round(((e.rec || 0) - t(x => !x.sai)) * 100) / 100; return [c > 0 ? "retirada de " + nBR(c) + " " + un(p) : "", rc > 0 ? "recebimento de " + nBR(rc) + " " + un(p) : ""].filter(Boolean).map(z => p + ": " + z); }).flat() : [];
-  document.getElementById("app").innerHTML = histVoltar + `<h2>Histórico de produto químico</h2>` + (D.ks.length > 1 ? `<div style="display:flex;gap:6px;margin-bottom:8px">${D.ks.map(q => histChip(FILTROS_ETA[q].nome.replace("ETA ", ""), q === D.k, `histQuimicoMostrar('${q}')`)).join("")}</div>` : `<div class="nota">${eta}</div>`) +
+  document.getElementById("app").innerHTML = histVoltar + `<h2>${D.so ? "Produto químico" : "Histórico de produto químico"}</h2>` + (D.ks.length > 1 ? `<div style="display:flex;gap:6px;margin-bottom:8px">${D.ks.map(q => histChip(FILTROS_ETA[q].nome.replace("ETA ", ""), q === D.k, `histQuimicoMostrar('${q}')`)).join("")}</div>` : D.so ? "" : `<div class="nota">${eta}</div>`) +
     `<select class="campo" aria-label="Mês" onchange="histQuimicoMostrar('', this.value)">${meses.map(x => `<option value="${x}"${x === D.mes ? " selected" : ""}>${NOMES_MESES[+x.slice(5) - 1]} ${x.slice(0, 4)}</option>`).join("")}</select>
     <div style="display:grid;grid-template-columns:repeat(${prod.length},1fr);gap:8px">${prod.map(p => `<div class="card"><div class="nota" style="margin:0">${p} em estoque hoje</div><div style="font-size:26px;font-weight:700">${nBR(saldo(p))} ${un(p)}</div></div>`).join("")}</div>` +
     (falta.length ? `<div class="aviso" style="margin-top:10px"><b>Dia a dia incompleto.</b> As folhas de 1 a 21/12 têm a mais: ${falta.join("; ")}.</div>` : "") + (D.falhou ? `<div class="nota">Os lançamentos anteriores a 21/12 não abriram agora.</div>` : "") +
@@ -12860,10 +12900,10 @@ function histCartoesMostrar(o) {
 async function verHistorico(aba) {
   if (aba === "Quimicos") return histQuimico();
   const app = document.getElementById("app");
-  app.innerHTML = `<button class="voltar" onclick="renderAtual()">← Voltar</button><h2>Histórico</h2><div class="nota">Carregando...</div>`;
+  app.innerHTML = `<button class="voltar" data-raiz="1" onclick="renderAtual()">← Voltar</button><h2>Histórico</h2><div class="nota">Carregando...</div>`;
   try {
     const res = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: aba });
-    if (res.erro) { app.innerHTML = `<button class="voltar" onclick="renderAtual()">← Voltar</button><p>${res.erro}</p>`; return; }
+    if (res.erro) { app.innerHTML = `<button class="voltar" data-raiz="1" onclick="renderAtual()">← Voltar</button><p>${res.erro}</p>`; return; }
     if (HIST_CARTAO[aba]) { histCartoes(aba, res.dados); return; }
     const linhas = res.dados.slice(1).reverse().slice(0, 50);
     let cabecalho, corpo;
@@ -12907,12 +12947,189 @@ async function verHistorico(aba) {
       cabecalho = "<tr><th>Data</th><th>Quem</th><th>Título</th><th>Dados</th></tr>";
       corpo = linhas.map(l => `<tr><td>${new Date(l[0]).toLocaleString("pt-BR")}</td><td>${l[1]}</td><td>${l[2]}</td><td>${String(l[3]).slice(0, 150)}</td></tr>`).join("");
     }
-    app.innerHTML = `<button class="voltar" onclick="renderAtual()">← Voltar</button><h2>Histórico – ${aba}</h2>` +
+    app.innerHTML = `<button class="voltar" data-raiz="1" onclick="renderAtual()">← Voltar</button><h2>Histórico – ${aba}</h2>` +
       `<table>${cabecalho}${corpo || '<tr><td colspan="4">Nada salvo ainda</td></tr>'}</table>`;
   } catch (e) {
-    app.innerHTML = `<button class="voltar" onclick="renderAtual()">← Voltar</button><p>Não consegui carregar o histórico. Verifique a internet.</p>`;
+    app.innerHTML = `<button class="voltar" data-raiz="1" onclick="renderAtual()">← Voltar</button><p>Não consegui carregar o histórico. Verifique a internet.</p>`;
   }
 }
+
+// ===== HISTÓRICOS DAS ETAs EM UMA TELA SÓ =====
+// 26/12 (Deyse): sem botão dentro de botão. O mês escolhido vale para todos os assuntos; gráfico em cima, um dia por linha embaixo, e tocar no dia abre os detalhes.
+const hDias = mes => Array.from({ length: mes === hojeISO().slice(0, 7) ? Number(hojeISO().slice(8)) : new Date(Date.UTC(+mes.slice(0, 4), +mes.slice(5), 0)).getUTCDate() }, (_, i) => mes + "-" + String(i + 1).padStart(2, "0"));
+function hMes(dias, acao) {
+  const m = [...new Set([hojeISO().slice(0, 7), ...dias.map(d => String(d).slice(0, 7))])].filter(x => /^20\d\d-\d\d$/.test(x) && x <= hojeISO().slice(0, 7)).sort().reverse(); if (!m.includes(window.hMesX)) window.hMesX = m[0];
+  return `<select class="campo" aria-label="Mês" onchange="window.hMesX=this.value;${acao}">${m.map(x => `<option value="${x}"${x === window.hMesX ? " selected" : ""}>${NOMES_MESES[+x.slice(5) - 1]} ${x.slice(0, 4)}</option>`).join("")}</select>`;
+}
+const hTopo = v => { const p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p; return [1, 1.5, 2, 3, 4, 5, 6, 8, 10].find(x => n <= x + 1e-9) * p; };
+const hCurto = v => Math.abs(v) >= 10000 ? nBR(Math.round(v / 100) / 10) + " mil" : nBR(Math.abs(v) >= 100 ? Math.round(v) : Math.round(v * 100) / 100);
+const hSemana = d => new Date(d + "T12:00:00Z").toLocaleDateString("pt-BR", { timeZone: "UTC", weekday: "short" }).replace(".", "");
+function hToque(e) { const t = document.getElementById("hg_" + e.dataset.g); if (t) { t.textContent = e.dataset.x; t.style.color = "#14263A"; t.style.fontWeight = "700"; } }
+// colunas por dia. val[dia] = {v, claro, t}: coluna clara = média de dias sem leitura
+function hColunas(id, tit, dias, val, res) {
+  const W = 344, H = 158, L = 40, R = 2, T = 10, B = 20, base = H - B, s = (W - L - R) / dias.length, bw = Math.max(3, Math.min(24, s - 2)), vs = dias.map(d => val[d]).filter(x => x && x.v !== null).map(x => x.v); if (!vs.length) return "";
+  const topo = hTopo(Math.max(1, ...vs)), y = v => base - Math.max(0, v) / topo * (base - T);
+  return `<div class="card" style="margin-top:10px"><div style="display:flex;justify-content:space-between;gap:2px 10px;align-items:baseline;flex-wrap:wrap"><b style="font-size:17px">${tit}</b><span style="font-size:15px">${res}</span></div><div id="hg_${id}" style="min-height:21px;font-size:14px;color:#52657A">Toque em uma coluna para ver o dia</div>
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="${tit} por dia">${[0, .5, 1].map(g => `<line x1="${L}" x2="${W - R}" y1="${y(topo * g)}" y2="${y(topo * g)}" stroke="${g ? "#E1E7EE" : "#B8C4D1"}"/><text x="${L - 5}" y="${y(topo * g) + 4}" text-anchor="end" font-size="11" fill="#52657A">${hCurto(topo * g)}</text>`).join("")}
+    ${dias.map((d, i) => { const x = L + s * i, c = x + s / 2, q = val[d], h = q && q.v > 0 ? Math.max(2, base - y(q.v)) : 0, r = Math.min(3, bw / 3, h);
+      return (h ? `<path d="M${(c - bw / 2).toFixed(1)} ${base}v${(-(h - r)).toFixed(1)}q0 ${-r} ${r} ${-r}h${(bw - 2 * r).toFixed(1)}q${r} 0 ${r} ${r}v${(h - r).toFixed(1)}z" fill="${q.claro ? "#A9CBEE" : "#0C6BC4"}"/>` : "") + (dias.length < 14 || i === 0 || (i + 1) % 5 === 0 ? `<text x="${c.toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="11" fill="#52657A">${i + 1}</text>` : "") + `<rect x="${x.toFixed(1)}" y="0" width="${s.toFixed(1)}" height="${H}" fill="transparent" style="cursor:pointer" data-g="${id}" data-x="${d.slice(8)}/${d.slice(5, 7)}: ${q ? q.t : "sem leitura"}" onclick="hToque(this)" onmouseenter="hToque(this)"/>`; }).join("")}</svg></div>`;
+}
+// gráfico pequeno, dois por linha: média do dia e, quando houver, a faixa do menor ao maior
+function hPequeno(id, tit, dias, val, res) {
+  const W = 160, H = 84, L = 5, R = 5, T = 8, B = 15, base = H - B, n = Math.max(1, dias.length - 1), x = i => L + (W - L - R) * i / n, l = dias.map((d, i) => val[d] ? Object.assign({ d, i }, val[d]) : null).filter(Boolean); if (!l.length) return "";
+  const todos = l.flatMap(q => [q.v, q.min, q.max]).filter(v => v !== undefined && v !== null), a = Math.min(...todos), z = Math.max(...todos), f = (z - a) * .12 || Math.max(.1, Math.abs(z) * .1), y = v => base - (v - (a - f)) / (z - a + 2 * f) * (base - T); let p = "";
+  l.forEach((q, i) => { p += (i && q.i - l[i - 1].i === 1 ? "L" : "M") + x(q.i).toFixed(1) + " " + y(q.v).toFixed(1); });
+  return `<div class="card" style="padding:10px;min-width:0"><b style="font-size:15px">${tit}</b><div style="font-size:14px;line-height:1.35">${res}</div>
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="${tit} por dia"><line x1="${L}" x2="${W - R}" y1="${base}" y2="${base}" stroke="#D5DEE8"/>${l.map(q => q.min !== undefined && q.max > q.min ? `<line x1="${x(q.i).toFixed(1)}" x2="${x(q.i).toFixed(1)}" y1="${y(q.min).toFixed(1)}" y2="${y(q.max).toFixed(1)}" stroke="#BBD6F2" stroke-width="3" stroke-linecap="round"/>` : "").join("")}<path d="${p}" fill="none" stroke="#0C6BC4" stroke-width="1.6" stroke-linejoin="round"/>${l.map(q => `<circle cx="${x(q.i).toFixed(1)}" cy="${y(q.v).toFixed(1)}" r="2" fill="#0C6BC4"/>`).join("")}
+    <text x="${L}" y="${H - 3}" font-size="10" fill="#52657A">1</text><text x="${W - R}" y="${H - 3}" text-anchor="end" font-size="10" fill="#52657A">${dias.length}</text>${dias.map((d, i) => { const q = val[d], w = (W - L - R) / n; return `<rect x="${(x(i) - w / 2).toFixed(1)}" y="0" width="${w.toFixed(1)}" height="${H}" fill="transparent" style="cursor:pointer" data-g="${id}" data-x="${d.slice(8)}/${d.slice(5, 7)}: ${q ? nBR(q.v) + (q.max > q.min ? " (" + nBR(q.min) + " a " + nBR(q.max) + ")" : "") : "sem dado"}" onclick="hToque(this)" onmouseenter="hToque(this)"/>`; }).join("")}</svg><div id="hg_${id}" style="min-height:18px;font-size:13px;color:#52657A"></div></div>`;
+}
+// tabela do mês: uma linha por dia; tocar abre os detalhes embaixo da linha
+function hTabela(cols, lin, dia0, ult) {
+  const g = `grid-template-columns:${dia0 || "58px"} repeat(${cols.length - (ult ? 2 : 1)},minmax(0,1fr)) ${ult || ""} 12px`;
+  return `<div class="card hTab"><div class="hLin hCab" style="${g}">${cols.map(c => `<span>${c}</span>`).join("")}<span></span></div>${lin.map(l => `<details><summary class="hLin" style="${g}"><span class="hDia"><b>${Number(l.dia.slice(8))}</b> ${hSemana(l.dia)}</span>${l.cel.map(c => `<span>${c}</span>`).join("")}<span class="hSeta">›</span></summary><div class="hDet">${l.det}</div></details>`).join("")}</div>`;
+}
+const hLin2 = (a, b) => `<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #e5eaf0;font-size:16px"><span>${a}</span><span style="text-align:right;white-space:nowrap">${b}</span></div>`;
+const hQuem = (quem, quando, dig, rot) => `<div style="font-size:14px;color:#52657A;margin-top:6px">${/^deyse$/i.test(String(quem || "").trim()) ? "Lançado pelo escritório" + (dig ? " em " + formatarQuando(dig) : "") : (rot || "Lançado por ") + sspEsc(sspNome(quem)) + (dig ? " · " + (quando ? seloDigitacao(quando, dig) : formatarQuando(dig)) : "")}</div>`;
+const hLer = async aba => { const r = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba }); if (r.erro) throw new Error(r.erro); return r.dados.slice(1); };
+const hFalhou = "Não consegui carregar. Verifique a internet.";
+const hGer = () => window.MODO_GERENTE && !emPrevia();
+
+// ---------- leituras das 7h ----------
+// [nome na aba Leituras, título do gráfico, título curto, unidade, "v" = valor do momento (não dá consumo)]
+const HIST_MED = {
+  sd: [["SD – Leitura Coelba", "Energia (Coelba)", "Energia", "kWh"], ["SD – Macro entrada da ETA", "Água que entrou na ETA", "Entrou", "m³"], ["SD – Macro saída da ETA", "Água que saiu da ETA", "Saiu", "m³"], ["SD – Vazão macro entrada", "Vazão de entrada", "", "m³/h", "v"], ["SD – Vazão macro saída", "Vazão de saída", "", "m³/h", "v"]],
+  mozondo: [["Macro saída da ETA", "Água que saiu da ETA", "Saiu", "m³"], ["Macro Buriti Cortado", "Água para Buriti Cortado", "Buriti", "m³"], ["MZD – Vazão macro saída", "Vazão de saída", "", "m³/h", "v"]],
+  angico: [["ANG – Saída da ETA", "Água que saiu da ETA", "Saiu", "m³"], [ANG_COELBA, "Energia da captação (Coelba)", "Energia", "kWh"], [ANG_PRESSAO, "Pressão da bomba", "", "", "v"]] };
+// Consumo = leitura menos a anterior. Leitura fora da sequência (número digitado errado) fica marcada para conferir e não entra na conta.
+function histMedidor(linhas, chave, valor) {
+  const o = {}; linhas.forEach(l => { const n = String(l[2] || ""), v = parseFloat(String(l[3]).replace(",", ".")), d = histDia(l[0]); if (!(valor ? n.startsWith(chave) : n === chave) || !d || isNaN(v)) return; o[d] = { v, quem: l[1], quando: l[0], dig: l[5], un: valor ? (n.match(/\(([^)]+)\)$/) || [])[1] || "" : "" }; });
+  const ds = Object.keys(o).sort(); let ant = null, med = [];
+  ds.forEach((d, i) => { const x = o[d], prox = ds.slice(i + 1).map(q => o[q].v); if (!ant) { if (!valor && prox.length > 1 && x.v > prox[0] && prox[1] >= prox[0]) { x.conf = true; return; } ant = { d, v: x.v }; return; }
+    const n = Math.round((Date.parse(d) - Date.parse(ant.d)) / 864e5); x.ant = ant; x.n = n;
+    if (valor) { x.dif = Math.round((x.v - ant.v) * 100) / 100; ant = { d, v: x.v }; return; }
+    const c = x.v - ant.v, m = med.slice().sort((a, b) => a - b)[med.length >> 1];
+    if (c < 0 ? !prox.length || prox.slice(0, 3).some(q => q >= ant.v) : (prox.length && prox[0] < x.v && prox[0] >= ant.v) || (med.length > 4 && m > 0 && c / n > 6 * m)) { x.conf = true; return; }
+    if (c < 0) { x.troca = true; ant = { d, v: x.v }; return; } // todas as seguintes também são menores: medidor zerado ou trocado
+    x.cons = Math.round(c * 100) / 100; med.push(c / n); ant = { d, v: x.v }; });
+  return o;
+}
+function telaHistLeit(k) { setTimeout(() => histLeitCarregar(k), 0); return `<h2>Leituras das 7h e consumo</h2><div id="hl_box">Carregando...</div>`; }
+async function histLeitCarregar(k) {
+  try { const l = await hLer("Leituras"); window.hlD = { k, m: HIST_MED[k].map(c => histMedidor(l, c[0], c[4])) }; histLeitMostrar(); } catch (e) { const b = document.getElementById("hl_box"); if (b) b.textContent = hFalhou; }
+}
+function histLeitMostrar() {
+  const b = document.getElementById("hl_box"), D = window.hlD; if (!b || !D) return; const M = HIST_MED[D.k], todos = [...new Set(D.m.flatMap(o => Object.keys(o)))], sel = hMes(todos, "histLeitMostrar()"), mes = window.hMesX, dias = hDias(mes), cons = M.map((c, i) => i).filter(i => !M[i][4] && dias.some(d => D.m[i][d])), vals = M.map((c, i) => i).filter(i => M[i][4] && dias.some(d => D.m[i][d])); // só o que teve leitura no mês
+  const graf = cons.map(i => { const o = D.m[i], c = M[i], val = {}; let tot = 0, nd = 0; // dias sem leitura: divide o consumo pelos dias que passaram
+    Object.keys(o).forEach(d => { const x = o[d]; if (x.cons === undefined) return; for (let j = 0; j < x.n; j++) { const q = pendMais(d, -j); if (!q.startsWith(mes)) continue; const v = x.cons / x.n; tot += v; nd++; val[q] = { v, claro: x.n > 1, t: (x.n > 1 ? "média de " : "") + nBR(Math.round(v * 10) / 10) + " " + c[3] + (x.n > 1 ? " (" + nBR(x.cons) + " em " + x.n + " dias)" : "") }; } });
+    return hColunas("l" + i, c[1], dias, val, nd ? `no mês <b>${nBR(Math.round(tot))} ${c[3]}</b> · ${nBR(Math.round(tot / nd))} por dia` : ""); }).join("");
+  const tem = dias.filter(d => D.m.some(o => o[d])), claro = /#A9CBEE/.test(graf), sem = dias.filter(d => !cons.some(i => D.m[i][d])).map(d => Number(d.slice(8)));
+  const lin = tem.slice().reverse().map(d => { const u = D.m.map(o => o[d]).filter(Boolean).pop();
+    return { dia: d, cel: cons.map(i => { const x = D.m[i][d]; return !x ? "—" : x.conf ? `<b style="color:#A8480A">conferir</b>` : x.cons === undefined ? `<span style="font-size:12px">1ª leitura</span>` : nBR(Math.round(x.cons)) + (x.n > 1 ? `<small>${x.n} dias</small>` : ""); }),
+      det: M.map((c, i) => { const x = D.m[i][d]; if (!x) return cons.includes(i) ? hLin2(c[1], "sem leitura") : ""; const un = x.un || c[3];
+        return hLin2(c[1], `<b>${nBR(x.v)}</b> ${un}` + (x.conf ? `<br><span style="color:#A8480A;font-size:14px">⚠️ Fora da sequência${x.ant ? "<br>antes: " + nBR(x.ant.v) : ""}<br>não entra no consumo</span>` : x.troca ? `<br><span style="font-size:14px;color:#52657A">menor que a anterior: medidor zerado ou trocado</span>` : c[4] ? (x.dif ? `<br><span style="font-size:14px;color:#52657A">${x.dif > 0 ? "▲ aumentou " : "▼ baixou "}${nBR(Math.abs(x.dif))}</span>` : "") : x.ant ? `<br><span style="font-size:14px;color:#52657A">antes: ${nBR(x.ant.v)} em ${x.ant.d.slice(8)}/${x.ant.d.slice(5, 7)}</span>` : "")); }).join("") + (u ? hQuem(u.quem, u.quando, u.dig) : "") }; });
+  const porDia = i => { const v = tem.map(d => D.m[i][d]).filter(x => x && x.cons !== undefined); return v.length ? v.reduce((q, x) => q + x.cons, 0) / v.reduce((q, x) => q + x.n, 0) : 0; }, dez = D.k === "sd" && hGer() && porDia(1) > 0 && porDia(2) / porDia(1) > 7 && porDia(2) / porDia(1) < 13;
+  const semCons = !graf && vals.length ? "" : graf || `<div class="card" style="margin-top:10px">Nenhuma leitura neste mês.</div>`;
+  b.innerHTML = sel + semCons + (dez ? `<div class="aviso"><b>Conferir o macro da entrada:</b> pela leitura entram ${nBR(Math.round(porDia(1)))} m³ por dia e saem ${nBR(Math.round(porDia(2)))}. A vazão de entrada mostra que ele deve marcar de 10 em 10 m³.</div>` : "") + (claro ? `<div class="nota">Coluna clara: média dos dias em que não houve leitura.</div>` : "") + (lin.length ? `<h3 style="margin:16px 0 0">Consumo dia a dia</h3>` + hTabela(["Dia", ...cons.map(i => M[i][2] + `<small>${M[i][3]}</small>`)], lin) + `<div class="nota">Toque no dia para ver a leitura do medidor${vals.length ? ", " + vals.map(i => M[i][1].toLowerCase()).join(", ") : ""} e quem lançou.</div>` : "") + (hGer() && sem.length ? `<div class="nota"><b>Dias sem leitura:</b> ${sem.join(", ")}</div>` : "");
+}
+
+// ---------- água bruta e água tratada ----------
+const HIST_AGUA_CURTO = { cor: "Cor", tur: "Turb.", ph: "pH", alc: "Alcal.", turf: "Turb. filtro", phc: "pH coag.", pht: "pH", alcf: "Alcal. filtr.", flu: "Flúor", clo: "Cloro" };
+function telaHistAgua(t, k) { setTimeout(() => histAguaCarregar(t, k), 0); return `<h2>${t === "bruta" ? "Água bruta" : "Água tratada"}</h2><div id="ha_box">Carregando...</div>`; }
+async function histAguaCarregar(t, k) {
+  try { const h = await lerHist([AGUA[t].titulo, "foto de papel"]), o = {}, f = {}; h.forEach(d => { if (d.eta !== k || !d.dia) return; if (d.titulo === "foto de papel") { if (d.tipo === "sisagua") (f[d.dia] = f[d.dia] || []).push(...(d.fotos || [])); } else if (d.p && !o[d.dia]) o[d.dia] = d; });
+    window.haD = { t, k, o, f }; histAguaMostrar(); } catch (e) { const b = document.getElementById("ha_box"); if (b) b.textContent = hFalhou; }
+}
+function histAguaMostrar() {
+  const b = document.getElementById("ha_box"), D = window.haD; if (!b || !D) return; const sel = hMes(Object.keys(D.o), "histAguaMostrar()"), mes = window.hMesX, dias = hDias(mes), tem = dias.filter(d => D.o[d]), R = aguaResumo(D.t, D.o, mes), par = R.par.filter(q => q.med !== null && (q.c !== "flu" || q.med > 0)), bruta = D.t === "bruta", nao = R.par.filter(q => q.med === null && q.nao.length);
+  const v = (d, c) => { const z = (D.o[d] && D.o[d].p[c]) || null; return z && z.med !== undefined && z.med !== null ? z : null; };
+  b.innerHTML = sel + (tem.length ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${par.map(q => { const val = {}; tem.forEach(d => { const z = v(d, q.c); if (z) val[d] = bruta ? { v: z.med, min: z.min, max: z.max } : { v: z.med }; }); return hPequeno("a" + q.c, q.n, dias, val, `média <b>${nBR(q.med)}</b>` + (bruta ? `<br><span style="font-size:13px;color:#52657A">menor ${nBR(q.min)} · maior ${nBR(q.max)}</span>` : "")); }).join("")}</div>` +
+    `<div class="nota">Toque no gráfico para ver o dia.${bruta ? " Linha: média do dia. Faixa clara: do menor ao maior valor." : ""}</div>` + `<h3 style="margin:16px 0 0">Média de cada dia</h3>` + hTabela(["Dia", ...par.map(q => HIST_AGUA_CURTO[q.c] || q.n)], tem.slice().reverse().map(d => { const x = D.o[d];
+      return { dia: d, cel: par.map(q => { const z = v(d, q.c); return z ? nBR(z.med) : (x.p[q.c] || {}).nao ? "X" : "—"; }), det: AGUA[D.t].par.map(([c, n]) => { const z = x.p[c]; return !z || (c === "flu" && !z.med) ? "" : histLinha(n, z.nao ? "não medido: " + sspEsc(z.nao) : bruta ? `média <b>${nBR(z.med)}</b><br><span style="font-size:14px;color:#52657A">menor ${nBR(z.min)} · maior ${nBR(z.max)}</span>` : `<b>${nBR(z.med)}</b>`); }).join("") + (x.obs ? `<div style="font-size:14px;margin-top:6px">${sspEsc(x.obs)}</div>` : "") + ((D.f[d] || []).length ? `<div style="font-size:15px;margin-top:6px">Folha:${linksFotos(D.f[d], "foto")}</div>` : "") + hQuem(x.quem, "", x.em) }; }), par.length > 5 ? "46px" : "") +
+    (nao.length ? `<div class="nota"><b>Não medido:</b> ${nao.map(q => q.n + " (" + q.nao.join(", ").toLowerCase().replace("nesta eta", "nesta ETA") + ")").join("; ")}</div>` : "") + (hGer() && R.falta.length ? `<div class="nota"><b>Dias sem lançamento:</b> ${R.falta.map(x => Number(x.slice(8))).join(", ")}</div>` : "")
+    : `<div class="card">Nenhum lançamento neste mês.</div>`);
+}
+
+// ---------- filtros: turbidez de saída e lavagens ----------
+const FILTRO_REF = 0.5; // uT, referência da turbidez depois do filtro
+function telaHistFiltros(k) { setTimeout(() => histFiltrosCarregar(k), 0); return `<h2>Filtros: turbidez e lavagens</h2><div id="hf_box">Carregando...</div>`; }
+async function histFiltrosCarregar(k) {
+  try { const [h, l] = await Promise.all([lerHist(["turbidez dos filtros"]), hLer("Leituras")]), o = {}, lav = {}, pre = FILTROS_ETA[k].pref + " – Lavagem do filtro ", vis = new Set();
+    h.forEach(d => { if (d.eta === k && d.dia && (d.l || []).length && !o[d.dia]) o[d.dia] = d; });
+    l.forEach(x => { const n = String(x[2] || ""), d = histDia(x[0]); if (!n.startsWith(pre) || !d || vis.has(n + x[0])) return; vis.add(n + x[0]); (lav[d] = lav[d] || []).push({ f: Number(n.slice(pre.length)), h: histHora(x[0]), min: Number(x[3]) || 0, quem: (String(x[6]).match(/^Operador: ([^.]+)\./) || [])[1] || sspNome(x[1]) }); });
+    window.hfD = { k, o, lav }; histFiltrosMostrar(); } catch (e) { const b = document.getElementById("hf_box"); if (b) b.textContent = hFalhou; }
+}
+function histFiltrosMostrar() {
+  const b = document.getElementById("hf_box"), D = window.hfD; if (!b || !D) return; const n = FILTROS_ETA[D.k].n, sel = hMes([...Object.keys(D.o), ...Object.keys(D.lav)], "histFiltrosMostrar()"), mes = window.hMesX, dias = hDias(mes).filter(d => D.o[d] || D.lav[d]), F = Array.from({ length: n }, (_, i) => i);
+  const nums = (d, i) => ((D.o[d] || {}).l || []).map(x => x.f[i]).filter(v => v !== null && v !== undefined && v !== "" && !isNaN(v)).map(Number), med = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : null, cor = v => v === null || Math.round(v * 100) / 100 <= FILTRO_REF ? "" : Math.round(v * 100) / 100 > 2 * FILTRO_REF ? "background:#FBDCC4;color:#8A3A06;font-weight:700;border-radius:6px;padding:3px 4px" : "color:#A8480A;font-weight:700";
+  const mm = F.map(i => med(dias.flatMap(d => nums(d, i)))), topo = Math.max(FILTRO_REF * 1.3, ...mm.map(v => v || 0)) * 1.15, tem = mm.some(v => v !== null), nl = i => dias.filter(d => (D.lav[d] || []).some(x => x.f === i + 1)).length, W = 344, H = n * 30 + 22, L = 60, R = 52, x = v => L + v / topo * (W - L - R);
+  const graf = tem ? `<div class="card" style="margin-top:4px"><b style="font-size:17px">Turbidez média de cada filtro no mês</b><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;margin-top:4px" role="img" aria-label="Turbidez média por filtro">${F.map(i => `<text x="0" y="${i * 30 + 20}" font-size="14" fill="#14263A">Filtro ${i + 1}</text>` + (mm[i] === null ? `<text x="${L}" y="${i * 30 + 20}" font-size="13" fill="#52657A">sem dado</text>` : `<rect x="${L}" y="${i * 30 + 6}" width="${(x(mm[i]) - L).toFixed(1)}" height="18" rx="4" fill="#0C6BC4"/><text x="${(x(mm[i]) + 6).toFixed(1)}" y="${i * 30 + 20}" font-size="14" font-weight="700" fill="#14263A">${nBR(Math.round(mm[i] * 100) / 100)}</text>`)).join("")}<line x1="${x(FILTRO_REF)}" x2="${x(FILTRO_REF)}" y1="0" y2="${n * 30 + 2}" stroke="#A8480A" stroke-width="1.5" stroke-dasharray="4 3"/><text x="${x(FILTRO_REF)}" y="${H - 5}" text-anchor="middle" font-size="12" fill="#A8480A">referência 0,5 uT</text></svg></div>` : "";
+  const junta = l => Object.values(l.reduce((o, q) => { const c = q.h + "|" + q.quem + "|" + q.min; (o[c] = o[c] || Object.assign({ fs: [] }, q)).fs.push(q.f); return o; }, {})).map(q => `<div style="font-size:15px;margin-top:6px">🧽 <b>Lavagem às ${q.h}:</b> ${n === 1 ? "filtro" : q.fs.length > 1 ? "filtros " + q.fs.sort().join(", ") : "filtro " + q.fs[0]} · ${sspEsc(q.quem)} · ${q.min > 0 ? q.min + " min" : "duração não anotada"}</div>`).join("");
+  b.innerHTML = sel + (dias.length ? graf + `<h3 style="margin:16px 0 0">Média de cada dia</h3>` + hTabela(["Dia", ...F.map(i => n === 1 ? "Turbidez" : "F" + (i + 1)), "Lavou"], dias.slice().reverse().map(d => ({ dia: d, cel: [...F.map(i => { const v = med(nums(d, i)); return v === null ? "—" : `<span style="${cor(v)}">${nBR(Math.round(v * 100) / 100)}</span>`; }), D.lav[d] ? (new Set(D.lav[d].map(q => q.f)).size === n ? "todos" : "F" + [...new Set(D.lav[d].map(q => q.f))].sort().join(", ")) : "—"],
+      det: (D.o[d] ? `<table class="hHoras"><tr><th>Hora</th>${F.map(i => `<th>${n === 1 ? "Turbidez" : "F" + (i + 1)}</th>`).join("")}<th>Operador</th></tr>${D.o[d].l.map(q => `<tr><td>${sspEsc(String(q.h).replace(/^0?(\d+):00$/, "$1h"))}</td>${F.map(i => { const v = q.f[i], t = v === null || v === undefined || v === ""; return `<td><span style="${t ? "" : cor(Number(v))}">${t ? "—" : nBR(v)}</span></td>`; }).join("")}<td>${sspEsc(q.op || "")}</td></tr>`).join("")}</table>` : `<div style="font-size:15px">Sem turbidez lançada.</div>`) + (D.lav[d] ? junta(D.lav[d]) : "") })), n > 1 ? "50px" : "", n > 1 ? "46px" : "") +
+    `<div class="nota">Laranja: acima de 0,5 uT. Fundo laranja: acima de 1 uT. Toque no dia para ver os horários. Lavagens no mês: ${F.map(i => (n === 1 ? "" : "F" + (i + 1) + " ") + nl(i)).join(" · ")}.</div>` : `<div class="card">Nenhum lançamento neste mês.</div>`);
+}
+
+// ---------- livro do plantão ----------
+function telaHistLivro(k) { window.hvT = ""; setTimeout(() => histLivroCarregar(k), 0);
+  return `<h2>Livro do plantão</h2><select id="hv_dias" class="campo" aria-label="Período" onchange="histLivroMostrar()"><option value="7">Últimos 7 dias</option><option value="30" selected>Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="365">Último ano</option></select><div id="hv_box">Carregando...</div><button class="acao" style="background:#555" onclick="histLivroImprimir()">Imprimir ou salvar em PDF</button>`; }
+function histLivroImprimir() {
+  const D = window.hvD, w = D && window.open("", "_blank"); if (!w) { alert("Libere a abertura de janelas para imprimir."); return; } const sel = document.getElementById("hv_dias"), b = document.getElementById("hv_box").cloneNode(true); b.querySelectorAll("button").forEach(x => x.parentNode.remove());
+  w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Livro do plantão – ${FILTROS_ETA[D.k].nome}</title><style>body{font-family:Arial,sans-serif;font-size:12pt;margin:20mm}.card{border-bottom:1px solid #999;padding:8px 0;page-break-inside:avoid}a{color:#000}</style></head><body><h2>EMBASA – Livro do plantão – ${FILTROS_ETA[D.k].nome}</h2><p>${sel.options[sel.selectedIndex].text} · impresso em ${new Date().toLocaleString("pt-BR", { timeZone: "America/Bahia" })}</p>${b.innerHTML}<p style="margin-top:40px">Conferido por: ______________________________</p></body></html>`); w.document.close(); setTimeout(() => w.print(), 400);
+}
+async function histLivroCarregar(k) { try { window.hvD = { k, l: (await lerHist(["anormalidade do plantão", "recebimento de plantão"])).filter(d => d.eta === k && d.hora).sort((a, b) => a.hora < b.hora ? 1 : -1) }; histLivroMostrar(); } catch (e) { const b = document.getElementById("hv_box"); if (b) b.textContent = hFalhou; } }
+function histLivroMostrar(t) {
+  const b = document.getElementById("hv_box"), D = window.hvD; if (!b || !D) return; if (t !== undefined) window.hvT = t; const ini = desdeDias(Number(document.getElementById("hv_dias").value)), an = d => d.titulo === "anormalidade do plantão", base = D.l.filter(d => new Date(d.hora + ":00-03:00") >= ini), l = base.filter(d => !window.hvT || an(d) === (window.hvT === "oc")); let dia = "";
+  b.innerHTML = `<div style="display:flex;gap:6px;margin-bottom:10px">${[["", "Tudo", base.length], ["oc", "Ocorrências", base.filter(an).length], ["rec", "Recebimentos", base.filter(d => !an(d)).length]].map(([c, r, q]) => histChip(r + " (" + q + ")", window.hvT === c, `histLivroMostrar('${c}')`)).join("")}</div>` + (l.length ? l.map(d => { const novo = d.hora.slice(0, 10) !== dia; dia = d.hora.slice(0, 10); const ruim = Object.keys(d.itens || {}).filter(i => d.itens[i] !== "ok"), aten = an(d) ? d.pend : ruim.length;
+    return (novo ? `<h3 style="margin:14px 0 6px">${histTitulo(dia)}</h3>` : "") + `<div class="card" style="margin-bottom:8px;border-left:6px solid ${an(d) ? "#A8480A" : ruim.length ? "#A8480A" : "#15803d"}"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:16px">${an(d) ? "Ocorrência" : "Recebimento de plantão"}</b><span style="color:#52657A">${d.hora.slice(11, 16)}</span></div><div style="font-size:16px;margin-top:4px;overflow-wrap:anywhere">${an(d) ? sspEsc(d.txt) : sspEsc(sspNome(d.quem)) + " recebeu de " + sspEsc(d.de) + (ruim.length ? `<br><b style="color:#A8480A">Não estava certo:</b> ${sspEsc(ruim.join(", "))}` : ". Tudo certo.") + (d.obs ? "<br>" + sspEsc(d.obs) : "")}</div>${an(d) && aten ? `<div style="color:#A8480A;font-weight:700;margin-top:4px">⚠️ Ficou para o próximo plantão resolver</div>` : ""}<div style="font-size:14px;color:#52657A;margin-top:4px">${an(d) ? sspEsc(sspNome(d.quem)) : ""}${linksFotos(d.fotos)}${an(d) ? "" : plFotosItemLinks(d)}</div></div>`; }).join("") : `<div class="card">Nenhum registro no período.</div>`);
+}
+Object.keys(FILTROS_ETA).forEach(k => {
+  TELAS["histLeit_" + k] = () => telaHistLeit(k); TELAS["histBruta_" + k] = () => telaHistAgua("bruta", k); TELAS["histTratada_" + k] = () => telaHistAgua("tratada", k); TELAS["histFiltros_" + k] = () => telaHistFiltros(k); TELAS["histLivro_" + k] = () => telaHistLivro(k);
+  TELAS["histQuim_" + k] = () => { setTimeout(() => histQuimico(k), 0); return `<div class="nota">Carregando...</div>`; };
+  TELAS["histBact_" + k] = () => { setTimeout(() => bactCarregar(k), 0); return `<h2>Bacteriológico</h2>` + bactFotoHtml(k) + `<h3>Coletas na incubadora</h3><div id="bc_lista">Carregando...</div>`; };
+});
+const HIST_ESCALA = { sd: "escalaSD", mozondo: "escalaMozondo", angico: "escalaAngico" };
+// assuntos de cada ETA, na ordem em que aparecem; os três últimos são só da gerente
+const histAbas = (k, ger) => [["Níveis", "nivelGraf_" + k], ["Leituras", "histLeit_" + k], ["Produto químico", "histQuim_" + k], ["Água bruta", "histBruta_" + k], ["Água tratada", "histTratada_" + k], ["Filtros", "histFiltros_" + k], ["Livro do plantão", "histLivro_" + k], ...(BACT_ETAS.includes(k) ? [["Bacteriológico", "histBact_" + k]] : []), ["Relatório do mês", "relMes_" + k], ...(ger ? [["Fotos", "fotos_" + k], ["Jupiter", "jup_" + k], ["Escala", HIST_ESCALA[k]]] : [])].map(([nome, tela]) => ({ nome, tela }));
+
+// ===== GRUPO EM UMA TELA SÓ =====
+// O botão que tinha outros botões dentro agora abre com as opções em cima e a primeira já aberta. A barra fica fora do #app, então vale para qualquer tela do painel
+const ABA_NOME = { quimicoAlimentar: "Lançar", quimicoEstoque: "Estoque", quimicoHistorico: "Histórico", ocorAbrir: "Solicitar abertura", ocorMinhas: "Minhas ocorrências", horaExtra: "Informar", horaExtraHist: "Histórico", escalaSD: "ETA São Desidério", escalaSobreaviso: "Sobreaviso do escritório", macrosAngico: "Macro das 7h", angCoelba: "Coelba", angPressao: "Pressão da bomba" };
+function abasItens(it) { return it.sub.flatMap(i => i.sub ? i.sub.map(j => Object.assign({}, j, { nome: i.nome + " – " + j.nome })) : [i]).filter((i, n, l) => l.findIndex(j => j.tela === i.tela && j.local === i.local) === n); }
+function abrirGrupo(it, tela, eta) {
+  const A = window.abas = { nome: it.nome, etas: it.etas, k: it.etas ? eta || window.abaEta || it.etas[0] : "", itens: [], n: 0 }; A.itens = it.etas ? histAbas(A.k, true) : abasItens(it);
+  const n = A.itens.findIndex(i => i.tela === tela); abrirAba(n < 0 ? 0 : n);
+}
+function abrirAba(n) { const A = window.abas, it = A && A.itens[n]; if (!it) return; A.n = n; usoContar(A.nome + ": " + (A.etas ? it.nome : ABA_NOME[it.tela] || it.nome)); abrirItem(it); abasDesenhar(); window.scrollTo(0, 0); }
+function abasEta(k) { const A = window.abas; if (!A) return; const nome = A.itens[A.n].nome; window.abaEta = A.k = k; A.itens = histAbas(k, true); const n = A.itens.findIndex(i => i.nome === nome); abrirAba(n < 0 ? 0 : n); }
+function abasDesenhar() {
+  const A = window.abas, box = document.getElementById("abas"); if (!A || !box) return; const q = A.itens.length, c = q <= 3 ? q : q === 4 ? 2 : 3, bt = (r, on, ac, cl) => `<button type="button" role="tab" aria-selected="${on}" class="${cl}" onclick="${ac}">${r}</button>`;
+  box.innerHTML = `<button class="voltar" onclick="abasVoltar()">← Voltar</button><h2 style="margin:0 0 8px">${A.nome}</h2>` + (A.etas ? `<div class="abEta" role="tablist" aria-label="ETA">${A.etas.map(k => bt(FILTROS_ETA[k].nome.replace("ETA ", ""), k === A.k, `abasEta('${k}')`, "")).join("")}</div>` : "") + (q > 1 ? `<div class="abG" role="tablist" aria-label="Opções" style="grid-template-columns:repeat(${c},minmax(0,1fr))">${A.itens.map((i, n) => bt(A.etas ? i.nome : ABA_NOME[i.tela] || i.nome, n === A.n, `abrirAba(${n})`, "")).join("")}</div>` : "");
+  box.style.display = ""; document.body.classList.add("comAbas");
+}
+function abasFechar() { window.abas = null; const b = document.getElementById("abas"); if (b) { b.style.display = "none"; b.innerHTML = ""; } document.body.classList.remove("comAbas"); }
+function abasVoltar() { const b = document.querySelector("#app > button.voltar"); if (b) b.click(); else { abasFechar(); renderAtual(); } }
+
+// ===== "OUTROS" NA PRÓPRIA TELA INICIAL =====
+// Para a equipe, os botões de "Outros" aparecem embaixo, menores. Para a gerente, em grupos por assunto que abrem ali mesmo
+const MAIS_GRUPOS = [["ETAs e qualidade da água", ["obsEquipe", "quim3", "pontosColeta", "cloro_catolandia", "descarga", "descargas", "papel_bact_mozondo", "limpezas", "visitaEta", "manutEta", "formularios"]],
+  ["SS e demandas", ["pedidosSS", "mapaPedidos", "pedidosDigi", "ssDigiteam", "ssAbertoLocal", "encerrarEscritorio", "pendAbrirEncerrar", "pendenciasEstado", "pendenciasAprovacao", "ocorPedidos", "urgencias", "gersa", "inativas", "substHD", "semLocalizacao", "coelba", "pedidoUNBA", "alertaPrefeitura", "zerarSS"]],
+  ["Equipe", ["cadastroEquipe", "comunicadoDiario", "ferias", "horaExtraGerente", "horaExtraHist", "metas", "metasAdmin", "rotina", "rotinaHist", "escalaSobreaviso"]],
+  ["Pedidos de material e compras", ["episHistorico", "ferrHistorico", "pedMatHist", "conertoHistorico", "rilcHistorico", "rilcResponder", "mapaAquisicoes", "almoxarifadoCatalogo", "equipHist"]],
+  ["Carro, motos e abastecimento", ["usoCarro", "usoMoto", "checklistMoto", "abastecimento"]],
+  ["Relatórios e dados", ["resumoGerencia", "cronograma", "medicao", "backup", "baseLocImport", "baseMatriculas"]]];
+const MAIS_NOME = { alertaPrefeitura: "Contas da prefeitura e prazos", metasAdmin: "Metas – lançar", metas: "Metas de todos", mapaPedidos: "Pedidos de SS da equipe" };
+function maisNoInicio(itens) {
+  const k = itens.findIndex(i => i.nome === "Outros" && i.sub); if (k < 0) return itens; const ger = hGer(), princ = itens.filter((_, i) => i !== k), tela1 = i => i.tela || ((i.sub || [])[0] || {}).tela, ja = new Set(princ.filter(i => !i.sub).map(i => i.tela + "|" + (i.local || ""))), v = [];
+  itens[k].sub.flatMap(i => i.nome === "Demandas" || i.nome === "Adicionar informações" ? i.sub : [i]).forEach(i => { const c = i.sub ? i.nome : i.tela + "|" + (i.local || ""); if (ja.has(c)) return; ja.add(c); const g = ger ? MAIS_GRUPOS.findIndex(q => q[1].includes(tela1(i))) : 0; v.push(Object.assign({}, i, { nome: (ger && MAIS_NOME[i.tela]) || i.nome, prioridade: false, grande: false, mais: g < 0 ? "Outras funções" : ger ? MAIS_GRUPOS[g][0] : "Outros", ordem: g < 0 ? 99 : g })); });
+  return [...princ, ...v.map((i, n) => [i, n]).sort((a, b) => a[0].ordem - b[0].ordem || a[1] - b[1]).map(x => x[0])];
+}
+function maisHtml(itens) {
+  const l = itens.map((it, i) => [it, i]).filter(([it]) => it.mais); if (!l.length) return ""; const ger = hGer();
+  const bt = ([it, i]) => { const c = CONTAGEM_SS_TELAS[it.tela], q = window.contagemSS && window.contagemSS[c], nome = NOME_EXIBIDO[it.tela] && !ger ? NOME_EXIBIDO[it.tela] : it.nome; return `<button class="btn mais" data-tela="${c ? it.tela : ""}" data-nome="${nome}" onclick="abrir(${i})">${nome}${c && q !== undefined ? " (" + q + ")" : ""}</button>`; };
+  if (!ger) return `<h2 style="font-size:17px;margin:20px 0 8px">Outros</h2><div class="gMais">${l.map(bt).join("")}</div>`;
+  return `<h2 style="font-size:17px;margin:20px 0 8px">Mais funções</h2>` + [...new Set(l.map(([it]) => it.mais))].map(g => { const x = l.filter(([it]) => it.mais === g); return `<details class="card gDet" ${(window.maisAberto || {})[g] ? "open" : ""} ontoggle="maisAbriu('${g}', this.open)"><summary><b>${g}</b><span>${x.length}</span></summary><div class="gMais">${x.map(bt).join("")}</div></details>`; }).join("");
+}
+function maisAbriu(g, on) { (window.maisAberto = window.maisAberto || {})[g] = on; if (on && !window.contagemSS) atualizarContagemSS(); }
 
 // ===== HISTÓRICO DE NÍVEIS (escolhe a data; só quem digitou pode editar) =====
 const NIVEL_HIST = {
@@ -13536,7 +13753,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "26/12 19h20";
+const VERSAO_PAINEL = "26/12 19h40";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
@@ -13611,9 +13828,9 @@ function voltarTelaAposAtualizar() {
   if (!s || !s.tela || Date.now() - (s.em || 0) > 120000) return false;
   if (s.f) window.ddFiltro = s.f;
   setTimeout(() => {
-    const k = (window.menuNaTela || []).findIndex(i => i.tela === s.tela);
+    const k = (window.menuNaTela || []).findIndex(i => s.grupo ? i.nome === s.grupo && i.sub : i.tela === s.tela);
     if (k < 0) return;
-    abrir(k);
+    if (s.grupo) abrirGrupo(window.menuNaTela[k], s.tela, s.eta); else abrir(k);
     if (s.y) setTimeout(() => window.scrollTo(0, s.y), 2500);
   }, 300);
   return true;
@@ -13632,13 +13849,13 @@ function painelOcupado() {
 // 26/12 (Deyse): atualizar sem cair na tela de senha e voltando para a mesma tela
 function atualizarAgora() {
   if (painelOcupado() && !confirm("Você digitou algo que ainda não foi salvo e vai perder. Atualizar mesmo assim?")) return;
-  try { sessionStorage.setItem("voltarTela", JSON.stringify({ tela: window.__telaAtual || "", y: window.scrollY || 0, f: window.ddFiltro || null, em: Date.now() })); } catch (e) {}
+  try { sessionStorage.setItem("voltarTela", JSON.stringify({ tela: window.__telaAtual || "", grupo: (window.abas || {}).nome || "", eta: (window.abas || {}).k || "", y: window.scrollY || 0, f: window.ddFiltro || null, em: Date.now() })); } catch (e) {}
   location.replace(location.pathname + "?v=" + Date.now());
 }
 function atualizarQuandoLivre(nova) {
   if (!painelOcupado()) {
     // 02/12: guarda a tela, a posição e os filtros; depois da atualização volta exatamente onde estava
-    try { sessionStorage.setItem("voltarTela", JSON.stringify({ tela: window.__telaAtual || "", y: window.scrollY || 0, f: window.ddFiltro || null, em: Date.now() })); } catch (e) {}
+    try { sessionStorage.setItem("voltarTela", JSON.stringify({ tela: window.__telaAtual || "", grupo: (window.abas || {}).nome || "", eta: (window.abas || {}).k || "", y: window.scrollY || 0, f: window.ddFiltro || null, em: Date.now() })); } catch (e) {}
     location.replace(location.pathname + "?v=" + Date.now()); return;
   }
   const b = document.getElementById("avisoAtualizacao");
@@ -14183,7 +14400,7 @@ Object.assign(TELAS, { gerLeitura: () => { setTimeout(gerCarregarAlteracoes, 0);
     <button class="btn" onclick="abrirTela('leitDatas')">Datas das leituras</button>
     <button class="btn" onclick="abrirTela('bobinas')">Bobinas</button></div>
   <h3>Alterações de matrícula</h3><div id="ga_lista">Carregando...</div><h3>Localizações de hidrômetro recebidas</h3><div id="ga_loc">Carregando...</div>`; } });
-function abrirTela(tela) { const app = document.getElementById("app");
+function abrirTela(tela) { if (window.abas) abasFechar(); const app = document.getElementById("app");
   const volta = tela === "gerLeitura" || (tela === "leitLocContas" && typeof ehLeiturista === "function" && ehLeiturista() && !(window.MODO_GERENTE && !emPrevia())) ? "renderAtual()" : ["leitEntregas", "leitProjetada", "leitMudanca", "locHidrometro"].includes(tela) && typeof ehLeiturista === "function" && ehLeiturista() ? "abrirTela('leitRotina')" : tela === "leitRotina" ? "renderAtual()" : "abrirTela('gerLeitura')";
   app.innerHTML = `<button class="voltar" onclick="${volta}">← Voltar</button>` + (TELAS[tela] ? TELAS[tela]() : ""); window.scrollTo(0, 0); }
 async function gerCarregarAlteracoes() {
