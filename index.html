@@ -80,7 +80,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="atualizarAgora()" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 26/12 20h10</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 27/12 06h30</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -249,16 +249,19 @@ const TELAS = {
   quimicoAlimentar: () => `
     <h2>Produto químico – alimentar o sistema</h2>
     <select id="qm_local" class="campo">${opcoesEtaPessoa(true)}</select>
-    <select id="qm_tipo" class="campo"><option>Retirada</option><option>Recebimento</option></select>
-    <div class="nota">Retirada tira do estoque da ETA. Recebimento soma ao estoque.</div>
-    <select id="qm_produto" class="campo" onchange="atualizarUnidadesQuimico()"><option value="">Produto…</option>${produtosTela().map(p => `<option>${p}</option>`).join("")}</select>
+    <input type="hidden" id="qm_tipo" value="Retirada">
+    <div id="qm_ops" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0 6px">${QUIM_OPS.map((o, i) => `<button type="button" data-t="${o[0]}" aria-pressed="${!i}" onclick="quimTipo('${o[0]}')" style="${quimOpEstilo(!i)}">${o[1]}</button>`).join("")}</div>
+    <div class="nota" id="qm_expl">${QUIM_OPS[0][2]}</div>
+    <div id="qm_sem" style="display:none">${produtosTela().map(p => `<label style="display:flex;align-items:center;gap:12px;padding:12px;margin-top:8px;border:1px solid #B8C4D1;border-radius:10px;font-size:18px"><input type="checkbox" id="qn_${p}" checked style="width:24px;height:24px"> ${p}</label>`).join("")}
+      <div class="nota" style="margin-top:8px">Usou só um dos dois? Desmarque o que usou e lance em <b>Usei</b>.</div></div>
+    <div id="qm_mov"><select id="qm_produto" class="campo" onchange="atualizarUnidadesQuimico()"><option value="">Produto…</option>${produtosTela().map(p => `<option>${p}</option>`).join("")}</select>
     <input id="qm_qtd" class="campo" placeholder="Quantidade">
-    <select id="qm_un" class="campo"><option value="">Escolha o produto primeiro</option></select>
-    <div class="nota"><b>Quando foi a retirada ou o recebimento</b> (o dia e a hora em que usou ou recebeu o produto, não a hora de agora):</div>
+    <select id="qm_un" class="campo"><option value="">Escolha o produto primeiro</option></select></div>
+    <div class="nota" id="qm_quando">${QUIM_QUANDO}</div>
     <input type="date" id="qm_dia" class="campo" value="${hojeISO()}">
-    <input type="time" id="qm_hora" class="campo">
-    <textarea id="qm_obs" class="campo" rows="2" placeholder="Observação"></textarea>
-    <button class="acao" onclick="salvarQuimico()">Salvar no sistema</button>`,
+    <div id="qm_mov2"><input type="time" id="qm_hora" class="campo">
+    <textarea id="qm_obs" class="campo" rows="2" placeholder="Observação"></textarea></div>
+    <button class="acao" id="qm_ok" onclick="salvarQuimico(this)">Salvar no sistema</button>`,
 
   quimicoHistorico: () => `<div class="nota">Carregando histórico...</div>`,
 
@@ -2486,7 +2489,7 @@ async function pendCalcular(k) {
       if (entra >= PEND_CHECK_INI && entra.slice(0, 13) + ":45" <= agora && !h.some(d => { if (d.titulo !== "recebimento de plantão" || !d.hora) return false; const z = (Date.parse(d.hora.slice(0, 16) + ":00Z") - Date.parse(entra + ":00Z")) / 36e5; return z >= -1.5 && z < 10.5; })) itens.push({ n: "Receber plantão", d: "checklist de chegada", tela: "plantao_" + k });
       if (t === "dia" && dia + "T07:45" <= agora) {
         const m = PEND_MACROS[k].filter(q => dia >= PEND_NIVEL_INI && (!q[2] || dia >= q[2]) && !temL.has(q[0] + "|" + dia)); if (m.length) itens.push({ n: "Leituras das 7h", d: m.map(q => q[1]).join(", "), tela: PEND_LEIT_TELA[k] });
-        const q = dia >= "2026-12-22" ? produtosTela().filter(p => !temQ.has(p + "|" + dia)) : []; if (q.length) itens.push({ n: "Produto químico", d: q.join(" e ").toLowerCase(), tela: "quimicoAlimentar" }); }
+        const q = dia >= "2026-12-22" ? produtosTela().filter(p => !temQ.has(p + "|" + dia)) : []; if (q.length) itens.push({ n: "Produto químico", d: q.join(" e ").toLowerCase() + " (se não usou, toque em Não usei)", tela: "quimicoAlimentar" }); }
       if (f.length) itens.push({ n: "Níveis", d: f.length === hs.length ? "todos os horários" : horasTxt(f), tela: NIVEL_TELAS[k][0], dia: f[0].slice(0, 10) });
       const fimT = k === "angico" ? dia + "T17:30" : t === "dia" ? dia + "T19:30" : pendMais(dia, 1) + "T07:30", deT = k === "angico" ? dia + "T16:00" : t === "dia" ? dia + "T17:00" : dia + "T21:30";
       if (fimT <= agora) { const f2 = [!fotoEm(dia, deT, "sisagua", k === "angico" ? "" : t) && "Siságua", !fotoEm(dia, deT, "turb", k === "angico" ? "" : t) && "turbidez dos filtros"].filter(Boolean); if (f2.length) itens.push({ n: "Fotos do plantão", d: "falta: " + f2.join(" e "), tela: "fotos_" + k, dia: dia + "|" + t }); }
@@ -2596,7 +2599,7 @@ async function obsEquipeLista(dias) {
     else add(d.em, d.quem, "Coleta bacteriológica", d.obs); });
   (await ver("Conserto")).forEach(x => add(x[0], x[1], "Manutenção – " + x[2], x[3] + " (" + x[6] + "): " + x[7], true));
   (await ver("Leituras")).filter(x => / – Lavagem do filtro /.test(x[2])).forEach(x => add(x[5] || x[0], x[1], String(x[2]).replace(/^\w+ – /, ""), x[6]));
-  (await ver("Quimicos")).map(linhaQuimico).forEach(x => { if (String(x[1]).toLowerCase() !== "deyse") add(x[0], x[1], "Produto químico – " + x[2], x[8] && x[4] + ": " + x[8]); });
+  (await ver("Quimicos")).map(linhaQuimico).forEach(x => { if (String(x[1]).toLowerCase() !== "deyse") add(x[0], x[1], "Produto químico – " + x[2], x[8] && x[8] !== QUIM_SEM && x[4] + ": " + x[8]); });
   (await ver("ChecklistVeiculo")).forEach(x => add(x[0], x[1], x[4], [x[6], x[7]].filter(Boolean).join(": "), x[6]));
   return o.sort((a, b) => new Date(b.em) - new Date(a.em));
 }
@@ -2786,7 +2789,7 @@ function menuGruposEta(itens) {
     { nome: "Receber plantão", dica: "Ao chegar: tinas, decantador, filtros e floculação", tela: "plantao_" + k, largo: true },
     k === "sd" ? { nome: "Leituras das 7h", dica: "Todo dia", tela: "leit7" } : k === "angico" ? { nome: "Leituras", dica: "Macro às 7h, Coelba e bomba", sub: ANG_BOTAO.sub.filter(i => i.tela !== "angHist") } : { nome: "Leituras das 7h", dica: "Saída, vazão e Buriti Cortado", tela: "macrosMozondo" },
     { nome: "Níveis", dica: "De 2 em 2 horas", tela: NIVEL_TELAS[k][0] },
-    { nome: "Produto químico", dica: "Usou ou recebeu", sub: [{ nome: "Alimentar o sistema", tela: "quimicoAlimentar" }, { nome: "Consultar estoque", tela: "quimicoEstoque" }, { nome: "Histórico de uso e recebimento", tela: "quimicoHistorico" }] },
+    { nome: "Produto químico", dica: "Usou, recebeu ou não usou", sub: [{ nome: "Alimentar o sistema", tela: "quimicoAlimentar" }, { nome: "Consultar estoque", tela: "quimicoEstoque" }, { nome: "Histórico de uso e recebimento", tela: "quimicoHistorico" }] },
     ...(k === "angico" ? [{ nome: "Lavar filtro", dica: "Início e fim", tela: "filtro_" + k }] : []), ...(BACT_ETAS.includes(k) ? [{ nome: "Coleta bacteriológica", dica: "Foto do formulário e incubadora", tela: "bact_" + k }] : []), { nome: "Livro do plantão", dica: "Anormalidades e ocorrências", tela: "livro_" + k, largo: !BACT_ETAS.includes(k) }, { nome: "Fotos do plantão", dica: "2 fotos para enviar no fim do seu plantão", tela: "fotos_" + k, largo: k === "angico" }].map(i => Object.assign(i, { grupo: "rotina" }))
     .concat([{ nome: "Ocorrência", sub: [{ nome: "Solicitar abertura", tela: "ocorAbrir" }, { nome: "Minhas ocorrências", tela: "ocorMinhas" }] }, { nome: "Vazamento", tela: "vazPedido" }, { nome: "Coelba", tela: "coelba" }].map(i => Object.assign(i, { grupo: "avisar" })),
       [k === "sd" ? { nome: "Telemetria", tela: "telemetria" } : null, { nome: "Históricos", sub: hist }, escala, { nome: "Mapa", tela: "mapaCompleto" }].filter(Boolean).map(i => Object.assign(i, { grupo: "consultar" })),
@@ -2815,7 +2818,7 @@ function recadoHtml() {
   if (recadoLido()) return "";
   const p = (n, t, x) => `<div style="display:flex;gap:12px;padding:9px 0"><span style="flex:none;width:30px;height:30px;border-radius:15px;background:#0C447C;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center">${n}</span><div style="flex:1"><b style="font-size:17px">${t}</b>${x.map(q => `<div style="margin-top:2px">${q}</div>`).join("")}</div></div>`, corpo = `<div style="font-size:15.5px;line-height:1.4;margin-top:4px">` +
     p(1, "Ao chegar", ["Toque em <b>Receber plantão</b> e responda."]) +
-    p(2, "Durante o plantão", ["<b>Níveis:</b> de 2 em 2 horas", "<b>Leituras das 7h:</b> quem entra às 7h", "<b>Produto químico:</b> na hora em que usar ou receber", "<b>Livro do plantão:</b> se acontecer algo diferente"]) +
+    p(2, "Durante o plantão", ["<b>Níveis:</b> de 2 em 2 horas", "<b>Leituras das 7h:</b> quem entra às 7h", "<b>Produto químico:</b> na hora em que usar ou receber. Não usou? Confirme em <b>Não usei</b>", "<b>Livro do plantão:</b> se acontecer algo diferente"]) +
     p(3, "No fim do plantão", ["<b>Fotos do plantão:</b> 2 fotos, Siságua e turbidez dos filtros", "Lavou filtro? Anote na folha a hora, a duração e qual filtro."]) +
     `<div style="background:#E5F4EA;border-radius:10px;padding:10px 12px;margin-top:4px"><b>✅ Não precisa mais</b> fazer a média da água bruta e da tratada, nem lançar a lavagem dos filtros. O escritório faz pela foto.</div></div>`;
   return `<div id="recado" class="card" style="margin-bottom:12px;background:#FFF8DC;border:2px solid #D9A400"><b style="font-size:21px">⚠️ Atenção, ${sspEsc(recadoNome())}!</b>${corpo}<button class="acao" onclick="recadoEntendi(this)">Li e entendi</button></div>`;
@@ -3939,13 +3942,44 @@ async function mostrarEstoqueQuimico() {
       const un = p === "Flúor" ? "litros" : "kg";
       return `<div class="card" style="margin-bottom:12px;border-left:8px solid #0C447C"><div style="font-size:20px;font-weight:700">${p}</div>
         <div style="font-size:44px;font-weight:800;line-height:1.15;color:#0C447C">${nBR(saldo)} <span style="font-size:24px">${un}</span></div>
-        <div style="font-size:16px;color:#374151">${!ult ? "Nenhum lançamento" : ult.abre ? "Saldo inicial de 21/12" : "Último lançamento: " + (ult.sai ? "saiu " : "entrou ") + nBR(ult.q) + " " + un + (ult.t ? " em " + new Date(ult.t).toLocaleDateString("pt-BR", { timeZone: "America/Bahia", day: "2-digit", month: "2-digit" }) : "") + ", " + sspEsc(sspNome(ult.quem))}</div></div>`; }).join("");
+        <div style="font-size:16px;color:#374151">${!ult ? "Nenhum lançamento" : ult.abre ? "Saldo inicial de 21/12" : (ult.sai && !ult.q ? "Sem uso" : "Último lançamento: " + (ult.sai ? "saiu " : "entrou ") + nBR(ult.q) + " " + un) + (ult.t ? " em " + new Date(ult.t).toLocaleDateString("pt-BR", { timeZone: "America/Bahia", day: "2-digit", month: "2-digit" }) : "") + ", " + sspEsc(sspNome(ult.quem))}</div></div>`; }).join("");
   } catch (e) { box.textContent = "Não consegui consultar agora. Verifique a internet."; }
 }
 
-async function salvarQuimico() {
+// 27/12 (Deyse): quem não usou produto confirma na mesma tela. Grava retirada zero: o estoque não muda e o dia sai das pendências
+const QUIM_OPS = [["Retirada", "Usei", "Usei: tira do estoque da ETA."], ["Recebimento", "Recebi", "Recebi: soma ao estoque da ETA."], ["Sem uso", "Não usei", "Não usei: o estoque continua o mesmo, e o dia sai das suas pendências."]];
+const QUIM_QUANDO = "<b>Quando foi a retirada ou o recebimento</b> (o dia e a hora em que usou ou recebeu o produto, não a hora de agora):";
+const QUIM_SEM = "Não houve uso. Estoque mantido.";
+function quimOpEstilo(sim) { return "padding:14px 4px;border-radius:12px;font-size:17px;font-weight:700;border:2px solid #0C447C;" + (sim ? "background:#0C447C;color:#fff" : "background:#fff;color:#0C447C"); }
+function quimTipo(t) {
+  const v = (id, sim) => { document.getElementById(id).style.display = sim ? "" : "none"; }, sem = t === "Sem uso";
+  document.getElementById("qm_tipo").value = t; document.getElementById("qm_expl").textContent = QUIM_OPS.find(o => o[0] === t)[2];
+  document.querySelectorAll("#qm_ops button").forEach(b => { const sim = b.dataset.t === t; b.style.cssText = quimOpEstilo(sim); b.setAttribute("aria-pressed", sim); });
+  v("qm_sem", sem); v("qm_mov", !sem); v("qm_mov2", !sem);
+  document.getElementById("qm_quando").innerHTML = sem ? "<b>Dia em que não houve uso:</b>" : QUIM_QUANDO;
+  document.getElementById("qm_ok").textContent = sem ? "Confirmar: não houve uso" : "Salvar no sistema";
+}
+async function quimSemUso(local, btn) {
+  const dia = document.getElementById("qm_dia").value, br = dia.split("-").reverse().slice(0, 2).join("/"), lista = l => l.join(" e "), ps = produtosTela().filter(p => document.getElementById("qn_" + p).checked);
+  if (!dia || dia > hojeISO()) { alert("Escolha o dia em que não houve uso (hoje ou um dia que já passou)."); return; }
+  if (!ps.length) { alert("Marque o produto que não foi usado."); return; }
+  if (window.salvandoQm) return; window.salvandoQm = true; if (btn) btn.disabled = true;
+  try {
+    const c = { usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "Quimicos" }, r = await chamarApi({ ...c, acao: "listar" }); if (r.erro) { alert(r.erro); return; }
+    const l = r.dados.slice(1).map(linhaQuimico).filter(x => x[2] === local && (x[3] === "Retirada" || x[3] === "Consumo") && histDia(x[7] || x[0]) === dia);
+    const usou = ps.filter(p => l.some(x => x[4] === p && parseFloat(x[5]) > 0)), ja = ps.filter(p => !usou.includes(p) && l.some(x => x[4] === p)), novo = ps.filter(p => !usou.includes(p) && !ja.includes(p));
+    const av = usou.length ? lista(usou) + ": já tem retirada lançada em " + br + ", então ficou como está." : "";
+    if (!novo.length) { alert(av || "Já estava confirmado: não houve uso de " + lista(ja).toLowerCase() + " em " + br + "."); return; }
+    if (!confirm((av ? av + "\n\n" : "") + "Confirma que NÃO houve uso de " + lista(novo).toLowerCase() + " em " + br + ", na " + local + "?\n\nO estoque continua o mesmo.")) return;
+    const quando = dia === hojeISO() ? pendData(Date.now()) : dia + "T12:00", g = await chamarApi({ ...c, acao: "gravarVarias", linhas: novo.map(p => [new Date().toISOString(), c.usuario, local, "Retirada", p, 0, "Quilos", quando, QUIM_SEM]) });
+    alert(g.erro ? g.erro : "Confirmado: não houve uso de " + lista(novo).toLowerCase() + " em " + br + ". O estoque continua o mesmo.");
+  } catch (e) { alert("Não consegui salvar. Verifique a internet."); }
+  finally { window.salvandoQm = false; if (btn) btn.disabled = false; }
+}
+async function salvarQuimico(btn) {
   const local = document.getElementById("qm_local").value;
   if (!local) { alert("Escolha a ETA."); return; }
+  if (document.getElementById("qm_tipo").value === "Sem uso") return quimSemUso(local, btn);
   if (!document.getElementById("qm_produto").value || !document.getElementById("qm_un").value) { alert("Escolha o produto e a unidade."); return; }
   if (isNaN(numOuTexto(document.getElementById("qm_qtd").value)) || String(numOuTexto(document.getElementById("qm_qtd").value)).trim() === "") { alert("Digite a quantidade só com números (ex.: 25 ou 2,5)."); return; }
   if (!document.getElementById("qm_dia").value || !document.getElementById("qm_hora").value) { alert("Informe o dia e a hora da retirada ou do recebimento."); return; }
@@ -13806,7 +13840,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "26/12 20h10";
+const VERSAO_PAINEL = "27/12 06h30";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
