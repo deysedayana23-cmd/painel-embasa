@@ -80,7 +80,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="atualizarAgora()" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 27/12 17h40</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 27/12 19h01</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -2684,19 +2684,19 @@ const plantaoRuimSim = it => /extravasando$/.test(it); // nestes, "Sim" é o pro
 function plFotoMais(i, inp) { (window.plFotos[i] = window.plFotos[i] || []).push(...inp.files); inp.value = ""; plFotoVer(i); }
 function plFotoTirar(i, q) { window.plFotos[i].splice(q, 1); plFotoVer(i); }
 function plFotoVer(i) {
-  const l = window.plFotos[i] || [], b = document.getElementById("pl_fb" + i); b.textContent = l.length ? "📷 Mais fotos (" + l.length + ")" : "📷 Foto";
+  const l = window.plFotos[i] || [], b = document.getElementById("pl_fb" + i); b.textContent = l.length ? "📷 Mais fotos (" + l.length + ")" : "📷 Foto (obrigatória)"; b.style.borderColor = "#0C447C"; b.style.color = "#0C447C";
   document.getElementById("pl_fv" + i).innerHTML = l.map((a, q) => `<span style="position:relative;display:inline-block;margin:6px 8px 0 0"><img src="${a.__u || (a.__u = URL.createObjectURL(a))}" alt="foto ${q + 1}" style="width:64px;height:64px;object-fit:cover;border-radius:8px"><button onclick="plFotoTirar(${i},${q})" aria-label="Tirar esta foto" style="position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:13px;border:none;background:#A8480A;color:#fff;font-weight:700">×</button></span>`).join("");
 }
 const plFotosItemLinks = d => Object.keys(d.fotosItem || {}).map(it => "<br>" + sspEsc(it) + ":" + linksFotos(d.fotosItem[it])).join("");
 function telaPlantao(k) {
   window.fotosEnc = []; window.plFotos = {};
   const eu = identidadeAtual(); setTimeout(() => livroCarregar(k, 2, "pl_livro"), 0);
-  return `<h2>Receber plantão – ${FILTROS_ETA[k].nome}</h2><div class="nota">Preencha ao chegar. O plantão anterior deve deixar as tinas de sulfato e de cloro cheias.</div>
+  return `<h2>Receber plantão – ${FILTROS_ETA[k].nome}</h2><div class="nota">Preencha ao chegar. <b>É obrigatório pelo menos 1 foto em cada item.</b> O plantão anterior deve deixar as tinas de sulfato e de cloro cheias.</div>
     <details class="card" open><summary><b>Livro do plantão – últimos 2 dias</b></summary><div id="pl_livro">Carregando...</div></details><div class="nota">Horário em que recebeu</div><input type="datetime-local" id="pl_hora" class="campo" value="${carroAgora()}">
     <select id="pl_de" class="campo"><option value="">Recebi o plantão de…</option>${PLANTAO_EQUIPE[k].filter(n => !eu.includes(normalizarNome(n))).map(n => `<option>${n}</option>`).join("")}<option>Outro</option></select>
     <div class="card">${plantaoItens(k).map((it, i) => `<div style="padding:10px 0;border-bottom:1px solid #dbe2ea"><b style="font-size:16px">${it}?</b><div style="display:flex;gap:8px;margin-top:6px">
       <select id="pl_i${i}" class="campo" style="flex:1;margin:0" onchange="plProblema('${k}')"><option value="">Responder…</option>${plantaoRuimSim(it) ? '<option value="ok">Não (normal)</option><option value="problema">Sim (problema)</option>' : '<option value="ok">Sim</option><option value="problema">Não</option>'}</select>
-      <button id="pl_fb${i}" onclick="document.getElementById('pl_f${i}').click()" style="flex:1;border:2px solid #0C447C;background:#fff;color:#0C447C;border-radius:8px;font-size:15px;font-weight:700">📷 Foto</button></div>
+      <button id="pl_fb${i}" onclick="document.getElementById('pl_f${i}').click()" style="flex:1;border:2px solid #0C447C;background:#fff;color:#0C447C;border-radius:8px;font-size:15px;font-weight:700">📷 Foto (obrigatória)</button></div>
       <input type="file" id="pl_f${i}" accept="image/*" multiple style="display:none" onchange="plFotoMais(${i}, this)"><div id="pl_fv${i}"></div></div>`).join("")}</div>
     <div id="pl_prob"></div><textarea id="pl_obs" class="campo" rows="3" style="display:none" placeholder="Explique aqui o que encontrou"></textarea>
     <button type="button" id="pl_obsb" onclick="plObsAbrir()" style="width:100%;padding:12px;margin:8px 0 10px;border:1px dashed #64748b;background:#fff;color:#334155;border-radius:8px;font-size:15px">Escrever uma observação (não é obrigatório)</button>${carroFoto("Outras fotos (opcional)")}
@@ -2716,6 +2716,13 @@ async function salvarPlantao(k, btn) {
   if (!v("pl_de")) { alert("Informe de quem você recebeu o plantão."); return; }
   const falta = lista.filter((it, i) => { itens[it] = v("pl_i" + i); return !itens[it]; });
   if (falta.length) { alert("Falta responder: " + falta.join(", ") + "."); return; }
+  // 27/12 (Deyse): foto obrigatória em cada item do recebimento, nas 3 ETAs
+  const semFoto = lista.map((it, i) => i).filter(i => !(window.plFotos[i] || []).length);
+  if (semFoto.length) {
+    semFoto.forEach(i => { const b = document.getElementById("pl_fb" + i); if (b) { b.style.borderColor = "#b00020"; b.style.color = "#b00020"; } });
+    const p = document.getElementById("pl_fb" + semFoto[0]); if (p) p.scrollIntoView({ behavior: "smooth", block: "center" });
+    alert("Falta a foto de: " + semFoto.map(i => lista[i]).join(", ") + ".\n\nA foto é obrigatória em todos os itens."); return;
+  }
   if (lista.some(it => itens[it] === "problema") && !v("pl_obs")) { plProblema(k); alert("Você marcou problema em: " + plRuimTxt(plRuins(k)) + ".\n\nFoi engano? Mude a resposta e não precisa escrever nada.\nEstá assim mesmo? Explique o que encontrou."); document.getElementById("pl_obs").focus(); return; }
   sspTravar(btn);
   try {
@@ -2892,7 +2899,7 @@ function recadoHtml() {
   const k = etaDaPessoa(); if (!RECADO_ETAS.includes(k) || (window.MODO_GERENTE && !emPrevia())) return "";
   if (recadoLido()) return "";
   const p = (n, t, x) => `<div style="display:flex;gap:12px;padding:9px 0"><span style="flex:none;width:30px;height:30px;border-radius:15px;background:#0C447C;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center">${n}</span><div style="flex:1"><b style="font-size:17px">${t}</b>${x.map(q => `<div style="margin-top:2px">${q}</div>`).join("")}</div></div>`, corpo = `<div style="font-size:15.5px;line-height:1.4;margin-top:4px">` +
-    p(1, "Ao chegar", ["Toque em <b>Receber plantão</b> e responda."]) +
+    p(1, "Ao chegar", ["Toque em <b>Receber plantão</b>, responda e tire a foto de cada item (obrigatória)."]) +
     p(2, "Durante o plantão", ["<b>Níveis:</b> de 2 em 2 horas", "<b>Leituras das 7h:</b> quem entra às 7h", "<b>Produto químico:</b> na hora em que usar ou receber. Não usou? Confirme em <b>Não usei</b>", "<b>Livro do plantão:</b> se acontecer algo diferente"]) +
     p(3, "No fim do plantão", ["<b>Fotos do plantão:</b> 2 fotos, Siságua e turbidez dos filtros", "Lavou filtro? Anote na folha a hora, a duração e qual filtro."]) +
     `<div style="background:#E5F4EA;border-radius:10px;padding:10px 12px;margin-top:4px"><b>✅ Não precisa mais</b> fazer a média da água bruta e da tratada, nem lançar a lavagem dos filtros. O escritório faz pela foto.</div></div>`;
@@ -13946,7 +13953,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "27/12 17h40";
+const VERSAO_PAINEL = "27/12 19h01";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
