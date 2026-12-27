@@ -80,7 +80,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="atualizarAgora()" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 27/12 19h01</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 27/12 19h33</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -5239,6 +5239,7 @@ async function carregarEncerrarEscritorio(boxId = "ee_lista") {
     box.innerHTML = notaSaiu + (itens.length ? `<div class="nota">${itens.length} SS para encerrar</div>` + loteEE + itens.map(x => `<div class="card" style="margin-bottom:8px;border-left:6px solid #0b5394">
       ${gerencia && !/\[VENCIDA\]|\[NOVA SS\]/.test(String(x.obs)) ? `<input type="checkbox" class="ee_sel" value="${x.linha}" onchange="eeContarSel()" style="transform:scale(1.5);margin-right:10px;float:left">` : ""}<b>SS ${x.ss}</b><br><span style="font-size:15px">${x.serv}</span>
       ${x.obs ? `<br><span style="font-size:14px;color:#0b5394;font-weight:600">${x.obs}</span>` : ""}
+      ${/^https:\/\//.test(String(x.fotos)) ? String(x.fotos).split(/\s+/).map((u, q) => `<br><a href="${sspEsc(u)}" target="_blank" rel="noopener">📎 Ver comprovante ou foto ${q + 1}</a>`).join("") : ""}
       ${gerencia && /\[VENCIDA\]|\[NOVA SS\]/.test(String(x.obs)) ? `<br><input id="ee_nova_${x.linha}" class="campo" placeholder="Número da NOVA SS gerada">
         <button class="acao" style="background:#0b5394" onclick="registrarNovaSSVencida(${x.linha}, '${String(x.ss).replace(/^'/, "")}', '${String(x.serv).replace(/'/g, "")}', '${String(x.loc).replace(/'/g, "")}')">Cancelada e nova SS gerada</button>`
         : gerencia ? `<br><button class="acao" onclick="marcarEncerrada(${x.linha})">Concluída no sistema</button>` : ""}
@@ -5887,15 +5888,41 @@ async function ddConfirmarSemFoto(n, btn) {
   await ddGravar(n, link, null, "confirmada em campo (sem foto)", btn);
 }
 const DD_EXEC = "ddExec", DD_EXEC_FILA = "ddExecFila";
+// 27/12 (Deyse): débito pago só é aceito com o comprovante de pagamento anexado (foto, imagem da galeria ou PDF).
+// O arquivo fica no celular (IndexedDB) até subir; a linha da EncerrarSS só é enviada depois, com o link na coluna J.
+const CPG_PEND = "comprovante no celular:";
+const cpgFalaPago = t => /(^|[^a-zà-ú])(pago|paga|pagou|pagaram|quitado|quitou|quitada)(?![a-zà-ú])/i.test(String(t || ""));
+const cpgCampo = id => `<label style="display:block"><b>📎 Comprovante de pagamento</b><input type="file" id="${id}" accept="image/*,application/pdf" class="campo" onchange="this.style.border=''"></label>`;
+const cpgTem = id => !!(((document.getElementById(id) || {}).files || [])[0]);
+function cpgFalta(id) { const e = document.getElementById(id); if (e) { e.style.border = "2px solid #b00020"; e.scrollIntoView({ behavior: "smooth", block: "center" }); }
+  alert("Para informar débito pago é obrigatório anexar o comprovante de pagamento. Agendamento não vale."); }
+function cpgDB() { return new Promise((ok, erro) => { if (!window.indexedDB) return erro(new Error("sem IndexedDB")); const r = indexedDB.open("painelComprovantes", 1); r.onupgradeneeded = () => r.result.createObjectStore("fila", { keyPath: "k" }); r.onsuccess = () => ok(r.result); r.onerror = () => erro(r.error); }); }
+async function cpgLer(k) { const db = await cpgDB(); return new Promise((ok, erro) => { const q = db.transaction("fila").objectStore("fila").get(k); q.onsuccess = () => ok(q.result); q.onerror = () => erro(q.error); }); }
+async function cpgMexer(f) { const db = await cpgDB(); return new Promise((ok, erro) => { const t = db.transaction("fila", "readwrite"); f(t.objectStore("fila")); t.oncomplete = () => ok(true); t.onerror = () => erro(t.error); }); }
+async function cpgArquivo(arq) { const pdf = /pdf/i.test(arq.type) || /\.pdf$/i.test(arq.name); return { b64: pdf ? await lerArquivoBase64(arq) : await carimbarFoto(arq, null), tipo: pdf ? "application/pdf" : "image/jpeg", ext: pdf ? ".pdf" : ".jpg" }; }
+async function cpgSubir(ss, a) { const r = await chamarApi({ acao: "salvarFoto", usuario: window.credenciais.usuario, senha: window.credenciais.senha, base64: a.b64, tipo: a.tipo, nome: "comprovante_SS" + ss + a.ext }); if (!r || r.erro || !r.url) throw new Error((r && r.erro) || "sem resposta"); return r.url; }
+async function cpgGuardar(ss, arq) { const a = await cpgArquivo(arq); if (!a.b64) throw new Error("vazio"); await cpgMexer(s => s.put(Object.assign({ k: String(ss) }, a))); }
+async function cpgSubirFila() {
+  for (const l of ddExecFila()) {
+    if (!String(l[9] || "").startsWith(CPG_PEND)) continue;
+    const ss = String(l[9]).slice(CPG_PEND.length);
+    try { const a = await cpgLer(ss); if (!a) continue; const url = await cpgSubir(ss, a);
+      const f = ddExecFila(); f.forEach(x => { if (x[0] === l[0] && x[2] === l[2]) x[9] = url; }); localStorage.setItem(DD_EXEC_FILA, JSON.stringify(f));
+      await cpgMexer(s => s.delete(ss)).catch(() => {}); } catch (e) {}
+  }
+}
 function ddExecFila() { try { return JSON.parse(localStorage.getItem(DD_EXEC_FILA) || "[]"); } catch (e) { return []; } }
 async function ddEnviarExecFila() {
   if (window.__ddExecEnviando || !window.credenciais) return;
-  const f = ddExecFila(); if (!f.length) return;
+  if (!ddExecFila().length) return;
   window.__ddExecEnviando = true;
   try {
+    await cpgSubirFila();
+    const todas = ddExecFila(), presa = l => String(l[9] || "").startsWith(CPG_PEND), f = todas.filter(l => !presa(l));
+    if (!f.length) { window.__ddExecEnviando = false; return; }
     const r = await chamarApi({ acao: "gravarVarias", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "EncerrarSS", linhas: f });
     if (r && !r.erro) {
-      const resta = ddExecFila().slice(f.length); localStorage.setItem(DD_EXEC_FILA, JSON.stringify(resta));
+      const foi = new Set(f.map(l => l[0] + "|" + l[2])), resta = ddExecFila().filter(l => !foi.has(l[0] + "|" + l[2])); localStorage.setItem(DD_EXEC_FILA, JSON.stringify(resta));
       const m = ddExecLocal(); f.forEach(l => { const s = String(l[2]).replace(/^'/, ""); if (m[s]) m[s] = String(m[s]).replace(/^⏳ /, ""); }); localStorage.setItem(DD_EXEC, JSON.stringify(m));
     }
   } catch (e) {}
@@ -6416,7 +6443,14 @@ function ddBlocoExec(n, ss, tipo, feito) {
       <button class="acao" style="background:#b91c1c" onclick="if (ddLocConferida(${n})) document.getElementById('ddk_${n}').style.display='block'">✅ Corte executado</button>
       <div id="ddk_${n}" style="display:none;margin:6px 0"><input id="dde_${n}" class="campo" inputmode="numeric" placeholder="Leitura do hidrômetro do cliente">
         <button class="acao" style="background:#b91c1c" onclick="ddExecutar(${n}, 'cortado', this)">Enviar corte executado com a leitura</button></div>
-      <button class="acao" style="background:#475569" onclick="ddExecutar(${n}, 'pago', this)">❌ Corte não executado</button></div>`;
+      <button class="acao" style="background:#475569" onclick="document.getElementById('ddp_${n}').style.display='block'">❌ Corte não executado</button>
+      <div id="ddp_${n}" style="display:none;margin:6px 0">
+        <div class="card" style="margin:6px 0"><b>Débito pago</b><div class="nota">Anexe o comprovante de pagamento (obrigatório). Agendamento não vale.</div>
+          ${cpgCampo("ddc_" + n)}
+          <button class="acao" style="background:#15803d" onclick="ddExecutar(${n}, 'pago', this)">Enviar débito pago com o comprovante</button></div>
+        <div class="card" style="margin:6px 0"><b>Outro motivo</b>
+          <textarea id="ddm_${n}" class="campo" rows="2" placeholder="Escreva o motivo (ex.: imóvel não localizado)"></textarea>
+          <button class="acao" style="background:#b45309" onclick="ddExecutar(${n}, 'outro', this)">Enviar não executado por outro motivo</button></div></div></div>`;
   const rev = /REV.*CORT|REVISAO DE LIGACAO CORTADA/i.test(tipo);
   return `<div style="background:#f1f5f9;border-radius:8px;padding:8px;margin-top:6px"><b>Resultado do serviço:</b>
       <textarea id="dde_${n}" class="campo" rows="2" placeholder="Leitura e o que foi feito (ou o motivo, se não executou)"></textarea>
@@ -6444,7 +6478,12 @@ async function ddExecutar(n, res, btn) {
   if (!ddLocConferida(n)) return;
   let obs;
   if (res === "cortado") { if (!/^\d+$/.test(v)) { alert("Digite a leitura do hidrômetro do cliente (só números)."); return; } obs = "CORTE EXECUTADO – leitura " + v; }
-  else if (res === "pago") obs = "CORTE NÃO EXECUTADO – débito pago";
+  else if (res === "pago") { if (!cpgTem("ddc_" + n)) { cpgFalta("ddc_" + n); return; } obs = "CORTE NÃO EXECUTADO – débito pago"; }
+  else if (res === "outro") {
+    const mot = String((document.getElementById("ddm_" + n) || {}).value || "").trim();
+    if (!mot) { alert("Escreva o motivo de não ter executado."); return; }
+    if (cpgFalaPago(mot)) { alert("Se o débito foi pago, use a opção \"Débito pago\" e anexe o comprovante."); return; }
+    obs = "CORTE NÃO EXECUTADO – " + mot; }
   else if (res === "exec") { if (!v) { alert("Escreva a leitura e o que foi feito."); return; } obs = "EXECUTADO – " + v; }
   else if (res === "religar") { if (!v) { alert("Escreva o motivo de não ter executado (ex.: imóvel fechado, cliente ausente)."); return; } obs = "NÃO EXECUTADO – SOLICITA RELIGAÇÃO – " + v; }
   else if (res === "reabrir") { if (!v) { alert("Escreva o motivo de não ter executado."); return; } obs = "NÃO EXECUTADO – ABRIR OUTRA SS IGUAL – " + v; }
@@ -6452,6 +6491,9 @@ async function ddExecutar(n, res, btn) {
   if (!confirm("SS " + ss + "\n" + obs + "\n\nConfirmar?")) return;
   sspTravar(btn, "Enviando...");
   const linha = [new Date().toISOString(), window.credenciais.usuario, "'" + ss, tipo, d.itens[n][5] || d.loc || "", obs + (mat ? " – matrícula " + mat : "") + " – pelo painel", "pendente", "", ""];
+  if (res === "pago") { // 27/12 (Deyse): o comprovante vai na coluna J (fotos); sem sinal, fica guardado no celular e sobe antes da linha
+    try { await cpgGuardar(ss, document.getElementById("ddc_" + n).files[0]); linha.push(CPG_PEND + ss); }
+    catch (e) { alert("Não consegui ler o comprovante. Escolha o arquivo de novo."); sspDestravar(btn); return; } }
   // 02/12: guarda primeiro no celular; se não tiver sinal, sobe sozinho depois
   try { const m = ddExecLocal(); m[ss] = "⏳ " + obs; localStorage.setItem(DD_EXEC, JSON.stringify(m)); const f = ddExecFila(); f.push(linha); localStorage.setItem(DD_EXEC_FILA, JSON.stringify(f)); }
   catch (e) { alert("Não consegui guardar no celular. Tente de novo."); sspDestravar(btn); return; }
@@ -7383,6 +7425,7 @@ async function ss2Enviar(btn) {
       alert("No vazamento de ramal é obrigatório responder: " + falta.map(c => c[1].toLowerCase()).join(", ") + "."); return; }
   }
   const fotos = window.fotosEnc || [];
+  if (fecha && t === "corte" && cpgFalaPago(ss2V("ss2_obs")) && !fotos.length) { alert("Para informar débito pago é obrigatório anexar o comprovante de pagamento em \"Anexar foto do celular\". Agendamento não vale."); return; }
   if (fecha && t === "vaz_hd" && fotos.length < 2) { alert("No vazamento de hidrômetro as duas fotos são obrigatórias: a fachada do imóvel e o serviço."); return; }
   sspTravar(btn);
   let urls = "";
@@ -8631,6 +8674,7 @@ function naoExecFormHTML(ss, it) {
   return `<button class="acao" style="background:#757575" onclick="document.getElementById('nef_${s}').style.display='block'">❌ Não executado</button>
     <div id="nef_${s}" style="display:none;margin-top:6px;background:#e8f1fb;border-radius:8px;padding:8px">
       <textarea id="neo_${s}" class="campo" rows="2" placeholder="Motivo de não ter executado (obrigatório)"></textarea>
+      ${(x => !x || ehCorteSS(x.tipo || x.tipoCurto))(it || (window.slCache || {})[ss]) ? `<div class="nota">Se o motivo for débito pago, o comprovante é obrigatório.</div>${cpgCampo("nec_" + s)}` : ""}
       <button class="acao" style="background:#0b5394" onclick="naoExecutado('${s}', false, this)">Não executado – encerrar a SS</button>
       <button class="acao" style="background:#4a90d9" onclick="naoExecutado('${s}', true, this)">Não executado – abrir outra SS nova</button>
     </div>`;
@@ -8639,12 +8683,15 @@ async function naoExecutado(ss, novaSS, btn) {
   const x = (window.naoExecCache || {})[ss] || (window.slCache || {})[ss]; if (!x || (btn && btn.disabled)) return;
   const motivo = String((document.getElementById("neo_" + ss) || {}).value || "").trim();
   if (!motivo) { alert("Escreva o motivo de não ter executado."); return; }
+  const temCpg = cpgTem("nec_" + ss);
+  if (ehCorteSS(x.tipo || x.tipoCurto) && cpgFalaPago(motivo) && !temCpg) { cpgFalta("nec_" + ss); return; }
   if (!confirm(novaSS ? "Pedir ao escritório para cancelar a SS " + ss + " e abrir outra nova?" : "Informar ao escritório que a SS " + ss + " não foi executada?")) return;
   sspTravar(btn);
   try {
     const tag = novaSS ? "[NOVA SS] Não executado – abrir outra SS. Motivo: " : "[NÃO EXECUTADO] Motivo: ";
+    const urlCpg = temCpg ? await cpgSubir(ss, await cpgArquivo(document.getElementById("nec_" + ss).files[0])) : "";
     const res = await chamarApi({ acao: "gravarVarias", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "EncerrarSS",
-      linhas: [[new Date().toISOString(), window.credenciais.usuario, "'" + ss, String(x.tipoCurto || x.tipo || ""), String(x.loc || ""), tag + motivo, "pendente", "", ""]] });
+      linhas: [[new Date().toISOString(), window.credenciais.usuario, "'" + ss, String(x.tipoCurto || x.tipo || ""), String(x.loc || ""), tag + motivo, "pendente", "", "", urlCpg]] });
     if (res.erro) { alert(res.erro); sspDestravar(btn); return; }
     alert(novaSS ? "Enviado. O escritório cancela esta SS e abre outra; a nova volta para a lista." : "Enviado ao escritório para encerrar como não executada.");
     if (document.getElementById("sl_lista")) carregarSSLista(window.ssListaFiltro || null); else if (window.sspChave) carregarSSPend(window.sspChave);
@@ -13953,7 +14000,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "27/12 19h01";
+const VERSAO_PAINEL = "27/12 19h33";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
