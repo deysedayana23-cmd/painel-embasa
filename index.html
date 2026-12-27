@@ -80,7 +80,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="atualizarAgora()" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 27/12 17h30</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 27/12 17h40</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -7303,6 +7303,11 @@ function ss2Campos() {
       <option value="">Qual serviço…</option>${SS2_TIPOS.map(t => `<option value="${t[0]}">${sspEsc(t[1])}</option>`).join("")}</select>
     <div id="ss2_det"></div>`;
 }
+// 27/12 (Deyse): respostas obrigatórias do vazamento de ramal, com as mesmas opções do SCI
+const SS2_RAMAL = [
+  ["ss2_pav_rua", "Pavimento da rua", ["Terra", "Asfalto", "Concreto", "Paralelepípedo", "Intertravado (bloquete)", "Sem pavimento"]],
+  ["ss2_pav_calc", "Pavimento da calçada", ["Terra", "Cimentado", "Concreto", "Grama", "Jardim", "Paralelepípedo", "Pedra portuguesa", "Piso cerâmico", "Intertravado (bloquete)", "Corrente", "Sem pavimento"]],
+  ["ss2_pav_par", "Pavimento da parede", ["Reboco", "Cimentado", "Piso cerâmico", "Sem pavimento"]]];
 function ss2Detalhe() {
   const box = document.getElementById("ss2_det"); if (!box) return;
   const modo = ss2Modo(), t = ss2V("ss2_tipo"); if (!t) { box.innerHTML = ""; return; }
@@ -7329,6 +7334,12 @@ function ss2Detalhe() {
     ${fecha && t === "vaz_rede" ? `<div class="card"><b>Diâmetro da rede (obrigatório)</b>
       <div class="nota">O SCI não encerra vazamento de rede sem o diâmetro. Olhe no tubo ou na luva: 50, 75, 110, 160…</div>
       <input id="ss2_diam" class="campo" type="number" inputmode="numeric" min="1" step="1" placeholder="Diâmetro da rede em mm (ex.: 110)"></div>` : ""}
+    ${fecha && t === "vaz_ramal" ? `<div class="card"><b>Dados do ramal (obrigatórios)</b>
+      <div class="nota">O SCI não encerra vazamento de ramal sem estas respostas.</div>
+      ${SS2_RAMAL.map(c => `<select id="${c[0]}" class="campo"><option value="">${c[1]}…</option>${c[2].map(o => `<option>${o}</option>`).join("")}</select>`).join("")}
+      <input id="ss2_leit_ramal" class="campo" inputmode="numeric" placeholder="Leitura do hidrômetro">
+      <div class="nota">Diâmetro do ramal em mm (o padrão é 20):</div>
+      <input id="ss2_diam_ramal" class="campo" type="number" inputmode="numeric" min="1" step="1" value="20"></div>` : ""}
     ${fecha && t === "corte" ? `<input id="ss2_leit_corte" class="campo" inputmode="numeric" placeholder="Leitura do corte">` : ""}
     ${fecha && t === "titularidade" ? `<input id="ss2_cpf" class="campo" placeholder="CPF ou CNPJ do novo titular">` : ""}
     <div class="card"><b>Localização (não é obrigatória)</b>
@@ -7357,6 +7368,13 @@ async function ss2Enviar(btn) {
   if (fecha && t === "vaz_rede" && !(Number(ss2V("ss2_diam")) > 0)) { // 27/12 (Deyse): sem o diâmetro o SCI não encerra
     const d = document.getElementById("ss2_diam"); if (d) { d.style.border = "2px solid #b00020"; d.scrollIntoView({ behavior: "smooth", block: "center" }); }
     alert("Informe o diâmetro da rede em milímetros (ex.: 110). No vazamento de rede ele é obrigatório."); return; }
+  if (fecha && t === "vaz_ramal") {
+    const campos = SS2_RAMAL.map(c => [c[0], c[1], !!ss2V(c[0])]).concat([["ss2_leit_ramal", "Leitura do hidrômetro", /^\d+$/.test(ss2V("ss2_leit_ramal"))], ["ss2_diam_ramal", "Diâmetro do ramal", Number(ss2V("ss2_diam_ramal")) > 0]]);
+    campos.forEach(c => { const e = document.getElementById(c[0]); if (e) e.style.border = c[2] ? "" : "2px solid #b00020"; });
+    const falta = campos.filter(c => !c[2]);
+    if (falta.length) { const e = document.getElementById(falta[0][0]); if (e) e.scrollIntoView({ behavior: "smooth", block: "center" });
+      alert("No vazamento de ramal é obrigatório responder: " + falta.map(c => c[1].toLowerCase()).join(", ") + "."); return; }
+  }
   const fotos = window.fotosEnc || [];
   if (fecha && t === "vaz_hd" && fotos.length < 2) { alert("No vazamento de hidrômetro as duas fotos são obrigatórias: a fachada do imóvel e o serviço."); return; }
   sspTravar(btn);
@@ -7381,6 +7399,9 @@ async function ss2Enviar(btn) {
   [["ss2_leit", "Leitura do HD"], ["ss2_loc_hd", "Hidrômetro"], ["ss2_onde_vaz", "Vazamento"],
    ["ss2_sit", "Situação do imóvel"], ["ss2_usuario", "Usuário presente"], ["ss2_leit_corte", "Leitura do corte"],
    ["ss2_cpf", "CPF/CNPJ do novo titular"]].forEach(c => { if (ss2V(c[0])) partes.push(c[1] + ": " + ss2V(c[0])); });
+  SS2_RAMAL.forEach(c => { if (ss2V(c[0])) partes.push(c[1] + ": " + ss2V(c[0])); });
+  if (ss2V("ss2_leit_ramal")) partes.push("Leitura do HD: " + ss2V("ss2_leit_ramal"));
+  if (ss2V("ss2_diam_ramal")) partes.push("Diâmetro do ramal: " + ss2V("ss2_diam_ramal") + " mm");
   if (ss2V("ss2_diam")) partes.push("Diâmetro da rede: " + ss2V("ss2_diam") + " mm");
   partes.push("Pedido por " + sspNome(window.credenciais.usuario));
   if (ss2V("ss2_obs")) partes.push("Obs.: " + ss2V("ss2_obs"));
@@ -13925,7 +13946,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "27/12 17h30";
+const VERSAO_PAINEL = "27/12 17h40";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
