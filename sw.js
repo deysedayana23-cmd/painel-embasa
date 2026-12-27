@@ -33,8 +33,11 @@ self.addEventListener("fetch", e => {
   if (e.request.mode !== "navigate") return;
   // 02/12: o painel abre sem internet – sempre busca a versão nova; sem sinal, usa a última guardada no celular
   if (/\/painel-embasa\/(index\.html)?(\?|$)/.test(u)) {
-    e.respondWith(fetch(e.request.url, { cache: "no-store" }).then(resp => { if (resp.ok) { const cp = resp.clone(); caches.open(CACHE_ROTAS).then(c => c.put("index.html", cp)); } return resp; })
-      .catch(() => caches.open(CACHE_ROTAS).then(c => c.match("index.html")).then(r => r || semInternet())));
+    // 27/12: sinal fraco (sem resposta em 8 segundos) também abre a versão guardada
+    const rede = fetch(e.request.url, { cache: "no-store" }).then(resp => { if (resp.ok) { const cp = resp.clone(); caches.open(CACHE_ROTAS).then(c => c.put("index.html", cp)); } return resp; });
+    const guardada = () => caches.open(CACHE_ROTAS).then(c => c.match("index.html"));
+    const lenta = new Promise(ok => setTimeout(ok, 8000)).then(guardada).then(r => r || rede);
+    e.respondWith(Promise.race([rede, lenta]).catch(() => guardada().then(r => r || semInternet())));
     return;
   }
   e.respondWith(fetch(e.request).catch(() => semInternet()));

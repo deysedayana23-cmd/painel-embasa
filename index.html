@@ -80,7 +80,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="atualizarAgora()" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 27/12 19h33</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 27/12 19h43</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -1532,6 +1532,7 @@ let perfilAtual = "Operador Mozondó (Murilo)";
 let pilha = [];
 
 function init() {
+  setTimeout(filaIniciar, 600);
   carregarQtdUrgentes().then(() => { if (!pilha.length && !window.__telaAtual) renderAtual(); });
   const sel = document.getElementById("perfil");
   if (window.MODO_GERENTE) {
@@ -13595,19 +13596,120 @@ function gravaTela(estado, texto) {
   document.body.appendChild(e);
 }
 // a internet caiu no meio: confere na planilha se o lançamento chegou, antes de mandar outra vez
-async function gravaChegou(c) {
-  const r = await chamarApiDireto({ acao: "listar", usuario: c.usuario, senha: c.senha, aba: c.aba }), fim = (r.dados || []).slice(-60), txt = v => String(v === null || v === undefined ? "" : v).trim(), data = v => /^\d{4}-\d\d-\d\dT/.test(txt(v));
+async function gravaChegou(c, ultimas = 60) {
+  const r = await chamarApiDireto({ acao: "listar", usuario: c.usuario, senha: c.senha, aba: c.aba }); if (r.erro) throw new Error(r.erro); const fim = (r.dados || []).slice(-ultimas), txt = v => String(v === null || v === undefined ? "" : v).trim(), data = v => /^\d{4}-\d\d-\d\dT/.test(txt(v));
   const linhas = c.linhas || [c.linha]; return linhas.length > 0 && linhas.every(l => fim.some(f => l.every((v, i) => (data(v) ? (isNaN(Date.parse(f[i])) ? txt(f[i]) === txt(v) : !/Z$/.test(txt(v)) || Math.abs(Date.parse(f[i]) - Date.parse(v)) < 1000) : txt(f[i]) === txt(v)))));
 }
+// ===== 27/12 (Deyse): ETAs SEM INTERNET. O que o operador lança sem sinal fica no celular (IndexedDB "painelFila") e sobe sozinho com o
+// painel aberto e internet. Vale só para os operadores das ETAs (etaDaPessoa). Cada item é marcado "duvida" antes de sair: se a resposta
+// não voltar, confere na planilha (gravaChegou) antes de mandar outra vez. Fotos: "fila-foto:<id>" na linha, trocado pelo link ao enviar.
+const FILA_ABAS = new Set(["Niveis", "Leituras", "Quimicos", "Historico", "Conserto", "ChecklistVeiculo", "Ocorrencia", "PedidoSS", "HoraExtra", "Abastecimento"]);
+const FILA_FOTO = "fila-foto:", FILA_ESPERA = 60e3, FILA_RE = /fila-foto:([\w-]+)/g;
+const filaVale = c => { try { return !!(window.credenciais && window.indexedDB && c.usuario === window.credenciais.usuario && !window.MODO_GERENTE && etaDaPessoa()); } catch (e) { return false; } };
+const filaFora = () => navigator.onLine === false || Date.now() < (window.__filaFora || 0);
+const filaCaiu = () => { window.__filaFora = Date.now() + FILA_ESPERA; };
+function filaDB() { return window.__filaDB = window.__filaDB || new Promise((ok, erro) => { const q = indexedDB.open("painelFila", 1); q.onupgradeneeded = () => ["itens", "fotos", "copias"].forEach(n => q.result.createObjectStore(n, { keyPath: "k" })); q.onsuccess = () => ok(q.result); q.onerror = () => { window.__filaDB = null; erro(q.error); }; }); }
+async function filaMexe(loja, modo, f) { const db = await filaDB(); return new Promise((ok, erro) => { const t = db.transaction(loja, modo), q = f(t.objectStore(loja)); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => erro(t.error || new Error("celular sem espaço")); }); }
+const filaPoe = (loja, x) => filaMexe(loja, "readwrite", l => l.put(x)), filaTira = (loja, k) => filaMexe(loja, "readwrite", l => l.delete(k)), filaPega = (loja, k) => filaMexe(loja, "readonly", l => l.get(k));
+const filaTodos = async () => ((await filaMexe("itens", "readonly", l => l.getAll())) || []).filter(x => window.credenciais && x.usuario === window.credenciais.usuario).sort((a, b) => a.k < b.k ? -1 : 1);
+const filaId = () => String(Date.now()).padStart(15, "0") + "-" + Math.random().toString(36).slice(2, 8);
+async function filaGuardar(c, duvida) {
+  await filaPoe("itens", { k: filaId(), usuario: c.usuario, em: new Date().toISOString(), duvida: !!duvida, corpo: { acao: "gravarVarias", aba: c.aba, linhas: c.linhas || [c.linha] } });
+  window.__filaAvisa = Date.now(); filaBarra(); if (!filaFora()) setTimeout(filaEnviar, 300);
+  return { ok: true, guardado: true };
+}
+async function filaFoto(c) { const k = filaId(); await filaPoe("fotos", { k, usuario: c.usuario, base64: c.base64, tipo: c.tipo, nome: c.nome, url: "" }); return { ok: true, guardado: true, url: FILA_FOTO + k }; }
+async function filaListar(c) {
+  let falha;
+  if (!filaFora()) {
+    try { const r = await chamarApiDireto(c, 1, 30e3); window.__filaCopia = ""; if (r && !r.erro && r.dados && FILA_ABAS.has(c.aba)) filaPoe("copias", { k: c.usuario + "|" + c.aba, em: new Date().toISOString(), dados: r.dados }).catch(() => {}); return r; }
+    catch (e) { falha = e; filaCaiu(); }
+  }
+  const x = await filaPega("copias", c.usuario + "|" + c.aba).catch(() => null);
+  if (!x) throw falha || new Error("o celular está sem internet");
+  window.__filaCopia = x.em; filaBarra();
+  const meus = (await filaTodos().catch(() => [])).filter(i => i.corpo.aba === c.aba).flatMap(i => i.corpo.linhas);
+  return { ok: true, copia: true, dados: x.dados.concat(meus.map(l => l.slice())) };
+}
+async function filaEnviar() {
+  if (window.__filaIndo || !window.credenciais || navigator.onLine === false || !filaVale(window.credenciais)) return;
+  window.__filaIndo = true; let foi = 0, primeiro = "";
+  const c = { usuario: window.credenciais.usuario, senha: window.credenciais.senha };
+  try {
+    const l = await filaTodos(); if (!l.length) return; window.__filaMsg = "enviando"; filaBarra();
+    for (const it of l) {
+      let txt = JSON.stringify(it.corpo.linhas); const ids = [...new Set([...txt.matchAll(FILA_RE)].map(m => m[1]))];
+      for (const id of ids) {
+        const f = await filaPega("fotos", id); let url = f ? f.url : "";
+        if (f && !url) { const r = await chamarApiDireto({ acao: "salvarFoto", ...c, base64: f.base64, tipo: f.tipo, nome: f.nome }, 2, 120e3); if (r.erro || !r.url) throw new Error(r.erro || "foto"); url = r.url; await filaPoe("fotos", Object.assign(f, { url, base64: "" })); }
+        txt = txt.split(FILA_FOTO + id).join(url);
+      }
+      const corpo = { acao: "gravarVarias", ...c, aba: it.corpo.aba, linhas: JSON.parse(txt) };
+      if (!(it.duvida && await gravaChegou(corpo, 3000))) {
+        it.duvida = true; await filaPoe("itens", it);
+        const r = await chamarApiDireto(corpo, 2, 90e3);
+        if (!r || r.erro) { it.duvida = false; it.erro = (r && r.erro) || "sem resposta"; await filaPoe("itens", it); continue; }
+      }
+      await filaTira("itens", it.k); for (const id of ids) await filaTira("fotos", id).catch(() => {});
+      foi++; primeiro = primeiro || it.em; window.__filaFora = 0; filaBarra();
+    }
+  } catch (e) { filaCaiu(); }
+  finally {
+    window.__filaIndo = false; window.__filaMsg = foi ? "ok" : ""; if (foi) window.__filaCopia = "";
+    if (foi) chamarApiDireto({ acao: "gravarVarias", ...c, aba: "Historico", linhas: [[new Date().toISOString(), c.usuario, "enviado depois da internet", JSON.stringify({ quantos: foi, primeiro })]] }, 2, 60e3).catch(() => {});
+    await filaBarra(); if (foi) setTimeout(() => { window.__filaMsg = ""; filaBarra(); }, 8000);
+    if (foi && !pilha.length && !window.__telaAtual && !painelOcupado()) try { renderAtual(); } catch (e) {}
+  }
+}
+async function filaBarra() {
+  let l = []; try { l = await filaTodos(); } catch (e) {} window.__filaQtd = l.length;
+  let e = document.getElementById("fila_barra"); const copia = window.__filaCopia, msg = window.__filaMsg, erro = l.find(x => x.erro);
+  if (!l.length && msg !== "ok" && !copia) { if (e) e.remove(); document.body.style.paddingBottom = ""; return; }
+  if (!e) { e = document.createElement("div"); e.id = "fila_barra"; e.setAttribute("role", "status"); e.onclick = () => { window.__filaFora = 0; filaEnviar(); }; document.body.appendChild(e); }
+  const n = l.length, q = n + (n > 1 ? " lançamentos guardados" : " lançamento guardado") + " no celular";
+  e.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:9000;padding:12px 16px;text-align:center;font-size:16px;font-weight:700;color:#fff;background:" + (!n && msg === "ok" ? "#15803d" : erro ? "#b00020" : "#A8480A");
+  e.textContent = !n && msg === "ok" ? "✔ Tudo enviado" : msg === "enviando" && n ? "Enviando " + n + "... não feche o painel" : erro ? "⚠️ " + q + ". O envio deu erro: avise o escritório (" + erro.erro + ")" : n ? "📱 " + q + ". " + (navigator.onLine === false ? "Abra o painel quando tiver internet para enviar." : "Toque aqui para enviar.") : "Sem internet. Dados de " + formatarQuando(copia);
+  document.body.style.paddingBottom = "64px";
+}
+{ const real = window.alert.bind(window); window.alert = t => { const g = window.__filaAvisa && Date.now() - window.__filaAvisa < 5000 && !/n[ãa]o consegui/i.test(String(t)); window.__filaAvisa = 0; return real(g ? t + "\n\n📱 Guardado no celular. Será enviado quando o painel estiver aberto com internet." : t); }; }
+window.addEventListener("online", () => { window.__filaFora = 0; setTimeout(filaEnviar, 3000); });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") setTimeout(filaEnviar, 1500); });
+setInterval(() => { if (window.__filaQtd && !filaFora()) filaEnviar(); }, 45e3);
+// ao entrar: mostra o que está guardado, envia e deixa no celular a cópia dos dados para consultar sem internet
+function filaIniciar() {
+  if (!window.credenciais || !filaVale(window.credenciais)) return;
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+  filaBarra().then(filaEnviar);
+  // guarda a própria página já no primeiro acesso (o sw.js só guarda a partir do segundo)
+  if (window.caches && navigator.onLine !== false) caches.open("rotas-v1").then(async c => { if (!await c.match("index.html")) { const p = await fetch("index.html", { cache: "no-store" }); if (p.ok) await c.put("index.html", p); } }).catch(() => {});
+  setTimeout(async () => { for (const aba of ["Niveis", "Leituras", "Quimicos", "Historico"]) { if (filaFora()) return; const x = await filaPega("copias", window.credenciais.usuario + "|" + aba).catch(() => null); if (!x || Date.now() - Date.parse(x.em) > 6e5) await filaListar({ acao: "listar", ...{ usuario: window.credenciais.usuario, senha: window.credenciais.senha }, aba }).catch(() => {}); } }, 9000);
+}
 async function chamarApi(corpo) {
+  if (!filaVale(corpo)) return chamarApiGrava(corpo);
+  if (corpo.acao === "listar") return filaListar(corpo);
+  if (corpo.acao === "salvarFoto" && !/^(fachada_|comprovante_)/.test(String(corpo.nome || ""))) {
+    if (!filaFora()) { try { return await chamarApiDireto(corpo, 2, 60e3); } catch (e) { filaCaiu(); } }
+    return filaFoto(corpo);
+  }
+  if (!["gravar", "gravarVarias"].includes(corpo.acao) && JSON.stringify(corpo).includes(FILA_FOTO)) throw new Error("o celular está sem internet");
+  return chamarApiGrava(corpo);
+}
+async function chamarApiGrava(corpo) {
   if (!["gravar", "gravarVarias"].includes(corpo.acao)) return chamarApiDireto(corpo);
   const l1 = (corpo.linhas || [corpo.linha])[0] || []; if (corpo.aba === "Historico" && l1[2] === "uso do painel") return chamarApiDireto(corpo);
   const k = gravaChave(corpo), v = gravaVistos[k], hora = t => new Date(t).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
   if (v && v.indo) return v.indo;
   if (v && v.ok && Date.now() - v.ok < GRAVA_MIN * 6e4) { gravaTela("aviso", "Já recebemos este lançamento às " + hora(v.ok) + ". Não foi gravado de novo."); return { ok: true, repetido: true }; }
   const x = gravaVistos[k] = {}; gravaTela("salvando");
+  const temFoto = JSON.stringify(corpo.linhas || corpo.linha || "").includes(FILA_FOTO), fila = filaVale(corpo) && (temFoto || FILA_ABAS.has(corpo.aba));
   x.indo = (async () => {
     try {
+      if (fila) {
+        let g = temFoto || filaFora() ? await filaGuardar(corpo, !!(v && v.duvida)) : null;
+        if (!g) { try { g = v && v.duvida && await gravaChegou(corpo) ? { ok: true, repetido: true } : await chamarApiDireto(corpo, 2, 30e3); } catch (e) { filaCaiu(); g = await filaGuardar(corpo, true); } }
+        if (g && !g.erro) { x.ok = Date.now(); gravaTela(g.guardado ? "aviso" : "ok", g.guardado ? "📱 Guardado no celular às " + hora(x.ok) : "✔ Recebido às " + hora(x.ok)); } else { delete gravaVistos[k]; gravaTela(""); }
+        return g;
+      }
       let r = v && v.duvida && await gravaChegou(corpo).catch(() => false) ? { ok: true, repetido: true } : null;
       if (!r) { try { r = await chamarApiDireto(corpo, 2); } catch (e) { // sem nova tentativa às cegas
         await new Promise(ok => setTimeout(ok, 1500)); let ch = null; try { ch = await gravaChegou(corpo); } catch (e2) {}
@@ -13627,15 +13729,17 @@ async function pedidoJaFeito(aba, linhas) {
     return !confirm("Você já pediu e está pendente:\n" + ja.map(x => "• " + x[2] + " (" + histDia(x[0]).split("-").reverse().slice(0, 2).join("/") + ")").join("\n") + "\n\nQuer pedir de novo mesmo assim?");
   } catch (e) { return false; }
 }
-async function chamarApiDireto(corpo, tentativa = 1) {
-  let r;
+async function chamarApiDireto(corpo, tentativa = 1, limite = 0) {
+  let r, t; const corta = limite && window.AbortController ? new AbortController() : null, relogio = corta && setTimeout(() => corta.abort(), limite);
   try {
-    r = await fetch(URL_API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(corpo) });
+    r = await fetch(URL_API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(corpo), ...(corta ? { signal: corta.signal } : {}) });
+    t = await r.text();
   } catch (e) {
-    if (tentativa < 2) { await new Promise(ok => setTimeout(ok, 1500)); return chamarApiDireto(corpo, tentativa + 1); }
+    clearTimeout(relogio);
+    if (tentativa < 2) { await new Promise(ok => setTimeout(ok, 1500)); return chamarApiDireto(corpo, tentativa + 1, limite); }
     throw new Error(navigator.onLine === false ? "o celular está sem internet" : "a conexão falhou (sinal fraco ou foto muito grande)");
   }
-  const t = await r.text();
+  clearTimeout(relogio);
   try { return JSON.parse(t); }
   catch (e) { throw new Error("o servidor respondeu com erro (código " + r.status + ")"); }
 }
@@ -14000,7 +14104,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "27/12 19h33";
+const VERSAO_PAINEL = "27/12 19h43";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
@@ -14013,6 +14117,7 @@ async function verificarVersao() {
   } catch (e) { msg.textContent = "Não consegui verificar. Veja a internet."; }
 }
 function sairPainel() {
+  if (window.__filaQtd) { alert("Há " + window.__filaQtd + " lançamento(s) guardado(s) neste celular que ainda não foram enviados. Conecte na internet, espere aparecer \"Tudo enviado\" e saia depois."); return; }
   if (!confirm("Sair do painel?")) return;
   window.credenciais = null;
   try { localStorage.removeItem("painelLogin"); localStorage.removeItem("painelLoginInfo"); } catch (e) {}
