@@ -80,7 +80,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="atualizarAgora()" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 27/12 13h35</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 27/12 17h30</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -7326,6 +7326,9 @@ function ss2Detalhe() {
       <select id="ss2_onde_vaz" class="campo"><option value="">O vazamento era…</option><option>Antes do hidrômetro</option><option>Depois do hidrômetro</option></select>
       <select id="ss2_sit" class="campo"><option value="">Situação do imóvel…</option><option>Ocupado</option><option>Desocupado</option><option>Em construção</option><option>Terreno</option></select>
       <select id="ss2_usuario" class="campo"><option value="">Usuário presente…</option><option>Sim</option><option>Não</option></select></div>` : ""}
+    ${fecha && t === "vaz_rede" ? `<div class="card"><b>Diâmetro da rede (obrigatório)</b>
+      <div class="nota">O SCI não encerra vazamento de rede sem o diâmetro. Olhe no tubo ou na luva: 50, 75, 110, 160…</div>
+      <input id="ss2_diam" class="campo" type="number" inputmode="numeric" min="1" step="1" placeholder="Diâmetro da rede em mm (ex.: 110)"></div>` : ""}
     ${fecha && t === "corte" ? `<input id="ss2_leit_corte" class="campo" inputmode="numeric" placeholder="Leitura do corte">` : ""}
     ${fecha && t === "titularidade" ? `<input id="ss2_cpf" class="campo" placeholder="CPF ou CNPJ do novo titular">` : ""}
     <div class="card"><b>Localização (não é obrigatória)</b>
@@ -7351,6 +7354,9 @@ async function ss2Enviar(btn) {
   if (modo === "encerrar" && !ss2V("ss2_ss")) { alert("Informe o número da SS que já existe."); return; }
   const fecha = modo !== "abrir";
   if (fecha && !ss2V("ss2_fim")) { alert("Informe a hora em que o serviço terminou."); return; }
+  if (fecha && t === "vaz_rede" && !(Number(ss2V("ss2_diam")) > 0)) { // 27/12 (Deyse): sem o diâmetro o SCI não encerra
+    const d = document.getElementById("ss2_diam"); if (d) { d.style.border = "2px solid #b00020"; d.scrollIntoView({ behavior: "smooth", block: "center" }); }
+    alert("Informe o diâmetro da rede em milímetros (ex.: 110). No vazamento de rede ele é obrigatório."); return; }
   const fotos = window.fotosEnc || [];
   if (fecha && t === "vaz_hd" && fotos.length < 2) { alert("No vazamento de hidrômetro as duas fotos são obrigatórias: a fachada do imóvel e o serviço."); return; }
   sspTravar(btn);
@@ -7375,6 +7381,7 @@ async function ss2Enviar(btn) {
   [["ss2_leit", "Leitura do HD"], ["ss2_loc_hd", "Hidrômetro"], ["ss2_onde_vaz", "Vazamento"],
    ["ss2_sit", "Situação do imóvel"], ["ss2_usuario", "Usuário presente"], ["ss2_leit_corte", "Leitura do corte"],
    ["ss2_cpf", "CPF/CNPJ do novo titular"]].forEach(c => { if (ss2V(c[0])) partes.push(c[1] + ": " + ss2V(c[0])); });
+  if (ss2V("ss2_diam")) partes.push("Diâmetro da rede: " + ss2V("ss2_diam") + " mm");
   partes.push("Pedido por " + sspNome(window.credenciais.usuario));
   if (ss2V("ss2_obs")) partes.push("Obs.: " + ss2V("ss2_obs"));
   // colunas da aba PedidoSS: data_hora | usuario | tipo | especificacao | localidade | bairro |
@@ -13918,7 +13925,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "27/12 13h35";
+const VERSAO_PAINEL = "27/12 17h30";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
