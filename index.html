@@ -80,7 +80,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="atualizarAgora()" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 27/12 06h45</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 27/12 06h55</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -2456,6 +2456,71 @@ async function ftEnviar() {
 }
 ["sd", "mozondo", "angico"].forEach(k => { TELAS["fotos_" + k] = () => telaFotos(k); });
 
+// ---------- 27/12 (Deyse): RESUMO DO PLANTÃO ANTERIOR – como ficou a ETA, para quem está chegando ----------
+// Níveis, produto químico, filtros, lavagem e livro saem na hora das abas do painel. Turbidez, cloro, cor e pH da água tratada vêm da folha do Siságua:
+// o escritório lê as fotos às 7h30 e às 19h30 e grava em Historico "resumo do plantão" {eta, dia, turno, c:[{h:"HH:00", at, clo, ph, cor}]}. Vale o mais novo
+function rsAnterior(k) {
+  const a = pendData(Date.now()), h = Number(a.slice(11, 13)), hoje = a.slice(0, 10);
+  return k === "angico" ? (h >= 17 ? hoje : pendMais(hoje, -1)) + "|dia" : h >= 19 ? hoje + "|dia" : pendMais(hoje, -1) + (h >= 7 ? "|noite" : "|dia");
+}
+function rsJanela(k, x) { const d = x.slice(0, 10); return k === "angico" ? [d + "T00:00", d + "T23:59"] : x.slice(11) === "dia" ? [d + "T07:00", d + "T18:59"] : [d + "T19:00", pendMais(d, 1) + "T06:59"]; }
+function rsDoMomento(k, quando) { const d = quando.slice(0, 10), h = quando.slice(11, 13); return k === "angico" || (h >= "07" && h < "19") ? d + "|dia" : h >= "19" ? d + "|noite" : pendMais(d, -1) + "|noite"; }
+function rsHoras(k, x) {
+  const d = x.slice(0, 10), z = (dia, l) => l.map(h => dia + "T" + String(h).padStart(2, "0"));
+  return k === "angico" ? z(d, [5, 7, 9, 11, 13, 15, 17]) : x.slice(11) === "dia" ? z(d, [8, 10, 12, 14, 16, 18]) : [...z(d, [20, 22]), ...z(pendMais(d, 1), [0, 2, 4, 6])];
+}
+const rsH = t => { const h = String(t).slice(-5); return Number(h.slice(0, 2)) + "h" + (h.slice(3) === "00" ? "" : h.slice(3)); }, rsLista = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1], rsN = (v, c) => Number(v).toLocaleString("pt-BR", { minimumFractionDigits: c || 0, maximumFractionDigits: 2 });
+const rsRes = (k, n) => k === "sd" ? "Reservatório " + (n + 1) : "Reservatório";
+async function rsDados(k, x) {
+  const c = { acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha }, ler = async aba => { const r = await chamarApi({ ...c, aba }); if (r.erro) throw new Error(r.erro); return r.dados.slice(1); };
+  const [niv, quim, leit, hist] = await Promise.all([ler("Niveis"), ler("Quimicos"), ler("Leituras"), lerHist(["resumo do plantão", "turbidez dos filtros", "anormalidade do plantão", "foto de papel"])]);
+  const dia = x.slice(0, 10), turno = x.slice(11), [ini, fim] = rsJanela(k, x), dentro = q => q >= ini && q <= fim, agora = pendData(Date.now()), meus = hist.filter(d => d.eta === k), horas = rsHoras(k, x), v = new Map();
+  niv.forEach(l => { const q = pendData(l[0]).slice(0, 13), b = String(l[4]).replace(",", ".").trim(); if (horas.includes(q) && b !== "" && !isNaN(b)) v.set(l[2] + "|" + q, Number(b)); }); // vale o último lançado
+  const nomes = NIVEL_HIST[k].reservatorios, niveis = nomes.map((r, n) => ({ nome: rsRes(k, n), l: horas.filter(q => v.has(r + "|" + q)).map(q => ({ t: q + ":00", v: v.get(r + "|" + q) })) }));
+  const semNivel = horas.filter(q => q + ":30" <= agora && !nomes.every(r => v.has(r + "|" + q))), n = q => (parseFloat(q[5]) || 0) * (q[6] === "Gramas" ? 0.001 : 1), sai = q => q[3] === "Retirada" || q[3] === "Consumo", soma = l => Math.round(l.reduce((a, q) => a + n(q), 0) * 100) / 100;
+  const mq = quim.map(linhaQuimico).filter(q => q[2] === FILTROS_ETA[k].nome && dentro(pendData(q[7] || q[0])) && !QUIM_ABERTURA.test(q[8] || ""));
+  const quimico = produtosTela().map(p => { const l = mq.filter(q => q[4] === p), s = l.filter(sai); return { p, sai: soma(s), tem: s.length > 0, ent: soma(l.filter(q => !sai(q))), h: [...new Set(s.filter(q => n(q) > 0).map(q => pendData(q[7] || q[0])))].sort() }; });
+  const ft = {}; meus.forEach(d => { if (d.titulo === "turbidez dos filtros" && !ft[d.dia]) ft[d.dia] = d; });
+  const filtros = [dia, pendMais(dia, 1)].flatMap(d => (ft[d] ? ft[d].l || [] : []).flatMap(y => (y.f || []).map((w, i) => ({ t: d + "T" + String(y.h).slice(0, 5), f: i + 1, v: w })))).filter(y => typeof y.v === "number" && dentro(y.t));
+  const pre = FILTROS_ETA[k].pref + " – Lavagem do filtro ", lv = {}; leit.forEach(l => { const m = String(l[2] || ""), q = pendData(l[0]); if (m.startsWith(pre) && dentro(q)) (lv[q] = lv[q] || new Set()).add(m.slice(pre.length)); });
+  const lavagem = Object.keys(lv).sort().map(q => ({ t: q, f: lv[q].size >= FILTROS_ETA[k].n ? "todos os filtros" : (lv[q].size > 1 ? "filtros " : "filtro ") + rsLista([...lv[q]].sort()) }));
+  const r = meus.find(d => d.titulo === "resumo do plantão" && d.dia === dia && (k === "angico" || d.turno === turno)), agua = r ? (r.c || []).map(y => ({ ...y, t: (turno === "noite" && y.h < "12:00" ? pendMais(dia, 1) : dia) + "T" + y.h })) : [];
+  const foto = tp => meus.some(d => d.titulo === "foto de papel" && d.tipo === tp && d.dia === dia && (d.fotos || []).length && (k === "angico" || !d.turno || d.turno === turno));
+  return { k, x, niveis, semNivel, quimico, filtros, lavagem, agua, lido: r ? r.em : "", livro: meus.filter(d => d.titulo === "anormalidade do plantão" && d.hora && dentro(d.hora)).reverse(), semFoto: fim.slice(0, 13) + ":59" < agora ? [!foto("sisagua") ? "Siságua" : k !== "angico" && turno === "noite" && !r && !meus.some(d => d.titulo === "foto de papel" && d.tipo === "sisagua" && d.dia === dia && pendData(d.em) >= pendMais(dia, 1) + "T05:00") && "Siságua de 0h às 6h", !foto("turb") && "turbidez dos filtros"].filter(Boolean) : [], acabou: fim < agora };
+}
+function rsAtencao(d) { // o que quem chega precisa saber primeiro
+  const a = [], por = (l, g) => { const m = {}; l.forEach(y => (m[g(y)] = m[g(y)] || []).push(y)); return m; };
+  d.livro.filter(l => l.pend).forEach(l => a.push("<b>Ficou para você resolver:</b> " + sspEsc(l.txt)));
+  const f = por(d.filtros.filter(y => y.v > 1), y => y.t); Object.keys(f).sort().forEach(q => a.push((f[q].length > 1 ? "Filtros " : "Filtro ") + rsLista(f[q].map(y => y.f)) + " acima de 1,0 às " + rsH(q) + ": " + rsLista(f[q].map(y => rsN(y.v, 2))) + "."));
+  d.agua.forEach(y => { [["at", "Turbidez da água tratada", null, 5], ["clo", "Cloro", .2, 5], ["ph", "pH da água tratada", 6, 9], ["cor", "Cor da água tratada", null, 15]].forEach(([g, n, min, max]) => { if (typeof y[g] !== "number") return; if (y[g] > max || (min !== null && y[g] < min)) a.push(n + " " + rsN(y[g]) + " às " + rsH(y.t) + ", fora do padrão (" + (min === null ? "até " : rsN(min) + " a ") + rsN(max) + ")."); }); });
+  d.niveis.forEach(r => { const z = r.l.filter(y => y.v === 0); if (z.length) a.push(r.nome + " zerado às " + rsLista(z.map(y => rsH(y.t))) + "."); });
+  if (d.semNivel.length) a.push("Nível sem lançar: " + rsLista(d.semNivel.map(q => rsH(q + ":00"))) + ".");
+  if (d.semFoto.length) a.push("Falta a foto da folha: " + rsLista(d.semFoto) + ".");
+  return a;
+}
+function rsHtml(d) {
+  const bl = (n, x, al) => `<div class="card" style="margin-top:12px;${al ? "background:#FDF1E7;border:2px solid #E0A070" : ""}"><b style="font-size:17px;color:${al ? "#A8480A" : "#0C447C"}">${n}</b>${x}</div>`;
+  const nu = l => `<div style="display:grid;grid-template-columns:repeat(${l.length},1fr);gap:10px;margin-top:8px">${l.map(([a, w, z]) => `<div><div style="font-size:14px;color:#3A4A5C">${a}</div><div style="font-size:${String(w).length > 9 ? 18 : 25}px;font-weight:800;line-height:1.25">${w}</div><div style="font-size:14px;color:#3A4A5C;line-height:1.3">${z || ""}</div></div>`).join("")}</div>`, es = tx => `<div style="font-size:15px;color:#3A4A5C;margin-top:6px">${tx}</div>`;
+  const mm = (l, g) => l.reduce((a, b) => b[g] > a[g] ? b : a), mn = (l, g) => l.reduce((a, b) => b[g] < a[g] ? b : a), at = d.agua.filter(y => typeof y.at === "number"), cl = d.agua.filter(y => typeof y.clo === "number"), ph = d.agua.filter(y => typeof y.ph === "number"), espera = "Entra quando o escritório ler as fotos do plantão, " + (d.k === "angico" ? "às 18h." : "às 7h30 e às 19h30.");
+  const fx = (l, g, c) => { const a = mn(l, g)[g], b = mm(l, g)[g]; return a === b ? rsN(a, c) : rsN(a, c) + " a " + rsN(b, c); }, a = rsAtencao(d), lav = d.lavagem.map(y => rsH(y.t) + ", " + y.f).join("<br>");
+  return (a.length ? bl("Atenção", `<ul style="margin:8px 0 0;padding-left:20px;font-size:16px;line-height:1.45">${a.map(x => `<li>${x}</li>`).join("")}</ul>`, true) : `<div class="aviso" style="background:#e7f6ec;border-left-color:#15803d;margin-top:12px"><b>✅ Nada fora do normal até agora.</b></div>`) +
+    bl("Nível dos reservatórios (mca)", d.niveis.some(r => r.l.length) ? nu(d.niveis.map(r => r.l.length ? [r.nome, r.l.length > 1 ? rsN(r.l[0].v) + " → " + rsN(r.l[r.l.length - 1].v) : rsN(r.l[0].v), r.l.length > 1 ? "das " + rsH(r.l[0].t) + " às " + rsH(r.l[r.l.length - 1].t) : "às " + rsH(r.l[0].t)] : [r.nome, "—", "nada lançado"])) : es("Nenhum nível lançado neste plantão.")) +
+    bl("Produto químico", nu(d.quimico.map(q => [q.p, q.sai > 0 ? rsN(q.sai) + " kg" : q.tem ? "Não usou" : "—", (q.sai > 0 ? "às " + rsLista([...new Set(q.h.map(rsH))]) : q.tem ? "estoque mantido" : "nada lançado") + (q.ent ? "<br>recebeu " + rsN(q.ent) + " kg" : "")]))) +
+    bl("Turbidez dos filtros (NTU)", (d.filtros.length ? nu([["Maior", rsN(mm(d.filtros, "v").v, 2), "filtro " + mm(d.filtros, "v").f + ", às " + rsH(mm(d.filtros, "v").t)], ["Menor", rsN(mn(d.filtros, "v").v, 2), "filtro " + mn(d.filtros, "v").f + ", às " + rsH(mn(d.filtros, "v").t)]]) : es(espera)) + (lav ? `<div style="margin-top:10px;font-size:15px"><b>Lavagem:</b> ${lav}</div>` : "")) +
+    bl("Água tratada", at.length || cl.length || ph.length ? nu([at.length ? ["Turbidez maior", rsN(mm(at, "at").at, 2), "às " + rsH(mm(at, "at").t)] : ["Turbidez maior", "—", ""], at.length ? ["Turbidez menor", rsN(mn(at, "at").at, 2), "às " + rsH(mn(at, "at").t)] : ["Turbidez menor", "—", ""]]) + nu([["Cloro (mg/L)", cl.length ? fx(cl, "clo", 1) : "—", ""], ["pH", ph.length ? fx(ph, "ph", 2) : "—", ""]]) : es(espera)) +
+    bl("Livro do plantão", d.livro.length ? d.livro.map(l => `<div style="margin-top:8px;font-size:15.5px"><b>${rsH(l.hora)} · ${sspEsc(sspNome(l.quem))}</b><br>${sspEsc(l.txt)}</div>`).join("") : es("Nenhuma ocorrência escrita.")) +
+    `<div class="nota" style="margin-top:12px">${d.lido ? "Fotos lidas pelo escritório em " + carroHora(pendData(d.lido)) + ". " : ""}Níveis, produto químico e livro atualizam na hora.</div>`;
+}
+function telaResumo(k) {
+  const ant = rsAnterior(k), l = [...new Set([ant, ...ftPlantoes(k).filter(x => rsJanela(k, x)[1] < pendData(Date.now()))])].filter(x => x.slice(0, 10) >= PEND_INI).slice(0, 14); setTimeout(() => rsCarregar(k), 0);
+  return `<h2>Resumo do plantão anterior</h2><div class="nota" style="margin-top:0">${FILTROS_ETA[k].nome}</div><select id="rs_x" class="campo" aria-label="Plantão" onchange="rsCarregar('${k}')">${l.map(x => `<option value="${x}">${ftNome(k, x)}${pendQuem(k, x.slice(0, 10), x.slice(11)) ? " – " + sspEsc(pendQuem(k, x.slice(0, 10), x.slice(11))) : ""}</option>`).join("")}</select><div id="rs_box">Carregando...</div>`;
+}
+async function rsCarregar(k) {
+  const b = document.getElementById("rs_box"), x = (document.getElementById("rs_x") || {}).value; if (!b) return; if (!x) { b.innerHTML = `<div class="nota">Ainda não há plantão anterior para mostrar.</div>`; return; }
+  b.textContent = "Carregando..."; try { const d = await rsDados(k, x); if (document.getElementById("rs_x") && document.getElementById("rs_x").value === x) document.getElementById("rs_box").innerHTML = rsHtml(d); } catch (e) { b.textContent = "Não consegui carregar. Verifique a internet."; }
+}
+["sd", "mozondo", "angico"].forEach(k => { TELAS["resumo_" + k] = () => telaResumo(k); });
+
 // 26/12 (Deyse): PENDÊNCIAS – o que falta lançar, de que dia e de quem era o plantão. Calculado na hora com as abas Niveis, Leituras, Quimicos e Historico; nada é digitado à mão.
 // Foto enviada e ainda não digitada aparece como "o escritório vai digitar", e não como falta do operador. Lavagem de filtro não entra: pode não ter havido.
 // 26/12 (Deyse): tudo é cobrado só a partir do plantão de 26/12/2026. O que ficou para trás ela trata no particular
@@ -2478,7 +2543,7 @@ async function pendCalcular(k) {
   const [niv, leit, quim, hist] = await Promise.all([ler("Niveis"), ler("Leituras"), ler("Quimicos"), lerHist([AGUA.bruta.titulo, AGUA.tratada.titulo, "foto de papel", "recebimento de plantão"])]);
   const hoje = hojeISO(), ini = (Number(hoje.slice(8)) <= 5 ? pendMais(hoje.slice(0, 8) + "01", -1).slice(0, 8) : hoje.slice(0, 8)) + "01", agora = pendData(Date.now()), cfg = NIVEL_HIST[k];
   const temN = new Set(niv.filter(l => String(l[4]).trim() !== "").map(l => l[2] + "|" + pendData(l[0]).slice(0, 13))), temL = new Set(leit.filter(l => String(l[3]).trim() !== "").map(l => l[2] + "|" + pendData(l[0]).slice(0, 10)));
-  const temQ = new Set(quim.map(linhaQuimico).filter(x => x[2] === FILTROS_ETA[k].nome).map(x => x[4] + "|" + pendData(x[7] || x[0]).slice(0, 10)));
+  const temQ = new Set(quim.map(linhaQuimico).filter(x => x[2] === FILTROS_ETA[k].nome && (x[8] !== QUIM_SEM || rsDoMomento(k, pendData(x[7] || x[0])).endsWith("|dia"))).map(x => x[4] + "|" + pendData(x[7] || x[0]).slice(0, 10)));
   const h = hist.filter(d => d.eta === k), tem = (t, dia) => h.some(d => d.titulo === t && d.dia === dia), fotoEm = (dia, de, tp, t) => h.some(d => d.titulo === "foto de papel" && d.tipo === (tp || "sisagua") && d.dia === dia && (d.fotos || []).length && (d.turno && t ? d.turno === t : pendData(d.em) >= de)), foto = (tp, dia) => h.some(d => d.titulo === "foto de papel" && d.tipo === tp && d.dia === dia && (d.fotos || []).length);
   const out = [], horasTxt = l => l.map(x => Number(x.slice(11, 13)) + "h").join(", ");
   for (let dia = hoje; dia >= ini && dia >= PEND_INI; dia = pendMais(dia, -1)) {
@@ -2787,6 +2852,7 @@ function menuGruposEta(itens) {
   const g = [
     { nome: "Pendências", dica: "Ver o que falta lançar", tela: "pend_" + k, largo: true },
     { nome: "Receber plantão", dica: "Ao chegar: tinas, decantador, filtros e floculação", tela: "plantao_" + k, largo: true },
+    { nome: "Resumo do plantão anterior", dica: "Como ficou a ETA antes de você chegar", tela: "resumo_" + k, largo: true },
     k === "sd" ? { nome: "Leituras das 7h", dica: "Todo dia", tela: "leit7" } : k === "angico" ? { nome: "Leituras", dica: "Macro às 7h, Coelba e bomba", sub: ANG_BOTAO.sub.filter(i => i.tela !== "angHist") } : { nome: "Leituras das 7h", dica: "Saída, vazão e Buriti Cortado", tela: "macrosMozondo" },
     { nome: "Níveis", dica: "De 2 em 2 horas", tela: NIVEL_TELAS[k][0] },
     { nome: "Produto químico", dica: "Usou, recebeu ou não usou", sub: [{ nome: "Alimentar o sistema", tela: "quimicoAlimentar" }, { nome: "Consultar estoque", tela: "quimicoEstoque" }, { nome: "Histórico de uso e recebimento", tela: "quimicoHistorico" }] },
@@ -3963,15 +4029,18 @@ async function quimSemUso(local, btn) {
   const dia = document.getElementById("qm_dia").value, br = dia.split("-").reverse().slice(0, 2).join("/"), lista = l => l.join(" e "), ps = produtosTela().filter(p => document.getElementById("qn_" + p).checked);
   if (!dia || dia > hojeISO()) { alert("Escolha o dia em que não houve uso (hoje ou um dia que já passou)."); return; }
   if (!ps.length) { alert("Marque o produto que não foi usado."); return; }
+  // cada plantão confirma o seu: a hora gravada cai dentro do plantão de quem confirma
+  const kE = Object.keys(FILTROS_ETA).find(e => FILTROS_ETA[e].nome === local), so = q => kE !== "angico" && ftMeu(kE, dia + "|" + q), agora = pendData(Date.now());
+  const quando = dia === hojeISO() ? (so("dia") && agora.slice(11) >= "19:00" ? dia + "T18:50" : agora) : dia + (so("noite") && !so("dia") ? "T20:00" : "T12:00"), jan = rsJanela(kE, rsDoMomento(kE, quando));
   if (window.salvandoQm) return; window.salvandoQm = true; if (btn) btn.disabled = true;
   try {
     const c = { usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "Quimicos" }, r = await chamarApi({ ...c, acao: "listar" }); if (r.erro) { alert(r.erro); return; }
-    const l = r.dados.slice(1).map(linhaQuimico).filter(x => x[2] === local && (x[3] === "Retirada" || x[3] === "Consumo") && histDia(x[7] || x[0]) === dia);
+    const l = r.dados.slice(1).map(linhaQuimico).filter(x => x[2] === local && (x[3] === "Retirada" || x[3] === "Consumo") && pendData(x[7] || x[0]) >= jan[0] && pendData(x[7] || x[0]) <= jan[1]);
     const usou = ps.filter(p => l.some(x => x[4] === p && parseFloat(x[5]) > 0)), ja = ps.filter(p => !usou.includes(p) && l.some(x => x[4] === p)), novo = ps.filter(p => !usou.includes(p) && !ja.includes(p));
     const av = usou.length ? lista(usou) + ": já tem retirada lançada em " + br + ", então ficou como está." : "";
     if (!novo.length) { alert(av || "Já estava confirmado: não houve uso de " + lista(ja).toLowerCase() + " em " + br + "."); return; }
     if (!confirm((av ? av + "\n\n" : "") + "Confirma que NÃO houve uso de " + lista(novo).toLowerCase() + " em " + br + ", na " + local + "?\n\nO estoque continua o mesmo.")) return;
-    const quando = dia === hojeISO() ? pendData(Date.now()) : dia + "T12:00", g = await chamarApi({ ...c, acao: "gravarVarias", linhas: novo.map(p => [new Date().toISOString(), c.usuario, local, "Retirada", p, 0, "Quilos", quando, QUIM_SEM]) });
+    const g = await chamarApi({ ...c, acao: "gravarVarias", linhas: novo.map(p => [new Date().toISOString(), c.usuario, local, "Retirada", p, 0, "Quilos", quando, QUIM_SEM]) });
     alert(g.erro ? g.erro : "Confirmado: não houve uso de " + lista(novo).toLowerCase() + " em " + br + ". O estoque continua o mesmo.");
   } catch (e) { alert("Não consegui salvar. Verifique a internet."); }
   finally { window.salvandoQm = false; if (btn) btn.disabled = false; }
@@ -13130,7 +13199,7 @@ Object.keys(FILTROS_ETA).forEach(k => {
 });
 const HIST_ESCALA = { sd: "escalaSD", mozondo: "escalaMozondo", angico: "escalaAngico" };
 // assuntos de cada ETA, na ordem em que aparecem; os três últimos são só da gerente
-const histAbas = (k, ger) => [["Níveis", "nivelGraf_" + k], ["Leituras", "histLeit_" + k], ["Produto químico", "histQuim_" + k], ["Água bruta", "histBruta_" + k], ["Água tratada", "histTratada_" + k], ["Filtros", "histFiltros_" + k], ["Livro do plantão", "histLivro_" + k], ...(BACT_ETAS.includes(k) ? [["Bacteriológico", "histBact_" + k]] : []), ["Relatório do mês", "relMes_" + k], ...(ger ? [["Fotos", "fotos_" + k], ["Jupiter", "jup_" + k], ["Escala", HIST_ESCALA[k]]] : [])].map(([nome, tela]) => ({ nome, tela }));
+const histAbas = (k, ger) => [["Níveis", "nivelGraf_" + k], ["Leituras", "histLeit_" + k], ["Produto químico", "histQuim_" + k], ["Água bruta", "histBruta_" + k], ["Água tratada", "histTratada_" + k], ["Filtros", "histFiltros_" + k], ["Livro do plantão", "histLivro_" + k], ...(BACT_ETAS.includes(k) ? [["Bacteriológico", "histBact_" + k]] : []), ["Relatório do mês", "relMes_" + k], ...(ger ? [["Resumo do plantão", "resumo_" + k], ["Fotos", "fotos_" + k], ["Jupiter", "jup_" + k], ["Escala", HIST_ESCALA[k]]] : [])].map(([nome, tela]) => ({ nome, tela }));
 
 // ---------- aviso ao funcionário: erro de lançamento vira aviso no painel de quem errou ----------
 // 26/12 (Deyse): "sempre que houver um erro, a gente vai notificar o funcionário, para ele não errar de novo".
@@ -13840,7 +13909,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "27/12 06h45";
+const VERSAO_PAINEL = "27/12 06h55";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
