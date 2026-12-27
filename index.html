@@ -80,7 +80,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="atualizarAgora()" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 27/12 07h30</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 27/12 13h35</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -3434,7 +3434,7 @@ function mostrarMenu(itens, titulo) {
     }
   }
   if (!pilha.length) itens = menuRede(menuAguaBruta(menuGruposEta(menuRotinaEta(menuPedidosEquipe(menuEtaSD(itens)))))); // 21/12
-  if (!pilha.length && !JSON.stringify(itens).includes('"telemetria"')) { const kT = itens.findIndex(i => i.nome === "Outros"), bT = { nome: "Telemetria", tela: "telemetria", grupo: "consultar" }; itens = kT >= 0 ? [...itens.slice(0, kT), bT, ...itens.slice(kT)] : [...itens, bT]; } // 26/12 (Deyse): para todos
+  if (!pilha.length && !JSON.stringify(itens).includes('"telemetria"')) { const kT = itens.findIndex(i => i.nome === "Outros"), bT = Object.assign({ nome: "Telemetria", tela: "telemetria" }, itens.some(i => i.grupo) ? { grupo: "consultar" } : {}); itens = kT >= 0 ? [...itens.slice(0, kT), bT, ...itens.slice(kT)] : [...itens, bT]; } // 26/12 (Deyse): para todos
   // 26/12 (Deyse): níveis da ETA São Desidério no principal da equipe do escritório de São Desidério, ao lado da Telemetria
   for (const [quemN, telaN, rotN] of [[["luzenildo", "carlito", "francisco", "joaquim", "tiago", "thiago"], "nivelGraf_sd", "Níveis da ETA São Desidério"], [["isaque", "isaac", "genildo", "janiogualberto", "ivo"], "nivelGraf_mozondo", "Níveis da ETA Mozondó"]])
     if (!pilha.length && !(window.MODO_GERENTE && !emPrevia()) && quemN.some(n => identidadeAtual().includes(n))) { const kN = itens.findIndex(i => i.tela === "telemetria"), kO = itens.findIndex(i => i.nome === "Outros"), p = kN >= 0 ? kN + 1 : kO >= 0 ? kO : itens.length; itens = [...itens.slice(0, p), { nome: rotN, tela: telaN }, ...itens.slice(p)]; }
@@ -13918,7 +13918,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "27/12 07h30";
+const VERSAO_PAINEL = "27/12 13h35";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
