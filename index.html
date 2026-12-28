@@ -80,7 +80,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="atualizarAgora()" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 28/12 08h00</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 28/12 12h36</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -2867,6 +2867,7 @@ function menuGruposEta(itens) {
   const hist = histAbas(k);
   const escala = k === "sd" ? { nome: "Escala", sub: [{ nome: "Escala da ETA São Desidério", tela: "escalaSD" }, { nome: "Escala do escritório – sobreaviso", tela: "escalaSobreaviso" }] } : k === "mozondo" ? { nome: "Escala", tela: "escalaMozondo" } : { nome: "Escala", tela: "escalaAngico" };
   const g = [
+    ...(ehRevisor() ? [{ nome: "📋 Revisão de leitura", dica: "Leitura e foto do hidrômetro", tela: "revisaoLeitura", largo: true }] : []), // 28/12
     { nome: "Pendências", dica: "Ver o que falta lançar", tela: "pend_" + k, largo: true },
     { nome: "Receber plantão", dica: "Ao chegar: tinas, decantador, filtros e floculação", tela: "plantao_" + k, largo: true },
     { nome: "Resumo do plantão anterior", dica: "Como ficou a ETA antes de você chegar", tela: "resumo_" + k, largo: true },
@@ -6574,6 +6575,84 @@ async function ddEnviarFila() {
   ddFilaSalvar(resta); window.__ddEnviando = false;
 }
 window.addEventListener("online", () => setTimeout(ddEnviarFila, 3000));
+// 28/12 (Deyse): "Revisão de leitura" no painel do Oséias – SS tipo 57 / 2 (REVISAO DE LEITURA) de São Desidério (contas SP retidas no Webrol).
+// Mostra a localização e a foto da fachada, quando já existem; ele informa a leitura e tira a foto do hidrômetro.
+// O retorno vai para a EncerrarSS (foto na coluna J) com "REVISÃO DE LEITURA": o escritório encerra no SCI e digita a leitura no Webrol.
+const REV_FEITAS = "revLeituraFeitas";
+const ehRevLeitura = l => /^\s*57\s*-/.test(String(l[1] || "")) && /Desid/i.test(String(l[2] || "")) && (/REVIS/i.test(String(l[15] || "")) || /REVISAO DE LEITURA/i.test(String(l[12] || "")));
+const ehRevisor = () => ehEtaSD(["oseias"]);
+function revLocal() { try { return JSON.parse(localStorage.getItem(REV_FEITAS) || "{}"); } catch (e) { return {}; } }
+Object.assign(TELAS, { revisaoLeitura: () => { setTimeout(revCarregar, 0); return `<h2>Revisão de leitura</h2>
+  <div class="nota">Em cada imóvel: anote a leitura e tire a foto do hidrômetro, mostrando o <b>número do hidrômetro</b> e a <b>leitura</b>.</div>
+  <div id="rev_box">Carregando…</div>`; } });
+// Sem localização confirmada: usa o ponto do lote no mapa do cadastro ou, na falta dele, o meio da quadra.
+async function revPontos() {
+  if (window.revPt) return window.revPt;
+  const pt = {}, k = (s, q, l) => [s, q, l].map(v => parseInt(v, 10)).join("|");
+  try {
+    const [mapa, lotes] = await Promise.all(["cadastro_mapa.json", "cadastro_lotes.json"].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); })));
+    const L = {}, Q = {}; (mapa.lotes || []).forEach(x => { if (x.c) L[k(x.s, x.q, x.l)] = x.c; });
+    (mapa.quadras || []).forEach(x => { const a = (x.p || []).flat(); if (a.length) Q[k(x.s, x.q, 0)] = [0, 1].map(i => a.reduce((t, c) => t + c[i], 0) / a.length); });
+    lotes.forEach(([m, s, q, l]) => { const c = L[k(s, q, l)], d = c || Q[k(s, q, 0)]; if (d) pt[m] = { g: d[0].toFixed(6) + "," + d[1].toFixed(6), lote: !!c }; });
+    window.revPt = pt;
+  } catch (e) {}
+  return pt;
+}
+async function revCarregar() {
+  const box = document.getElementById("rev_box"); if (!box) return;
+  const cred = { usuario: window.credenciais.usuario, senha: window.credenciais.senha };
+  let sa, ee;
+  try { [sa, ee] = await Promise.all([chamarApi({ acao: "listar", ...cred, aba: "SSAbertas" }), chamarApi({ acao: "listar", ...cred, aba: "EncerrarSS" }).catch(() => ({ dados: [] }))]); if (sa.erro) throw new Error(sa.erro); }
+  catch (e) { box.innerHTML = `<div class="card">Não consegui carregar a lista agora. Verifique a internet e toque de novo.<button class="acao" onclick="revCarregar()">Tentar de novo</button></div>`; return; }
+  let base = {}; try { base = await carregarBaseLocalizacao(); } catch (e) {}
+  const pontos = await revPontos();
+  if (!document.getElementById("rev_box")) return;
+  const ss = v => String(v || "").replace(/^'/, "").trim(), m = {}; (sa.dados || []).slice(1).forEach(l => { const s = ss(l[0]); if (s && ehRevLeitura(l)) m[s] = l; });
+  const feito = {}; ((ee && ee.dados) || []).forEach(l => { const s = ss(l[2]); if (m[s] && l[1] !== "__controle__" && /REVISÃO DE LEITURA/i.test(String(l[5] || ""))) feito[s] = String(l[5]).split(" – matrícula ")[0]; });
+  const loc = revLocal(); Object.keys(loc).forEach(s => { if (m[s] && !feito[s]) feito[s] = loc[s]; });
+  const lista = Object.keys(m).filter(s => feito[s] || !/^saiu|encerrad|cancelad|conclu|escrit/i.test(String(m[s][5] || "")))
+    .sort((a, b) => (feito[a] ? 1 : 0) - (feito[b] ? 1 : 0) || String(m[a][9]).localeCompare(String(m[b][9])) || String(m[a][8]).localeCompare(String(m[b][8])));
+  window.revLinhas = m;
+  const n = lista.filter(s => feito[s]).length, bairros = [...new Set(lista.map(s => String(m[s][9] || "")).filter(Boolean))].sort(), f = window.revBairro || "";
+  if (!lista.length) { box.innerHTML = `<div class="card">Nenhuma revisão de leitura para fazer agora.</div>`; return; }
+  box.innerHTML = `<div class="card" style="margin-bottom:8px;border-left:6px solid ${n === lista.length ? "#15803d" : "#0b5394"};font-size:17px"><b>${n} de ${lista.length}</b> feitas${n === lista.length ? " – tudo certo! ✅" : ""}</div>
+    <select class="campo" onchange="window.revBairro=this.value;revCarregar()"><option value="">Todos os bairros</option>${bairros.map(b => `<option${b === f ? " selected" : ""}>${sspEsc(b)}</option>`).join("")}</select>` +
+    lista.filter(s => !f || String(m[s][9]) === f).map(s => { const l = m[s], mat = ss(l[7]), pt = pontos[mat], g = base[mat] || (pt || {}).g, aprox = base[mat] || !pt ? "" : pt.lote ? " (ponto do lote)" : " (aproximado, pela quadra)", fach = (window.baseFoto || {})[mat], ok = feito[s];
+      return `<details class="card" style="margin-bottom:8px;border-left:6px solid ${ok ? "#15803d" : "#b45309"}">
+        <summary style="cursor:pointer;font-size:16px"><b>${ok ? "✅ " : ""}${sspEsc(l[8] || "Sem endereço")}</b><br><span style="font-size:14px;color:#475569">${sspEsc(l[9])} · matrícula ${sspEsc(mat)}</span></summary>
+        <div style="margin-top:8px;font-size:15px"><b>${sspEsc(l[6])}</b><br>Hidrômetro no cadastro: <b>${sspEsc(l[10] || "não consta")}</b><br>SS ${sspEsc(s)}</div>
+        ${g ? `<a class="acao" style="display:block;text-align:center;text-decoration:none;background:#0b5394;margin-top:6px" href="https://www.google.com/maps/search/?api=1&query=${sspEsc(g)}" target="_blank" rel="noopener">📍 Abrir no Google Maps${aprox}</a>` : `<div class="nota">📍 Ainda não temos a localização deste imóvel. Vá pelo endereço.</div>`}
+        ${fach ? `<a class="acao" style="display:block;text-align:center;text-decoration:none;background:#0f766e;margin-top:6px" href="${sspEsc(fach)}" target="_blank" rel="noopener">🏠 Ver a foto da fachada</a>` : `<div class="nota">🏠 Ainda não temos a foto da fachada.</div>`}
+        ${ok ? `<div style="background:#dcfce7;color:#15803d;border-radius:8px;padding:8px;margin-top:6px;font-weight:bold">✅ ${sspEsc(ok)}</div>`
+        : `<div style="background:#f1f5f9;border-radius:8px;padding:8px;margin-top:6px"><label><b>Leitura do hidrômetro</b><input id="revl_${s}" class="campo" inputmode="numeric" placeholder="Só os números"></label>
+          <label><b>📷 Foto do hidrômetro (obrigatória)</b><input id="revf_${s}" class="campo" type="file" accept="image/*" capture="environment"></label>
+          <label>Observação, se precisar (hidrômetro diferente, vazamento…)<input id="revo_${s}" class="campo"></label>
+          <button class="acao" style="background:#15803d" onclick="revEnviar('${s}', true, this)">✅ Enviar leitura e foto</button>
+          <button class="acao" style="background:#b45309" onclick="revEnviar('${s}', false, this)">❌ Não consegui ler</button></div>`}
+      </details>`; }).join("");
+}
+async function revEnviar(s, leu, btn) {
+  const l = (window.revLinhas || {})[s]; if (!l || (btn && btn.disabled)) return;
+  if (emPrevia()) { alert("Visualização da gerente: nada é gravado por aqui."); return; }
+  const v = i => String((document.getElementById(i + "_" + s) || {}).value || "").trim(), leit = v("revl"), obs = v("revo"), arq = ((document.getElementById("revf_" + s) || {}).files || [])[0], mat = String(l[7] || "").replace(/^'/, "").trim();
+  if (leu && !/^\d+$/.test(leit)) { alert("Digite a leitura do hidrômetro, só números."); return; }
+  if (leu && !arq) { alert("Tire a foto do hidrômetro, mostrando o número e a leitura."); return; }
+  if (!leu && !obs) { alert("Escreva na observação o motivo (ex.: imóvel fechado, hidrômetro não localizado)."); return; }
+  const txt = "REVISÃO DE LEITURA – " + (leu ? "leitura " + leit : "NÃO EXECUTADO") + (obs ? " – " + obs : "");
+  if (!confirm("Matrícula " + mat + "\n" + txt + "\n\nConfirmar?")) return;
+  sspTravar(btn, "Enviando...");
+  try {
+    let url = "";
+    if (arq) {
+      const pos = await Promise.race([obterPosicao().catch(() => null), new Promise(r => setTimeout(() => r(null), 8000))]);
+      const r = await chamarApi({ acao: "salvarFoto", usuario: window.credenciais.usuario, senha: window.credenciais.senha, base64: await carimbarFoto(arq, pos), tipo: "image/jpeg", nome: "revisao_leitura_" + mat + "_SS" + s + ".jpg" });
+      if (!r || r.erro || !r.url) throw new Error((r && r.erro) || "a foto não foi enviada"); url = r.url; }
+    const g = await chamarApi({ acao: "gravarVarias", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "EncerrarSS", linhas: [[new Date().toISOString(), window.credenciais.usuario, "'" + s, String(l[1] || ""), String(l[2] || ""), txt + " – matrícula " + mat + " – pelo painel", "pendente", "", "", url]] });
+    if (g && g.erro) throw new Error(g.erro);
+    try { const m = revLocal(); m[s] = txt; localStorage.setItem(REV_FEITAS, JSON.stringify(m)); } catch (e) {}
+  } catch (e) { alert("Não consegui enviar: " + e.message + ". Tente de novo quando tiver sinal."); sspDestravar(btn); return; }
+  revCarregar();
+}
 // 23/11: "Localizações confirmadas em campo" – o que cada funcionário confirmou (✅ Está correta) com foto da fachada
 Object.assign(TELAS, { locConfirmadas: () => { setTimeout(lcCarregar, 0); return `<h2>Localizações confirmadas em campo</h2>
   <div class="nota">A localização com foto da fachada que a equipe manda já vale na hora nas SS e no mapa.</div>
@@ -14173,7 +14252,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "28/12 08h00";
+const VERSAO_PAINEL = "28/12 12h36";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
