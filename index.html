@@ -80,7 +80,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="atualizarAgora()" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 27/12 19h43</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 27/12 21h20</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -5806,7 +5806,7 @@ async function ddCarregar() {
       <div style="font-size:15px">Matrícula <b>${sspEsc(mat)}</b> · ${sspEsc(bairro)}</div>
       ${ddBlocoObs(x, tipo)}
       ${ddBlocoCliente(mat ? deb[lmNorm(mat)] || deb[mat] : deb[lmNorm(ss)], cli[sspLimpo(String(mat || ""))])}
-      ${ddBlocoTelefone(n, ss)}
+      ${ehCorteSS(tipo) ? wzcBloco(ss, mat) : ddBlocoTelefone(n, ss)}
       ${mat ? ddBlocoDebito(deb[lmNorm(mat)] || deb[mat], tipo, enc, ss) : ""}
       ${pend ? `<div class="nota" style="color:#0b5394">⏳ Localização guardada no celular – será enviada quando tiver internet.</div>`
         : confirmado ? `<div style="background:#dcfce7;color:#15803d;border-radius:8px;padding:8px;margin-top:6px;font-weight:bold">✅ Concluído – localização e foto da fachada enviadas${l && l[2] && /^\d{4}-/.test(l[2]) ? " em " + formatarQuando(l[2]) : ""}</div>
@@ -6012,6 +6012,37 @@ function ddBlocoTelefone(n, ss) {
     <div id="ddt_${n}" style="display:none;margin-top:4px"><input id="ddtv_${n}" class="campo" inputmode="tel" placeholder="Telefone do cliente com DDD, ex.: 77 99999-9999">
       <button class="acao" style="background:#0b5394" onclick="ddEnviarTelefone(${n}, this)">Enviar telefone</button></div></div>`;
 }
+// 27/12 (Deyse): nos cortes, a equipe manda o WhatsApp do cliente e o escritório faz a cobrança. Vai para TelefoneCliente (coluna I = WZC_TXT); sem sinal, fica na mesma fila do telefone.
+const WZC_TXT = "WhatsApp para cobrança pelo escritório";
+const wzcTelTxt = t => { const m = String(t).match(/^\((\d\d)\) (\d+)-(\d{4})$/); return m ? m[0] : String(t); };
+function wzcDentro(ss, mat) {
+  const t = ddTelLocal()[ss], fila = ddTelFila().some(l => String(l[3]) === "'" + ss);
+  if (t) return `<div style="font-weight:bold;color:#15803d">${fila ? "⏳ Guardado no celular; vai sozinho quando tiver sinal" : "✅ WhatsApp do cliente enviado"}: ${sspEsc(wzcTelTxt(t))}</div><div style="font-size:14px">O escritório de São Desidério faz a cobrança. <a href="#" onclick="wzcTrocar(this);return false">Corrigir o número</a></div>`;
+  return `<button class="acao" style="background:#0f766e;margin:0" aria-expanded="false" onclick="wzcAbrir(this)">📱 Mandar o WhatsApp do cliente</button>
+    <div class="wzc_f" style="display:none;margin-top:8px"><div style="font-size:15px;line-height:1.4;margin-bottom:8px">Prezado colaborador, se você tem o WhatsApp atualizado do cliente, mande aqui. O próprio escritório de São Desidério faz a cobrança direto com ele, e você não precisa mais enviar.</div>
+      ${p2vContatoOk() ? `<button class="acao" style="background:#0b5394" onclick="wzcAgenda(this)">📇 Escolher na agenda do celular</button>` : ""}
+      <input class="campo wzc_n" type="tel" inputmode="tel" aria-label="WhatsApp do cliente com DDD" placeholder="WhatsApp com DDD, ex.: 77 99999-9999" style="font-size:18px">
+      <div class="wzc_e" role="alert" style="color:#b00020;font-weight:bold"></div>
+      <button class="acao" style="background:#15803d" onclick="wzcEnviar(this)">Enviar ao escritório</button></div>`;
+}
+const wzcBloco = (ss, mat) => !ss ? "" : `<div class="wzc" data-ss="${sspEsc(sspLimpo(ss))}" data-mat="${sspEsc(sspLimpo(mat || ""))}" style="background:#ecfdf5;border:1px solid #99d5c9;border-radius:8px;padding:8px;margin:8px 0">${wzcDentro(sspLimpo(ss), mat)}</div>`;
+function wzcAbrir(b) { const f = b.parentNode.querySelector(".wzc_f"), ab = f.style.display === "none"; f.style.display = ab ? "block" : "none"; b.setAttribute("aria-expanded", String(ab)); }
+function wzcTrocar(a) { const c = a.closest(".wzc"), m = ddTelLocal(); delete m[c.dataset.ss]; localStorage.setItem(DD_TEL, JSON.stringify(m)); c.innerHTML = wzcDentro(c.dataset.ss, c.dataset.mat); wzcAbrir(c.querySelector("button")); }
+async function wzcAgenda(b) { try { const r = await navigator.contacts.select(["name", "tel"], { multiple: false }), t = r && r[0] && (r[0].tel || [])[0]; if (t) b.closest(".wzc").querySelector(".wzc_n").value = t; } catch (e) {} }
+async function wzcEnviar(b) {
+  const c = b.closest(".wzc"), er = c.querySelector(".wzc_e"); let d = c.querySelector(".wzc_n").value.replace(/\D/g, "").replace(/^0+/, "");
+  if (d.length > 11 && d.startsWith("55")) d = d.slice(2);
+  if (d.length === 10 && /[6-9]/.test(d[2])) d = d.slice(0, 2) + "9" + d.slice(2);
+  if (!/^[1-9]\d9\d{8}$/.test(d)) { er.textContent = "Confira o número: precisa do DDD e dos 9 números do celular."; return; }
+  if (b.disabled) return; er.textContent = ""; sspTravar(b, "Enviando...");
+  const fmt = "(" + d.slice(0, 2) + ") " + d.slice(2, 7) + "-" + d.slice(7), ss = c.dataset.ss, mat = c.dataset.mat;
+  try { const f = ddTelFila(); f.push([new Date().toISOString(), window.credenciais.usuario, mat ? "'" + mat : "", "'" + ss, fmt, "", "pendente", "", WZC_TXT]); localStorage.setItem(DD_TEL_FILA, JSON.stringify(f));
+    const m = ddTelLocal(); m[ss] = fmt; localStorage.setItem(DD_TEL, JSON.stringify(m)); }
+  catch (e) { er.textContent = "Não consegui guardar no celular. Tente de novo."; sspDestravar(b); return; }
+  if (navigator.onLine !== false) await Promise.race([ddEnviarTelFila(), new Promise(r => setTimeout(r, 6000))]);
+  document.querySelectorAll('.wzc[data-ss="' + ss + '"]').forEach(x => { x.innerHTML = wzcDentro(ss, mat); });
+}
+setInterval(() => { if (window.credenciais && navigator.onLine !== false && ddTelFila().length) ddEnviarTelFila().then(() => document.querySelectorAll(".wzc").forEach(x => { if (ddTelLocal()[x.dataset.ss] && /Guardado/.test(x.textContent)) x.innerHTML = wzcDentro(x.dataset.ss, x.dataset.mat); })); }, 60000);
 async function ddEnviarTelFila() {
   if (window.__ddTelEnviando || !window.credenciais) return;
   const f = ddTelFila(); if (!f.length) return;
@@ -6447,7 +6478,7 @@ function ddBlocoExec(n, ss, tipo, feito) {
       <button class="acao" style="background:#475569" onclick="document.getElementById('ddp_${n}').style.display='block'">❌ Corte não executado</button>
       <div id="ddp_${n}" style="display:none;margin:6px 0">
         <div class="card" style="margin:6px 0"><b>Débito pago</b><div class="nota">Anexe o comprovante de pagamento (obrigatório). Agendamento não vale.</div>
-          ${cpgCampo("ddc_" + n)}
+          ${cpgCampo("ddcp_" + n)}
           <button class="acao" style="background:#15803d" onclick="ddExecutar(${n}, 'pago', this)">Enviar débito pago com o comprovante</button></div>
         <div class="card" style="margin:6px 0"><b>Outro motivo</b>
           <textarea id="ddm_${n}" class="campo" rows="2" placeholder="Escreva o motivo (ex.: imóvel não localizado)"></textarea>
@@ -6479,7 +6510,7 @@ async function ddExecutar(n, res, btn) {
   if (!ddLocConferida(n)) return;
   let obs;
   if (res === "cortado") { if (!/^\d+$/.test(v)) { alert("Digite a leitura do hidrômetro do cliente (só números)."); return; } obs = "CORTE EXECUTADO – leitura " + v; }
-  else if (res === "pago") { if (!cpgTem("ddc_" + n)) { cpgFalta("ddc_" + n); return; } obs = "CORTE NÃO EXECUTADO – débito pago"; }
+  else if (res === "pago") { if (!cpgTem("ddcp_" + n)) { cpgFalta("ddcp_" + n); return; } obs = "CORTE NÃO EXECUTADO – débito pago"; }
   else if (res === "outro") {
     const mot = String((document.getElementById("ddm_" + n) || {}).value || "").trim();
     if (!mot) { alert("Escreva o motivo de não ter executado."); return; }
@@ -6493,7 +6524,7 @@ async function ddExecutar(n, res, btn) {
   sspTravar(btn, "Enviando...");
   const linha = [new Date().toISOString(), window.credenciais.usuario, "'" + ss, tipo, d.itens[n][5] || d.loc || "", obs + (mat ? " – matrícula " + mat : "") + " – pelo painel", "pendente", "", ""];
   if (res === "pago") { // 27/12 (Deyse): o comprovante vai na coluna J (fotos); sem sinal, fica guardado no celular e sobe antes da linha
-    try { await cpgGuardar(ss, document.getElementById("ddc_" + n).files[0]); linha.push(CPG_PEND + ss); }
+    try { await cpgGuardar(ss, document.getElementById("ddcp_" + n).files[0]); linha.push(CPG_PEND + ss); }
     catch (e) { alert("Não consegui ler o comprovante. Escolha o arquivo de novo."); sspDestravar(btn); return; } }
   // 02/12: guarda primeiro no celular; se não tiver sinal, sobe sozinho depois
   try { const m = ddExecLocal(); m[ss] = "⏳ " + obs; localStorage.setItem(DD_EXEC, JSON.stringify(m)); const f = ddExecFila(); f.push(linha); localStorage.setItem(DD_EXEC_FILA, JSON.stringify(f)); }
@@ -6967,7 +6998,7 @@ async function igCarregar() {
         <span style="font-size:15px">${sspEsc(x.end)} · ${sspEsc(x.bairro)}</span><br>
         <span style="font-size:14px">Hidrômetro no SCI: <b>${sspEsc(x.hd || "—")}</b> · Aberta em ${sspEsc(x.ab)}${x.dias !== null ? ` · <b style="color:${atras ? "#b00020" : "#15803d"}">${x.dias} dia(s)</b>` : ""}</span>
         ${x.obs.replace(/^Setor [^·]+·?\s*/, "") ? `<div class="nota" style="font-size:14px">${sspEsc(x.obs.replace(/^Setor [^·]+·?\s*/, ""))}</div>` : ""}
-        ${igFicha(x)}
+        ${igFicha(x)}${corte ? wzcBloco(x.ss, x.mat) : ""}
         <button class="acao" style="background:#15803d" onclick="igAbrir('${x.ss}')">${corte ? "✂ Atender o corte" : igEhLigNova(x.tipo) ? "📍 Atender a ligação nova" : "🛠 Atender esta SS"}</button></div>`; }).join("")).join("");
 }
 // ficha igual à das SS de São Desidério: dados do cliente (BaseMatriculas), foto da fachada e Google Maps
@@ -6994,6 +7025,7 @@ function igAbrir(ss) {
     <div style="font-size:16px">Matrícula ${sspEsc(x.mat)} · ${sspEsc(x.end)}</div>
     <div class="nota">Hidrômetro no SCI: ${sspEsc(x.hd || "—")}</div>
     ${igFicha(x)}
+    ${corte ? wzcBloco(x.ss, x.mat) : ""}
     ${lig ? `<div class="card" style="border-left:6px solid #0b5394">Ligação nova: mande a localização e a foto da fachada. O Thiago coloca o número da matrícula depois.</div>` : ""}
     <div class="card" style="margin-top:10px"><b style="font-size:17px">1. Localização (obrigatória)</b>
       <button class="acao" style="background:#0b5394" onclick="igGps(this)">📍 Estou no imóvel – usar o GPS</button>
@@ -7013,7 +7045,8 @@ function igAbrir(ss) {
       <label style="display:block;font-size:17px;margin:6px 0"><input type="radio" name="ig_res" value="exec" onchange="igRes(this.value)" style="transform:scale(1.4);margin-right:8px"> Sim, cortei</label>
       <label style="display:block;font-size:17px;margin:6px 0"><input type="radio" name="ig_res" value="nao" onchange="igRes(this.value)" style="transform:scale(1.4);margin-right:8px"> Não foi executado</label>
       <input id="ig_leit" class="campo" inputmode="numeric" placeholder="Leitura do hidrômetro no corte (obrigatória)" style="display:none;border:2px solid #0b5394">
-      <textarea id="ig_motivo" class="campo" rows="3" placeholder="Por que não foi executado? (obrigatório)" style="display:none;border:2px solid #b00020"></textarea></div>`
+      <textarea id="ig_motivo" class="campo" rows="3" placeholder="Por que não foi executado? (obrigatório)" style="display:none;border:2px solid #b00020"></textarea>
+      <div id="ig_cpgb" style="display:none"><div class="nota">Se o motivo for débito pago, o comprovante é obrigatório.</div>${cpgCampo("ig_cpg")}</div></div>`
       : `<div class="card"><b style="font-size:17px">4. Observação</b>
       <input id="ig_leit" class="campo" inputmode="numeric" placeholder="Leitura do hidrômetro (opcional)">
       <textarea id="ig_obs" class="campo" rows="2" placeholder="O que foi feito (opcional)"></textarea></div>`}
@@ -7022,7 +7055,8 @@ function igAbrir(ss) {
 }
 function igRes(v) { window.igForm.res = v;
   document.getElementById("ig_leit").style.display = v === "exec" ? "block" : "none";
-  document.getElementById("ig_motivo").style.display = v === "nao" ? "block" : "none"; }
+  document.getElementById("ig_motivo").style.display = v === "nao" ? "block" : "none";
+  const cb = document.getElementById("ig_cpgb"); if (cb) cb.style.display = v === "nao" ? "block" : "none"; }
 function igLocTexto() { const d = document.getElementById("ig_loc"), f = window.igForm; if (!d) return;
   d.innerHTML = f.pos ? `✔ Localização: <b>${f.pos.lat.toFixed(6)}, ${f.pos.lon.toFixed(6)}</b>` : f.link ? "✔ Link do Google reconhecido." : "Nenhuma localização ainda."; }
 function igGps(btn) {
@@ -7052,6 +7086,7 @@ async function igEnviar(btn) {
   if (corte && !f.res) { alert("Marque se o corte foi feito ou não."); return; }
   if (corte && f.res === "exec" && !leit) { alert("Informe a leitura do hidrômetro no corte."); document.getElementById("ig_leit").focus(); return; }
   if (corte && f.res === "nao" && !motivo) { alert("Escreva o motivo de não ter executado."); document.getElementById("ig_motivo").focus(); return; }
+  if (corte && f.res === "nao" && cpgFalaPago(motivo) && !cpgTem("ig_cpg")) { cpgFalta("ig_cpg"); return; }
   btn.disabled = true; btn.style.background = "#999";
   const cred = { usuario: window.credenciais.usuario, senha: window.credenciais.senha };
   try {
@@ -7063,8 +7098,9 @@ async function igEnviar(btn) {
     btn.textContent = "Enviando…";
     const hdTxt = "HD em campo: " + hd + (x.hd && hd.replace(/\W/g, "") !== String(x.hd).toUpperCase().replace(/\W/g, "") ? " (no SCI: " + x.hd + ")" : "");
     if (corte && f.res === "nao") {
+      const urlCpg = cpgTem("ig_cpg") ? await cpgSubir(x.ss, await cpgArquivo(document.getElementById("ig_cpg").files[0])) : "";
       const r = await chamarApi({ acao: "gravarVarias", ...cred, aba: "EncerrarSS", linhas: [[agora, cred.usuario, "'" + x.ss, x.tipo, x.loc,
-        "[NÃO EXECUTADO] " + motivo + " | " + hdTxt + " | Local: " + ll + " | Fachada: " + rf.url, "pendente", "", ""]] });
+        "[NÃO EXECUTADO] " + motivo + " | " + hdTxt + " | Local: " + ll + " | Fachada: " + rf.url, "pendente", "", "", urlCpg]] });
       if (!r || r.erro) throw new Error((r && r.erro) || "erro");
     } else {
       const info = [corte ? "Leitura do corte: " + leit : leit ? "Leitura do HD: " + leit : "", hdTxt, obs].filter(Boolean).join(" / ").replace(/[|\n\r]+/g, " / ");
@@ -9006,7 +9042,7 @@ async function carregarSSLista(filtro) {
         ${x.cesta ? CESTA_HTML : ""}${alertaPrazoHTML(prazoSS(x.tipo, x.aberturaTxt, x.venc), true)}
         <span style="font-size:14px">${String(x.nome).replace(/\|?\s*SUBSTITUI A SS[^|]*/i, "")} · matrícula ${x.mat} · ${x.loc}${x.end || x.bairro ? "<br>📍 " + sspEsc([x.end, x.bairro].filter(Boolean).join(" – ")) : ""}${x.hid ? "<br>🔢 Hidrômetro: <b>" + sspEsc(x.hid) + "</b>" : ""}${x.obs ? "<br>📝 <b>Obs.:</b> " + sspEsc(x.obs) : ""}<br>Aberta em ${fmt(x.abertura)}</span>
         ${(window.MODO_GERENTE && !emPrevia()) ? `<br><button class="acao" onclick="marcarExecutada('${x.ss}', '${String(x.tipo).replace(/'/g, "")}', '${String(x.loc).replace(/'/g, "")}')">OK, executada</button>`
-          : naoExecFormHTML(x.ss) + (ehCorteOuRevisao(x.tipo, x.esp) ? religSSFormHTML(x.ss) : "")}
+          : (ehCorteSS(x.tipo) ? wzcBloco(x.ss, x.mat) : "") + naoExecFormHTML(x.ss) + (ehCorteOuRevisao(x.tipo, x.esp) ? religSSFormHTML(x.ss) : "")}
       </div>`).join("") : "<p>Nenhuma SS nesta lista.</p>") +
       (!(window.MODO_GERENTE && !emPrevia()) && lista.length ? `<div style="position:sticky;bottom:0;background:#f4f6f9;padding:8px 0;z-index:5"><button class="acao" style="margin:0" onclick="enviarSSLista()">📲 Pedir as marcadas no meu Digiteam</button></div>` : "");
   } catch (e) { box.textContent = "Não consegui carregar. Verifique a internet."; }
@@ -11341,7 +11377,7 @@ async function carregarSSPend(chave) {
       const debLoc = SSP_LOCAIS[it._chave || chave] || "";
       const debPdf = ehCorteSS(it.tipoCurto || it.tipo) && debLoc ? (window.sspDebPdfs || []).filter(q => sspMesmoLocal(q.loc, debLoc)).sort((a, b) => String(b.quando).localeCompare(String(a.quando)))[0] : null;
       const matDeb = sspLimpo(((it.campos || []).find(c => c[0] === "Matrícula") || [])[1]);
-      const ficha = sspFicha(it.campos) + (debPdf ? `<a href="${sspEsc(debPdf.url)}" target="_blank" style="display:block;text-align:center;text-decoration:none;background:#4a90d9;color:#fff;border-radius:8px;padding:10px;margin:6px 0;font-weight:bold">📄 Ver débitos${matDeb ? " da matrícula " + sspEsc(matDeb) : ""} (PDF de ${formatarQuando(debPdf.quando)})</a>` : "");
+      const ficha = sspFicha(it.campos) + (debPdf ? `<a href="${sspEsc(debPdf.url)}" target="_blank" style="display:block;text-align:center;text-decoration:none;background:#4a90d9;color:#fff;border-radius:8px;padding:10px;margin:6px 0;font-weight:bold">📄 Ver débitos${matDeb ? " da matrícula " + sspEsc(matDeb) : ""} (PDF de ${formatarQuando(debPdf.quando)})</a>` : "") + (it.ss && !it.executada && ehCorteSS(it.tipoCurto || it.tipo) ? wzcBloco(it.ss, matDeb) : "");
       const fotosHTML = it.fotos.length ? `<div style="font-size:14px;margin-top:4px">Fotos: ${it.fotos.map((u, k) => `<a href="${sspEsc(u)}" target="_blank">foto ${k + 1}</a>`).join(" · ")}</div>` : "";
       const exige = sspFotoExigida(it.tipo);
       const corteDigi = !SSP_CORTE_NO_CAMPO.includes(it._chave || chave) && ehCorteSS(it.tipoCurto || it.tipo); // corte em São Desidério: exclusivo pelo Digiteam
@@ -14104,7 +14140,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "27/12 19h43";
+const VERSAO_PAINEL = "27/12 21h20";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
