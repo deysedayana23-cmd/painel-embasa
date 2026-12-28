@@ -80,7 +80,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="atualizarAgora()" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 28/12 07h20</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 28/12 07h50</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -3498,12 +3498,14 @@ function ddRotulo(n) {
   });
 }
 async function ddContarMenu() {
-  const d = ddDoUsuario(); if (!d || !d.itens) return;
+  let d = ddDoUsuario(); if (!d || !d.itens) return;
   try {
     if (d.encerrar) {
-      ddRotulo(d.itens.filter(x => !ddExecLocal()[x[0]]).length);
+      const kq = "ddQtd_" + d.quem, falta = exe => d.itens.filter(x => !exe[x[0]] && !ddDigi(x[0])).length;
+      const guardado = localStorage.getItem(kq); if (guardado !== null) ddRotulo(guardado);
+      d = await ddAcertarItens(d);
       const { exe } = await ddDadosEncerrar(d);
-      ddRotulo(d.itens.filter(x => !exe[x[0]]).length);
+      const qt = falta(exe); ddRotulo(qt); try { localStorage.setItem(kq, String(qt)); } catch (e) {}
     } else {
       ddRotulo(d.itens.length);
       try { await lmBaixar(); } catch (e) {}
@@ -5738,28 +5740,40 @@ Object.assign(TELAS, { despachoDia: () => { setTimeout(ddCarregar, 0); const d =
   : `<h2>Localização das SS de hoje no seu Digiteam</h2>
   ${d ? `<div class="nota">Despacho de ${sspEsc(d.data)} – ${sspEsc(d.turno)} · ${d.itens.length} SS, na ordem do Digiteam.</div>` : ""}
   <div id="dd_box">Carregando…</div>`; } });
-async function ddCarregar() {
-  const box = document.getElementById("dd_box"); if (!box) return;
-  await ddBaixarJson();
-  let d = ddDoUsuario(); if (!d) { box.innerHTML = "<p>Nenhuma SS do dia lançada para você no momento.</p>"; return; }
-  ddEnviarFila(); ddEnviarExecFila(); ddEnviarTelFila();
-  // 16/12 (Deyse): a lista acompanha a SSAbertas (atualizada a cada importação do SCI pela rotina):
-  // SS que saiu do SCI some, SS nova da área do funcionário entra, e a observação da SS vem junto.
+// 28/12 (Deyse): SS que já está no Digiteam ("Programada" no SCI) continua no painel, com a tarja, para ser feita e encerrada por lá.
+const ehNoDigiteam = sit => /programad/i.test(String(sit || ""));
+const DIGI_TARJA = `<div class="digiTarja" style="background:#5b21b6;color:#fff;border-radius:8px;padding:10px;margin:6px 0;font-size:16px;font-weight:bold">📲 JÁ ESTÁ NO DIGITEAM<div style="font-weight:normal;font-size:14px;margin-top:2px">Faça e encerre pelo Digiteam. Não precisa informar aqui.</div></div>`;
+// 16/12 (Deyse): a lista acompanha a SSAbertas (atualizada a cada importação do SCI): SS que saiu some, SS nova da área entra, e a observação vem junto.
+// 28/12: a mesma conta vale para o número do botão; sem internet, vale a última lista certa guardada no celular.
+async function ddAcertarItens(d) {
+  const chave = "ddItens_" + d.quem;
   try {
     const r = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "SSAbertas" });
     const linhas = ((r && r.dados) || []).slice(1).filter(l => String(l[0] || "").trim());
     if (linhas.length > 50) {
-      const m = {}, abertas = {};
-      linhas.forEach(l => { const s = String(l[0]).replace(/^'/, "").trim(); m[s] = String(l[12] || ""); if (!/Saiu do SCI|Encerrada/i.test(String(l[5] || ""))) abertas[s] = l; });
-      window.ddObsSSA = m;
+      const m = {}, abertas = {}, digi = {};
+      linhas.forEach(l => { const s = String(l[0]).replace(/^'/, "").trim(), sit = String(l[5] || ""); m[s] = String(l[12] || ""); delete abertas[s]; delete digi[s]; if (!/^saiu|encerrad|cancelad|conclu|escrit/i.test(sit)) { abertas[s] = l; if (ehNoDigiteam(sit)) digi[s] = 1; } });
+      window.ddObsSSA = m; window.ddNoDigi = digi;
       const area = ddAreaDoUsuario(d.quem);
       if (area) {
         const novos = Object.keys(abertas).filter(s => area(abertas[s]) && !d.itens.some(x => String(x[0]) === s)).map(s => { const l = abertas[s];
           return [s, ddTipoPadrao(String(l[1] || "") + (l[15] ? " · " + l[15] : "")), String(l[7] || "").replace(/^'/, ""), String(l[9] || ""), "", String(l[2] || ""), String(l[12] || "")]; });
         d = Object.assign({}, d, { itens: d.itens.map(x => { const t = ddTipoPadrao(x[1]); return t === x[1] ? x : [x[0], t, ...x.slice(2)]; }).filter(x => abertas[String(x[0])] || !/^\d{9,}$/.test(String(x[0]))).concat(novos) });
+        try { localStorage.setItem(chave, JSON.stringify({ itens: d.itens, digi: Object.keys(digi).filter(s => d.itens.some(x => String(x[0]) === s)) })); } catch (e) {}
       }
+      return d;
     }
   } catch (e) {}
+  try { const g = JSON.parse(localStorage.getItem(chave) || "null"); if (g && g.itens) { window.ddNoDigi = {}; g.digi.forEach(s => { window.ddNoDigi[s] = 1; }); return Object.assign({}, d, { itens: g.itens }); } } catch (e) {}
+  return d;
+}
+const ddDigi = ss => !!(window.ddNoDigi || {})[String(ss)];
+async function ddCarregar() {
+  const box = document.getElementById("dd_box"); if (!box) return;
+  await ddBaixarJson();
+  let d = ddDoUsuario(); if (!d) { box.innerHTML = "<p>Nenhuma SS do dia lançada para você no momento.</p>"; return; }
+  ddEnviarFila(); ddEnviarExecFila(); ddEnviarTelFila();
+  d = await ddAcertarItens(d);
   let base = {};
   try { await lmBaixar(); } catch (e) {}
   try { base = await carregarBaseLocalizacao(); } catch (e) {}
@@ -5777,8 +5791,9 @@ async function ddCarregar() {
     else { deb = Object.assign({}, salvo.deb || {}, deb); cli = Object.assign({}, salvo.cli || {}, cli); }
   } catch (e) {}
   Object.assign(exe, ddExecLocal());
-  const feitas = enc ? d.itens.filter(x => exe[x[0]]).length : d.itens.filter(x => { const k = x[2] ? lmNorm(x[2]) : lmNorm(x[0]); const l = lm[k]; return (l && l[1] && l[4]) || ((window.baseFoto || {})[x[2]] && base[x[2]]); }).length;
-  box.innerHTML = `<div class="card" style="margin-bottom:8px;border-left:6px solid ${feitas === d.itens.length ? "#15803d" : "#0b5394"};font-size:17px"><b>${feitas} de ${d.itens.length}</b> ${enc ? "informadas (executada ou não)" : "concluídas (localização + foto da fachada)"}${feitas === d.itens.length ? " – tudo certo! ✅" : ""}</div>` + ddFiltrosHtml(d, exe, enc) + d.itens.map((x, n) => {
+  const nDigi = enc ? d.itens.filter(x => ddDigi(x[0])).length : 0, aFazer = d.itens.length - nDigi;
+  const feitas = enc ? d.itens.filter(x => exe[x[0]] && !ddDigi(x[0])).length : d.itens.filter(x => { const k = x[2] ? lmNorm(x[2]) : lmNorm(x[0]); const l = lm[k]; return (l && l[1] && l[4]) || ((window.baseFoto || {})[x[2]] && base[x[2]]); }).length;
+  box.innerHTML = `<div class="card" style="margin-bottom:8px;border-left:6px solid ${feitas === aFazer ? "#15803d" : "#0b5394"};font-size:17px"><b>${feitas} de ${aFazer}</b> ${enc ? "informadas (executada ou não)" : "concluídas (localização + foto da fachada)"}${feitas === aFazer ? " – tudo certo! ✅" : ""}${nDigi ? `<div style="color:#5b21b6;font-weight:bold;margin-top:4px">📲 Mais ${nDigi} já no Digiteam: fazer por lá</div>` : ""}</div>` + ddFiltrosHtml(d, exe, enc) + d.itens.map((x, n) => {
     if (!ddPassaFiltro(x, exe)) return "";
     const [ss, tipo, mat, bairro, mapa] = x, k = mat ? lmNorm(mat) : lmNorm(ss);
     const l = lm[k], g = base[mat] || base[k], fotoBase = (window.baseFoto || {})[mat] || (window.baseFoto || {})[k];
@@ -5800,11 +5815,12 @@ async function ddCarregar() {
           ${ehCad ? `<input id="ddh_${n}" class="campo" placeholder="Número do hidrômetro (obrigatório)" style="text-transform:uppercase">` : ""}
           <div style="font-size:14px">${fotoObrig ? "<b>Foto da fachada (obrigatória):</b>" : enc ? "<b>Foto da fachada do imóvel (se puder):</b>" : "Foto do local (opcional):"} <input type="file" id="ddf_${n}" accept="image/*" capture="environment"></div>
           <button class="acao" style="background:#0b5394" onclick="ddEnviarLink(${n}, this)">${txt}</button>`;
-    return `<div class="card" style="margin-bottom:8px;border-left:6px solid ${confirmado ? "#15803d" : linkMapa ? "#0b5394" : "#b45309"}">
+    const digi = enc && ddDigi(ss);
+    return `<div class="card"${digi ? ' data-digi="1"' : ""} style="margin-bottom:8px;border-left:6px solid ${confirmado ? "#15803d" : linkMapa ? "#0b5394" : "#b45309"}">
       <b style="font-size:18px">${n + 1}º · ${ehConta ? "Conta retida a entregar" : "SS " + sspEsc(ss)}</b>
       <div style="font-weight:600;color:#0b5394">${sspEsc(tipo)}</div>
       <div style="font-size:15px">Matrícula <b>${sspEsc(mat)}</b> · ${sspEsc(bairro)}</div>
-      ${ddBlocoObs(x, tipo)}
+      ${digi ? DIGI_TARJA : ""}${ddBlocoObs(x, tipo)}
       ${ddBlocoCliente(mat ? deb[lmNorm(mat)] || deb[mat] : deb[lmNorm(ss)], cli[sspLimpo(String(mat || ""))])}
       ${ehCorteSS(tipo) ? wzcBloco(ss, mat) : ddBlocoTelefone(n, ss)}
       ${mat ? ddBlocoDebito(deb[lmNorm(mat)] || deb[mat], tipo, enc, ss) : ""}
@@ -5824,7 +5840,7 @@ async function ddCarregar() {
         : `<div style="background:#fff7ed;border-radius:8px;padding:8px;margin-top:6px"><b>Não temos a localização desta matrícula. Mande aqui o link do Google Maps do imóvel${enc ? " (precisa antes de informar o resultado)" : ""}.</b>
           ${campoLink("Enviar localização")}</div>`}
       ${blocoLeitura}
-      ${enc ? ddBlocoExec(n, ss, tipo, exe[ss]) : ""}
+      ${enc && !digi ? ddBlocoExec(n, ss, tipo, exe[ss]) : ""}
     </div>`; }).join("");
   try { ddCompactar(box, enc); } catch (e) {}
 }
@@ -6452,6 +6468,7 @@ function ddCompactar(box, enc) {
       </span>
       <span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px">
         <span style="background:${chip.bg};color:${chip.cor};font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px">${sspEsc(chip.txt)}</span>
+        ${card.dataset.digi ? '<span style="background:#5b21b6;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px">📲 NO DIGITEAM</span>' : ""}
         ${total ? '<span style="font-size:14px;font-weight:700;color:#b91c1c">' + sspEsc(total) + '</span>' : ""}
       </span>
       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="m6 9 6 6 6-6"></path></svg>
@@ -9001,8 +9018,8 @@ async function carregarSSLista(filtro) {
     const executadas = new Set((ex.dados || []).slice(1).filter(l => String(l[5]).toLowerCase() === "executada").map(l => String(l[1]).replace(/^'/, "")));
     let lista = res.dados.slice(1).map(l => ({ ss: String(l[0]).replace(/^'/, ""), tipo: l[1], loc: l[2], abertura: dataSS(l[3]), aberturaTxt: String(l[3] || ""), vencimento: dataSS(l[4]), situacao: l[5] || "", nome: l[6] || "", mat: l[7] || "", end: l[8] || "", bairro: String(l[9] || "").replace(/^\d+\s*-\s*/, "").trim(), obs: ehCorteSS(l[1]) ? "" : String(l[12] || "").trim(),
         grupo: String(l[13] || "").trim(), venc: String(l[4] || ""), esp: String(l[15] || "").trim(), hid: String(l[10] || "").trim(), cesta: String(l[20] || "").trim() === "sim" }))
-      // "Programada" = já está no Digiteam de alguém: não aparece
-      .filter(x => x.ss && !/encerrad|cancelad|conclu|saiu|escrit|programad/i.test(x.situacao) && !executadas.has(x.ss) && !canceladasV.has(x.ss) && !jaPedidas.has(x.ss))
+      // 28/12 (Deyse): "Programada" = já está no Digiteam: aparece com a tarja
+      .filter(x => x.ss && !/encerrad|cancelad|conclu|saiu|escrit/i.test(x.situacao) && !executadas.has(x.ss) && !canceladasV.has(x.ss) && !jaPedidas.has(x.ss))
       // cada funcionário vê só as SS do Excel da equipe dele (ou da localidade, nas SS antigas); a gerência vê todas
       .filter(x => ssDoMeuGrupo(x.grupo, x.loc) && !ehSubstituicaoHD(x.tipo, x.esp) && !religPedidas.has(x.ss)); // substituição de HD tem botão próprio
     if (filtro === "24") lista = lista.filter(x => x.vencimento && x.vencimento >= agora && x.vencimento <= new Date(agora.getTime() + 24 * 3600e3));
@@ -9052,13 +9069,13 @@ async function carregarSSLista(filtro) {
     const avisoCorte = tipoSel && /CORTE/.test(tipoSel) ? AVISO_CORTE : "";
     const marcarTodas = tipoSel ? `<label style="display:block;margin:6px 0;font-weight:600"><input type="checkbox" checked onchange="document.querySelectorAll('.sl_sel').forEach(c => c.checked = this.checked)"> Marcar todas as ${lista.length} de ${tipoSel}${bairroSel ? " – " + sspEsc(bairroSel) : ""}</label>` : "";
     box.innerHTML = meusHTML + barraP + barraL + barraT + barraB + avisoCorte + marcarTodas + (lista.length ? lista.map(x => `<div class="card" style="margin-bottom:6px">
-        <label><input type="checkbox" class="sl_sel" ${tipoSel ? "checked" : ""} value="${x.ss}" data-tipo="${String(x.tipo).replace(/"/g, "")}" data-loc="${x.loc}" data-nome="${String(x.nome).replace(/"/g, "")}" data-mat="${x.mat}"> <b>SS ${x.ss}</b> · ${x.tipo}</label><br>
+        <label>${ehNoDigiteam(x.situacao) ? "" : `<input type="checkbox" class="sl_sel" ${tipoSel ? "checked" : ""} value="${x.ss}" data-tipo="${String(x.tipo).replace(/"/g, "")}" data-loc="${x.loc}" data-nome="${String(x.nome).replace(/"/g, "")}" data-mat="${x.mat}">`} <b>SS ${x.ss}</b> · ${x.tipo}</label><br>${ehNoDigiteam(x.situacao) ? DIGI_TARJA : ""}
         ${/SUBSTITUI A SS/i.test(x.nome) ? `<div style="background:#4a90d9;color:#fff;border-radius:6px;padding:6px 8px;margin:4px 0;font-weight:bold">⚠ ${String(x.nome).match(/SUBSTITUI A SS[^|]*/i)[0]} – o prazo da antiga foi perdido. Esta nova NÃO PODE perder o prazo.</div>` : ""}
         ${x.esp ? `<div style="font-size:14px;color:#0b5394;font-weight:600">${sspEsc(x.esp)}</div>` : ""}
         ${x.cesta ? CESTA_HTML : ""}${alertaPrazoHTML(prazoSS(x.tipo, x.aberturaTxt, x.venc), true)}
         <span style="font-size:14px">${String(x.nome).replace(/\|?\s*SUBSTITUI A SS[^|]*/i, "")} · matrícula ${x.mat} · ${x.loc}${x.end || x.bairro ? "<br>📍 " + sspEsc([x.end, x.bairro].filter(Boolean).join(" – ")) : ""}${x.hid ? "<br>🔢 Hidrômetro: <b>" + sspEsc(x.hid) + "</b>" : ""}${x.obs ? "<br>📝 <b>Obs.:</b> " + sspEsc(x.obs) : ""}<br>Aberta em ${fmt(x.abertura)}</span>
         ${(window.MODO_GERENTE && !emPrevia()) ? `<br><button class="acao" onclick="marcarExecutada('${x.ss}', '${String(x.tipo).replace(/'/g, "")}', '${String(x.loc).replace(/'/g, "")}')">OK, executada</button>`
-          : (ehCorteSS(x.tipo) ? wzcBloco(x.ss, x.mat) : "") + naoExecFormHTML(x.ss) + (ehCorteOuRevisao(x.tipo, x.esp) ? religSSFormHTML(x.ss) : "")}
+          : ehNoDigiteam(x.situacao) ? (ehCorteSS(x.tipo) ? wzcBloco(x.ss, x.mat) : "") : (ehCorteSS(x.tipo) ? wzcBloco(x.ss, x.mat) : "") + naoExecFormHTML(x.ss) + (ehCorteOuRevisao(x.tipo, x.esp) ? religSSFormHTML(x.ss) : "")}
       </div>`).join("") : "<p>Nenhuma SS nesta lista.</p>") +
       (!(window.MODO_GERENTE && !emPrevia()) && lista.length ? `<div style="position:sticky;bottom:0;background:#f4f6f9;padding:8px 0;z-index:5"><button class="acao" style="margin:0" onclick="enviarSSLista()">📲 Pedir as marcadas no meu Digiteam</button></div>` : "");
   } catch (e) { box.textContent = "Não consegui carregar. Verifique a internet."; }
@@ -10848,9 +10865,9 @@ const ehLigNovaSS = it => /LIGACAO DE AGUA|LIGACAO NOVA|LIG NOVA/i.test(String(i
 // 14/11: ligação nova com a coluna Estado preenchida (qualquer estado) vai para o botão do Thiago
 const ligNovaPronta = it => ehLigNovaSS(it) && !!it.ss && !it.digitada && (!!it.executada || !!String(it.estadoSCI || "").trim());
 const ehThiagoOuDeyse = () => ["thiago", "tiago", "deyse"].some(n => identidadeAtual().includes(n));
-// 10/11: SS programada no Digiteam não aparece para o campo (só para os digitadores)
+// 28/12 (Deyse): SS programada no Digiteam aparece para o campo, com a tarja e sem os botões de executar
 function sspMontar(d, chave) { const dig = chave === "todas" || sspPapel(chave).digitador;
-  return sspMontarBase(d, chave).filter(it => !(d.excl && it.ss && d.excl.has(sspLimpo(it.ss))) && (dig || !/programad/i.test(it.sitSCI || ""))
+  return sspMontarBase(d, chave).filter(it => !(d.excl && it.ss && d.excl.has(sspLimpo(it.ss))) 
     && !(dig && !ehThiagoOuDeyse() && ligNovaPronta(it))); }
 async function carregarLigNovaThiago() {
   const box = document.getElementById("lnt_lista"); if (!box) return;
@@ -11398,8 +11415,8 @@ async function carregarSSPend(chave) {
       const exige = sspFotoExigida(it.tipo);
       const corteDigi = !SSP_CORTE_NO_CAMPO.includes(it._chave || chave) && ehCorteSS(it.tipoCurto || it.tipo); // corte em São Desidério: exclusivo pelo Digiteam
       if (corteDigi && !it.executada) etapas.push(chip("✂ Corte: executar e encerrar só pelo Digiteam", "#0b5394"));
-      if (/programad/i.test(it.sitSCI || "")) etapas.push(chip("📲 Programada no Digiteam", "#4a90d9"));
-      const podeCampo = (p.campo || (window.MODO_GERENTE && !emPrevia())) && !corteDigi && it.tipoPedido !== "digiteam" && !it.executada && !it.escritorioEncerrar && !(it.subst && !it.subst.liberado); // substituição só nos dias liberados
+      if (/programad/i.test(it.sitSCI || "")) etapas.push(chip("📲 JÁ ESTÁ NO DIGITEAM – faça e encerre por lá", "#5b21b6"));
+      const podeCampo = (p.campo || (window.MODO_GERENTE && !emPrevia())) && !corteDigi && !ehNoDigiteam(it.sitSCI) && it.tipoPedido !== "digiteam" && !it.executada && !it.escritorioEncerrar && !(it.subst && !it.subst.liberado); // substituição só nos dias liberados
       const minha = it.assumida && normalizarNome(it.assumida.quem) === eu;
       // Tela das SS encerradas no SCI: um botão só, sem foto nem informações (a SS já foi encerrada no sistema)
       const acoesCampo = podeCampo && window.sspDemandasVenc && it.vencidaCampo
@@ -14156,7 +14173,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "28/12 07h20";
+const VERSAO_PAINEL = "28/12 07h50";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
