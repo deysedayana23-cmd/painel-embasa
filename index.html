@@ -80,7 +80,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="atualizarAgora()" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 28/12 12h36</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 28/12 12h42</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -6626,6 +6626,7 @@ async function revCarregar() {
         ${ok ? `<div style="background:#dcfce7;color:#15803d;border-radius:8px;padding:8px;margin-top:6px;font-weight:bold">✅ ${sspEsc(ok)}</div>`
         : `<div style="background:#f1f5f9;border-radius:8px;padding:8px;margin-top:6px"><label><b>Leitura do hidrômetro</b><input id="revl_${s}" class="campo" inputmode="numeric" placeholder="Só os números"></label>
           <label><b>📷 Foto do hidrômetro (obrigatória)</b><input id="revf_${s}" class="campo" type="file" accept="image/*" capture="environment"></label>
+          <label><b>🏠 Foto da fachada ${fach ? "(só se quiser trocar a que já temos)" : "(se puder)"}</b><input id="revc_${s}" class="campo" type="file" accept="image/*" capture="environment"></label>
           <label>Observação, se precisar (hidrômetro diferente, vazamento…)<input id="revo_${s}" class="campo"></label>
           <button class="acao" style="background:#15803d" onclick="revEnviar('${s}', true, this)">✅ Enviar leitura e foto</button>
           <button class="acao" style="background:#b45309" onclick="revEnviar('${s}', false, this)">❌ Não consegui ler</button></div>`}
@@ -6634,7 +6635,7 @@ async function revCarregar() {
 async function revEnviar(s, leu, btn) {
   const l = (window.revLinhas || {})[s]; if (!l || (btn && btn.disabled)) return;
   if (emPrevia()) { alert("Visualização da gerente: nada é gravado por aqui."); return; }
-  const v = i => String((document.getElementById(i + "_" + s) || {}).value || "").trim(), leit = v("revl"), obs = v("revo"), arq = ((document.getElementById("revf_" + s) || {}).files || [])[0], mat = String(l[7] || "").replace(/^'/, "").trim();
+  const v = i => String((document.getElementById(i + "_" + s) || {}).value || "").trim(), leit = v("revl"), obs = v("revo"), arq = ((document.getElementById("revf_" + s) || {}).files || [])[0], fac = ((document.getElementById("revc_" + s) || {}).files || [])[0], mat = String(l[7] || "").replace(/^'/, "").trim();
   if (leu && !/^\d+$/.test(leit)) { alert("Digite a leitura do hidrômetro, só números."); return; }
   if (leu && !arq) { alert("Tire a foto do hidrômetro, mostrando o número e a leitura."); return; }
   if (!leu && !obs) { alert("Escreva na observação o motivo (ex.: imóvel fechado, hidrômetro não localizado)."); return; }
@@ -6642,13 +6643,16 @@ async function revEnviar(s, leu, btn) {
   if (!confirm("Matrícula " + mat + "\n" + txt + "\n\nConfirmar?")) return;
   sspTravar(btn, "Enviando...");
   try {
-    let url = "";
-    if (arq) {
-      const pos = await Promise.race([obterPosicao().catch(() => null), new Promise(r => setTimeout(() => r(null), 8000))]);
-      const r = await chamarApi({ acao: "salvarFoto", usuario: window.credenciais.usuario, senha: window.credenciais.senha, base64: await carimbarFoto(arq, pos), tipo: "image/jpeg", nome: "revisao_leitura_" + mat + "_SS" + s + ".jpg" });
-      if (!r || r.erro || !r.url) throw new Error((r && r.erro) || "a foto não foi enviada"); url = r.url; }
-    const g = await chamarApi({ acao: "gravarVarias", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "EncerrarSS", linhas: [[new Date().toISOString(), window.credenciais.usuario, "'" + s, String(l[1] || ""), String(l[2] || ""), txt + " – matrícula " + mat + " – pelo painel", "pendente", "", "", url]] });
+    let url = "", urlFac = "";
+    const pos = arq || fac ? await Promise.race([obterPosicao().catch(() => null), new Promise(r => setTimeout(() => r(null), 8000))]) : null;
+    const subir = async (a, nome) => { const r = await chamarApi({ acao: "salvarFoto", usuario: window.credenciais.usuario, senha: window.credenciais.senha, base64: await carimbarFoto(a, pos), tipo: "image/jpeg", nome: nome + "_" + mat + "_SS" + s + ".jpg" });
+      if (!r || r.erro || !r.url) throw new Error((r && r.erro) || "a foto não foi enviada"); return r.url; };
+    if (arq) url = await subir(arq, "revisao_leitura");
+    if (fac) urlFac = await subir(fac, "revisao_fachada");
+    const g = await chamarApi({ acao: "gravarVarias", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "EncerrarSS", linhas: [[new Date().toISOString(), window.credenciais.usuario, "'" + s, String(l[1] || ""), String(l[2] || ""), txt + " – matrícula " + mat + " – pelo painel", "pendente", "", "", [url, urlFac].filter(Boolean).join(" ")]] });
     if (g && g.erro) throw new Error(g.erro);
+    // Fachada tirada no local, com GPS: vira a localização confirmada da matrícula. Sem GPS, fica só no retorno da SS.
+    if (urlFac && pos) await chamarApi({ acao: "gravarVarias", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "LocalizacaoMatricula", linhas: [["'" + mat, pos.lat.toFixed(6) + "," + pos.lon.toFixed(6), new Date().toISOString(), window.credenciais.usuario, "revisão de leitura – SS " + s, String(l[2] || "São Desidério"), urlFac]] }).catch(() => {});
     try { const m = revLocal(); m[s] = txt; localStorage.setItem(REV_FEITAS, JSON.stringify(m)); } catch (e) {}
   } catch (e) { alert("Não consegui enviar: " + e.message + ". Tente de novo quando tiver sinal."); sspDestravar(btn); return; }
   revCarregar();
@@ -14252,7 +14256,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "28/12 12h36";
+const VERSAO_PAINEL = "28/12 12h42";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
