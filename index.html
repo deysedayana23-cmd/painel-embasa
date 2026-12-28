@@ -80,7 +80,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="atualizarAgora()" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 27/12 21h20</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 28/12 07h20</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -6020,15 +6020,31 @@ function wzcDentro(ss, mat) {
   if (t) return `<div style="font-weight:bold;color:#15803d">${fila ? "⏳ Guardado no celular; vai sozinho quando tiver sinal" : "✅ WhatsApp do cliente enviado"}: ${sspEsc(wzcTelTxt(t))}</div><div style="font-size:14px">O escritório de São Desidério faz a cobrança. <a href="#" onclick="wzcTrocar(this);return false">Corrigir o número</a></div>`;
   return `<button class="acao" style="background:#0f766e;margin:0" aria-expanded="false" onclick="wzcAbrir(this)">📱 Mandar o WhatsApp do cliente</button>
     <div class="wzc_f" style="display:none;margin-top:8px"><div style="font-size:15px;line-height:1.4;margin-bottom:8px">Prezado colaborador, se você tem o WhatsApp atualizado do cliente, mande aqui. O próprio escritório de São Desidério faz a cobrança direto com ele, e você não precisa mais enviar.</div>
-      ${p2vContatoOk() ? `<button class="acao" style="background:#0b5394" onclick="wzcAgenda(this)">📇 Escolher na agenda do celular</button>` : ""}
-      <input class="campo wzc_n" type="tel" inputmode="tel" aria-label="WhatsApp do cliente com DDD" placeholder="WhatsApp com DDD, ex.: 77 99999-9999" style="font-size:18px">
+      <button class="acao" style="background:#0b5394" onclick="wzcAgenda(this)">📇 Escolher na minha lista de contatos</button>
+      <div class="wzc_c" role="status" style="font-size:15px;line-height:1.4"></div>
+      <div style="font-weight:bold;margin:8px 0 2px">Ou digite o número:</div>
+      <input class="campo wzc_n" type="tel" inputmode="tel" name="tel" autocomplete="tel" aria-label="WhatsApp do cliente com DDD" placeholder="WhatsApp com DDD, ex.: 77 99999-9999" style="font-size:18px">
       <div class="wzc_e" role="alert" style="color:#b00020;font-weight:bold"></div>
       <button class="acao" style="background:#15803d" onclick="wzcEnviar(this)">Enviar ao escritório</button></div>`;
 }
 const wzcBloco = (ss, mat) => !ss ? "" : `<div class="wzc" data-ss="${sspEsc(sspLimpo(ss))}" data-mat="${sspEsc(sspLimpo(mat || ""))}" style="background:#ecfdf5;border:1px solid #99d5c9;border-radius:8px;padding:8px;margin:8px 0">${wzcDentro(sspLimpo(ss), mat)}</div>`;
 function wzcAbrir(b) { const f = b.parentNode.querySelector(".wzc_f"), ab = f.style.display === "none"; f.style.display = ab ? "block" : "none"; b.setAttribute("aria-expanded", String(ab)); }
 function wzcTrocar(a) { const c = a.closest(".wzc"), m = ddTelLocal(); delete m[c.dataset.ss]; localStorage.setItem(DD_TEL, JSON.stringify(m)); c.innerHTML = wzcDentro(c.dataset.ss, c.dataset.mat); wzcAbrir(c.querySelector("button")); }
-async function wzcAgenda(b) { try { const r = await navigator.contacts.select(["name", "tel"], { multiple: false }), t = r && r[0] && (r[0].tel || [])[0]; if (t) b.closest(".wzc").querySelector(".wzc_n").value = t; } catch (e) {} }
+// 28/12 (Deyse): escolher da lista de contatos OU digitar. A lista só abre em navegador que tem o seletor (Chrome no Android); no iPhone, ensina o preenchimento do próprio teclado.
+async function wzcAgenda(b) {
+  const c = b.closest(".wzc"), av = c.querySelector(".wzc_c"), n = c.querySelector(".wzc_n"), er = c.querySelector(".wzc_e"); er.textContent = ""; av.textContent = "";
+  if (!p2vContatoOk()) {
+    av.innerHTML = /iPhone|iPad|iPod/i.test(navigator.userAgent) ? "No iPhone: segure o dedo no campo abaixo, toque em <b>Preencher</b> (AutoFill) › <b>Contatos</b> e escolha o cliente." : /Android/i.test(navigator.userAgent) ? "Este navegador não abre os contatos. Abra o painel pelo <b>Chrome</b>, ou digite o número abaixo." : "No computador não dá para abrir os contatos do celular. Digite o número abaixo.";
+    n.focus(); return; }
+  let r; try { r = await navigator.contacts.select(["name", "tel"], { multiple: false }); } catch (e) { av.textContent = "A lista de contatos não abriu. Digite o número abaixo."; n.focus(); return; }
+  if (!r || !r.length) return;
+  const nome = String((r[0].name && r[0].name[0]) || "").trim(), tels = env2aTels(r[0].tel);
+  if (!tels.length) { av.textContent = (nome || "Esse contato") + " não tem celular com DDD. Digite o número abaixo."; n.value = String((r[0].tel || [])[0] || ""); n.focus(); return; }
+  const por = x => { n.value = p2vTelTxt(x); av.textContent = "✅ " + (nome ? nome + ": " : "") + p2vTelTxt(x) + ". Confira e toque em Enviar ao escritório."; };
+  if (tels.length === 1) { por(tels[0]); return; }
+  av.innerHTML = "<b>" + sspEsc(nome || "Cliente") + "</b>: qual é o WhatsApp?" + tels.map((x, k) => '<button class="acao" data-k="' + k + '" style="background:#15803d">' + sspEsc(p2vTelTxt(x)) + "</button>").join("");
+  av.querySelectorAll("button").forEach(x => x.onclick = () => por(tels[+x.dataset.k]));
+}
 async function wzcEnviar(b) {
   const c = b.closest(".wzc"), er = c.querySelector(".wzc_e"); let d = c.querySelector(".wzc_n").value.replace(/\D/g, "").replace(/^0+/, "");
   if (d.length > 11 && d.startsWith("55")) d = d.slice(2);
@@ -14140,7 +14156,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "27/12 21h20";
+const VERSAO_PAINEL = "28/12 07h20";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
