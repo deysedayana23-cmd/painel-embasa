@@ -80,7 +80,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="atualizarAgora()" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 29/12 9h25</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 29/12 14h40</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -254,7 +254,7 @@ const TELAS = {
     <div class="nota" id="qm_expl">${QUIM_OPS[0][2]}</div>
     <div id="qm_sem" style="display:none">${produtosTela().map(p => `<label style="display:flex;align-items:center;gap:12px;padding:12px;margin-top:8px;border:1px solid #B8C4D1;border-radius:10px;font-size:18px"><input type="checkbox" id="qn_${p}" checked style="width:24px;height:24px"> ${p}</label>`).join("")}
       <div class="nota" style="margin-top:8px">Usou só um dos dois? Desmarque o que usou e lance em <b>Usei</b>.</div></div>
-    <div id="qm_mov"><select id="qm_produto" class="campo" onchange="atualizarUnidadesQuimico()"><option value="">Produto…</option>${produtosTela().map(p => `<option>${p}</option>`).join("")}</select>
+    <div id="qm_mov"><select id="qm_produto" class="campo" onchange="atualizarUnidadesQuimico()"><option value="">Produto…</option>${produtosLancar().map(p => `<option>${p}</option>`).join("")}</select>
     <input id="qm_qtd" class="campo" placeholder="Quantidade">
     <select id="qm_un" class="campo"><option value="">Escolha o produto primeiro</option></select></div>
     <div class="nota" id="qm_quando">${QUIM_QUANDO}</div>
@@ -4071,6 +4071,9 @@ function numOuTexto(v) { const t = String(v == null ? "" : v).trim().replace(","
 const PRODUTOS_QUIMICO = ["Dicloro", "Sulfato", "Flúor"];
 // 26/12 (Deyse): flúor escondido por enquanto nas telas, na cobrança e no texto diário. O que já foi lançado continua no relatório do mês. Para voltar: SEM_FLUOR = false
 const SEM_FLUOR = true;
+// 29/12 (Deyse, pedido do Alan): flúor de volta só no lançamento e no estoque da ETA Mozondó. Continua fora da cobrança, do "Não usei" e do texto das 8h
+const ETAS_LANCAM_FLUOR = ["ETA Mozondó"];
+const produtosDaEta = eta => ETAS_LANCAM_FLUOR.includes(eta) ? PRODUTOS_QUIMICO : produtosTela(), produtosLancar = () => etasDaPessoa().some(e => ETAS_LANCAM_FLUOR.includes(e)) ? PRODUTOS_QUIMICO : produtosTela();
 const produtosTela = () => PRODUTOS_QUIMICO.filter(p => !(SEM_FLUOR && p === "Flúor")), aguaPar = t => AGUA[t].par.filter(([c]) => !(SEM_FLUOR && c === "flu"));
 
 // Flúor é medido em litros; dicloro e sulfato em quilos ou gramas
@@ -4090,7 +4093,7 @@ async function mostrarEstoqueQuimico() {
     const res = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "Quimicos" });
     if (res.erro) { box.textContent = res.erro; return; }
     const l = res.dados.slice(1).map(linhaQuimico).filter(x => x[2] === local); // data_hora, usuario, local, tipo, produto, quantidade, unidade, data_movimento, observacao
-    box.innerHTML = produtosTela().map(p => {
+    box.innerHTML = produtosDaEta(local).map(p => {
       const m = l.filter(x => x[4] === p); let saldo = 0, ult = null; // saldo em quilos (gramas convertidas) ou litros
       m.forEach(x => { const q = (parseFloat(x[5]) || 0) * (x[6] === "Gramas" ? 0.001 : 1), sai = x[3] === "Retirada" || x[3] === "Consumo", t = new Date(x[7] || x[0]).getTime() || 0; saldo += sai ? -q : q; if (!ult || t >= ult.t) ult = { t, q, sai, abre: QUIM_ABERTURA.test(x[8] || ""), quem: x[1] }; });
       const un = p === "Flúor" ? "litros" : "kg";
@@ -4137,6 +4140,7 @@ async function salvarQuimico(btn) {
   const local = document.getElementById("qm_local").value;
   if (!local) { alert("Escolha a ETA."); return; }
   if (document.getElementById("qm_tipo").value === "Sem uso") return quimSemUso(local, btn);
+  if (document.getElementById("qm_produto").value === "Flúor" && !produtosDaEta(local).includes("Flúor")) { alert("O flúor é lançado só na ETA Mozondó."); return; }
   if (!document.getElementById("qm_produto").value || !document.getElementById("qm_un").value) { alert("Escolha o produto e a unidade."); return; }
   if (isNaN(numOuTexto(document.getElementById("qm_qtd").value)) || String(numOuTexto(document.getElementById("qm_qtd").value)).trim() === "") { alert("Digite a quantidade só com números (ex.: 25 ou 2,5)."); return; }
   if (!document.getElementById("qm_dia").value || !document.getElementById("qm_hora").value) { alert("Informe o dia e a hora da retirada ou do recebimento."); return; }
@@ -14374,7 +14378,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "29/12 9h25";
+const VERSAO_PAINEL = "29/12 14h40";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
