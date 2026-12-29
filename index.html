@@ -80,7 +80,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="atualizarAgora()" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 29/12 14h40</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 29/12 18h05</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -3404,7 +3404,7 @@ function mostrarMenu(itens, titulo) {
   // 01/12: um botão só para tudo, no lugar dos dois de vazamento
   itens = itens.filter(i => i.tela !== "vazPedido" && i.tela !== "vazFeito");
   if (!pilha.length && !itens.some(i => i.tela === "ssPedido"))
-    itens = [{ nome: "Abrir ou encerrar SS", tela: "ssPedido" }, ...itens];
+    itens = [{ nome: "Encerrar SS já gerada", tela: "ssPedido" }, ...itens];
   // 28/11: painel fixo dos 4 digitadores (Igor, Oséias, Alan, Murilo), combinado com a gerente
   if (!pilha.length && ehDigitadorSS() && !(window.MODO_GERENTE && !emPrevia())) itens = menuDigitadorSS(itens);
   // 02/12: quem executa as SS de hoje pelo painel: a tela nova fica em 1º lugar e substitui "SS pendentes e atrasadas"
@@ -6579,7 +6579,7 @@ function ddAbrir(btn) {
 const EX_HD = [["loc", "Onde fica o hidrômetro", ["Caixa na parede", "Caixa no chão", "Mureta", "Hidrômetro solto"]], ["onde", "O vazamento era", ["Antes do hidrômetro", "Depois do hidrômetro"]], ["sit", "Situação do imóvel", ["Ocupado", "Desocupado", "Em construção", "Terreno"]], ["usu", "Usuário presente", ["Sim", "Não"]]];
 function exCampos(tipo) {
   const t = String(tipo || "").toUpperCase(), leit = ["leit", "Leitura do hidrômetro", "num"];
-  if (ehCorteSS(t)) return [leit, ["corte", "Como foi feito o corte", ["Cápsula no hidrômetro", "Anilha cega", "Ferrule", "Retirada do ramal", "Outro (escrever na observação)"]]];
+  if (ehCorteSS(t)) return [leit]; // 29/12 (Deyse): o tipo de corte não é mais perguntado
   if (/VAZAMENTO/.test(t) && /RAMAL/.test(t)) return [leit, ...SS2_RAMAL.map(c => [c[0].replace("ss2_", ""), c[1], c[2]]), ["diam", "Diâmetro do ramal em mm", "num", "20"]];
   if (/VAZAMENTO/.test(t) && /REDE/.test(t)) return [["diam", "Diâmetro da rede em mm (ex.: 110)", "num"]];
   if (/VAZAMENTO/.test(t) && /HIDROMETRO|HIDRÔMETRO/.test(t)) return [leit, ...EX_HD];
@@ -7599,12 +7599,17 @@ const SS2_TIPOS = [
   ["juridico", "Atendimento jurídico", false], ["outro", "Outro serviço (descrever na observação)", false]];
 function ss2Tipo(k) { return (SS2_TIPOS.find(t => t[0] === k) || ["", "", false]); }
 function ss2V(id) { return String((document.getElementById(id) || {}).value || "").trim(); }
-Object.assign(TELAS, { ssPedido: () => { window.fotosEnc = []; return `<h2>Abrir ou encerrar SS</h2>
-  <div class="nota">Serve para qualquer serviço. Primeiro diga o que você precisa; os campos mudam conforme a escolha.</div>
-  ${SS2_MODOS.map(m => `<div class="card" style="padding:12px"><label style="display:block;font-size:17px;cursor:pointer">
+Object.assign(TELAS, { ssPedido: () => { window.fotosEnc = []; return `<h2>Encerrar SS já gerada</h2>
+  ${AVISO_SS_WHATS}
+  ${SS2_MODOS.filter(m => m[0] === "encerrar").map(m => `<div class="card" style="padding:12px"><label style="display:block;font-size:17px;cursor:pointer">
     <input type="radio" name="ss2_modo" value="${m[0]}" onchange="ss2Campos()"> <b>${m[1]}</b></label>
     <div class="nota">${m[2]}</div></div>`).join("")}
   <div id="ss2_corpo"></div>`; } });
+// 29/12 (Deyse): SS nova (só abrir, ou abrir e encerrar) é pedida só no WhatsApp do escritório. O painel fica para as SS já geradas.
+// As telas antigas de pedir SS mostram o aviso no lugar do formulário.
+const AVISO_SS_WHATS = `<div class="aviso"><b>SS nova é só pelo WhatsApp do escritório.</b><br>Para abrir uma SS, ou abrir e encerrar, mande por lá em texto, áudio ou foto: o serviço, a matrícula (ou endereço e hidrômetro do vizinho), nome e telefone do cliente, hidrômetro e leitura, fotos e, se já foi feito, data, hora de início e fim e material usado.</div>`;
+["ssVazRede", "ssVazRamal", "ssVazHid", "solicitarSS", "pedidoSS", "pedidoSSEncerrar", "ssRede", "ssRamal", "pedirSS", "vazPedido", "vazFeito"]
+  .forEach(k => Object.defineProperty(TELAS, k, { get: () => () => "<h2>Pedir SS</h2>" + AVISO_SS_WHATS, set: () => {}, enumerable: true, configurable: true }));
 function ss2Modo() { const r = document.querySelector('input[name="ss2_modo"]:checked'); return r ? r.value : ""; }
 function ss2Campos() {
   const box = document.getElementById("ss2_corpo"); if (!box) return;
@@ -10173,6 +10178,7 @@ function carimbarFoto(arquivo, pos) {
   });
 }
 function presetSS(tipo, esp) {
+  if (!document.getElementById("ps_tipo")) return; // 29/12: a tela agora só mostra o aviso do WhatsApp
   document.getElementById("ps_tipo").value = tipo;
   encherEspSS();
   document.getElementById("ps_esp").value = esp;
