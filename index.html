@@ -80,7 +80,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="atualizarAgora()" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 29/12 18h05</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 29/12 18h31</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -3423,7 +3423,7 @@ function mostrarMenu(itens, titulo) {
   (function(){try{var __w=(typeof identidadeAtual==='function')?String(identidadeAtual()):'';if(/francisco|joaquim|luzenildo/i.test(__w)&&Array.isArray(itens)){for(var __k=itens.length-1;__k>=0;__k--){var __x=JSON.stringify(itens[__k])||'';if(__x.indexOf('servicosUrgentes')>=0){itens.splice(__k,1);}}}}catch(e){}})();
   // 12/12 (Deyse): painel do Matheus (leiturista) com só o que ele usa no dia; o resto fica em "Outros"
   if (!pilha.length && typeof ehLeiturista === "function" && ehLeiturista() && !(window.MODO_GERENTE && !emPrevia())) {
-    const PRINC_LEIT = [/^Rotina do mês/, /^Entrega de contas/, /^Localização de contas a serem entregues/, /^Rotas de leitura/, /^Informar vazamento/];
+    const PRINC_LEIT = [/^📷 Conta retida/, /^Rotina do mês/, /^Entrega de contas/, /^Localização de contas a serem entregues/, /^Rotas de leitura/, /^Informar vazamento/];
     const ord = i => PRINC_LEIT.findIndex(r => r.test(i.nome || ""));
     const princ = itens.filter(i => i.urgente || ord(i) >= 0).sort((a, b) => (a.urgente ? -1 : ord(a)) - (b.urgente ? -1 : ord(b)));
     const resto = []; itens.forEach(i => { if (i.urgente || ord(i) >= 0) return; if (i.nome === "Outros" && i.sub) resto.push(...i.sub); else resto.push(i); });
@@ -14819,35 +14819,76 @@ async function leitCarregarEntregas() {
 function entLocaisHTML(d, ger) {
   const entregues = new Set(d.filter(l => l[3] === "entregue_local").map(l => l[4]));
   const pend = d.filter(l => l[3] === "retida_local" && !entregues.has(l[4]));
-  const form = ger ? "" : `<div class="card" style="margin-bottom:10px;border-left:6px solid #b45309"><b>📍 Conta deu retida? Salve o local agora</b>
-    <div class="nota" style="margin:2px 0 6px">Fique na frente do imóvel. Depois, para entregar, é só abrir no Google Maps.</div>
-    <input id="erl_mat" class="campo" inputmode="numeric" placeholder="Número da matrícula">
-    <input id="erl_lei" class="campo" inputmode="numeric" placeholder="Leitura real do hidrômetro (o que está marcando)">
-    <select id="erl_loc" class="campo">${["São Desidério", "Angico", "Catolândia", "Buriti Cortado", "Mozondó"].map(x => `<option>${x}</option>`).join("")}</select>
-    <button class="acao" style="background:#b45309" onclick="entSalvarLocal(this)">Estou no imóvel – salvar local da conta retida</button></div>`;
+  const form = ger ? "" : `<button class="acao" style="background:#b45309;margin-bottom:10px" onclick="abrirTela('retidaFoto')">📷 Conta retida: foto do hidrômetro</button>`;
   const lista = pend.length ? `<div class="card" style="margin-bottom:10px"><b>Contas retidas com local salvo (${pend.length})</b>${pend.map(l => { const ll = String(l[11] || "");
-      return `<div style="padding:8px 0;border-bottom:1px solid #eee"><b>${sspEsc(l[6])}</b> · ${sspEsc(l[5])}${l[7] ? `<div style="font-size:16px">Leitura real no local: <b style="color:#0b5394">${sspEsc(l[7])}</b></div>` : ""}<div class="nota" style="margin:0">salvo por ${sspEsc(sspNome(l[1]))} em ${formatarQuando(l[0])}</div>
+      return `<div style="padding:8px 0;border-bottom:1px solid #eee"><b>${sspEsc(l[6])}</b> · ${sspEsc(l[5])}${l[7] ? `<div style="font-size:16px">Leitura real no local: <b style="color:#0b5394">${sspEsc(l[7])}</b></div>` : ""}${retFotosHTML(l)}<div class="nota" style="margin:0">salvo por ${sspEsc(sspNome(l[1]))} em ${formatarQuando(l[0])}</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">${ll ? `<a class="acao" style="margin:0;text-align:center;text-decoration:none;background:#15803d" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ll)}" target="_blank" rel="noopener">📍 Abrir no Maps</a>` : "<span></span>"}
         ${ger ? `<span class="nota">⏳ a entregar</span>` : `<button class="acao" style="margin:0;background:#0b5394" onclick="entEntregueLocal('${sspEsc(l[4])}',this)">✔ Entreguei</button>`}</div></div>`; }).join("")}</div>` : "";
   return form + lista;
 }
+// 29/12 (Deyse): TODA conta retida leva 2 fotos na hora da leitura (número do hidrômetro e leitura), para não precisar de revisão depois.
+// EntregaRetidas: 12 = nº do hidrômetro, 13 = foto do número, 14 = foto da leitura, 15 = observação. Sem sinal, fica no IndexedDB "painelRetidas" e sobe depois.
+function retFotosHTML(l) {
+  const a = (u, t) => /^https?:/.test(String(u || "")) ? `<a href="${sspEsc(u)}" target="_blank" rel="noopener" style="margin-right:12px">📷 ${t}</a>` : "";
+  return `${l[12] ? `<div>Hidrômetro: <b>${sspEsc(l[12])}</b></div>` : ""}${l[13] || l[14] ? `<div>${a(l[13], "nº do hidrômetro")}${a(l[14], "leitura")}</div>` : ""}${l[15] ? `<div class="nota" style="margin:0">Obs.: ${sspEsc(l[15])}</div>` : ""}`;
+}
+Object.assign(TELAS, { retidaFoto: () => { setTimeout(() => { retStatus(); retSubir(); }, 0); return `<h2>Conta retida: foto do hidrômetro</h2>
+  <div class="aviso"><b>Deu retida? Tire as 2 fotos na hora:</b> o número do hidrômetro e a leitura. Assim não precisa voltar para revisão.</div>
+  <div id="ret_status"></div>
+  <div class="card"><input id="erl_mat" class="campo" inputmode="numeric" placeholder="Número da matrícula">
+    <select id="erl_loc" class="campo">${["São Desidério", "Angico", "Catolândia", "Buriti Cortado", "Mozondó"].map(x => `<option>${x}</option>`).join("")}</select>
+    <input id="erl_hd" class="campo" autocapitalize="characters" placeholder="Número do hidrômetro (ex.: A26SG0153608)">
+    <label><b>📷 1. Foto do número do hidrômetro</b><input id="erl_f1" class="campo" type="file" accept="image/*" capture="environment"></label>
+    <input id="erl_lei" class="campo" inputmode="numeric" placeholder="Leitura (só os números pretos)">
+    <label><b>📷 2. Foto da leitura</b><input id="erl_f2" class="campo" type="file" accept="image/*" capture="environment"></label>
+    <input id="erl_obs" class="campo" placeholder="Observação, se precisar (vazamento, hidrômetro parado…)">
+    <button class="acao" style="background:#15803d" onclick="entSalvarLocal(this)">Salvar conta retida</button></div>`; } });
+function retDB() { return new Promise((ok, erro) => { if (!window.indexedDB) return erro(new Error("sem IndexedDB")); const q = indexedDB.open("painelRetidas", 1); q.onupgradeneeded = () => q.result.createObjectStore("itens", { keyPath: "id" }); q.onsuccess = () => ok(q.result); q.onerror = () => erro(q.error); }); }
+async function retOp(modo, f) { const db = await retDB(); try { return await new Promise((ok, erro) => { const t = db.transaction("itens", modo), q = f(t.objectStore("itens")); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => erro(t.error); }); } finally { db.close(); } }
+const retMeus = async () => (await retOp("readonly", o => o.getAll())).filter(x => x.usuario === window.credenciais.usuario);
+async function retStatus() {
+  const box = document.getElementById("ret_status"); if (!box) return;
+  let n = 0; try { n = (await retMeus()).length; } catch (e) {}
+  box.innerHTML = n ? `<div class="card" style="border-left:6px solid #b45309;margin-bottom:8px"><b>${n} conta(s) guardada(s) no celular</b>, esperando internet para enviar.<button class="acao" onclick="retSubir(this)">Enviar agora</button></div>` : "";
+}
+async function retSubir(btn) {
+  if (window.retSubindo || !window.credenciais || emPrevia()) return; window.retSubindo = true; if (btn) sspTravar(btn);
+  try {
+    for (const x of await retMeus()) {
+      const cred = leitCred();
+      for (const k of ["f1", "f2"]) if (!x["u" + k]) {
+        const r = await chamarApi({ acao: "salvarFoto", ...cred, base64: x[k], tipo: "image/jpeg", nome: "retida_" + (k === "f1" ? "numero" : "leitura") + "_" + x.mat + ".jpg" });
+        if (!r || r.erro || !r.url) throw new Error((r && r.erro) || "a foto não subiu");
+        x["u" + k] = r.url; await retOp("readwrite", o => o.put(x)); // não sobe a mesma foto duas vezes
+      }
+      const g = await chamarApi({ acao: "gravarVarias", ...cred, aba: "EntregaRetidas", linhas: [[x.quando, cred.usuario, x.nome, "retida_local", x.id, x.loc, "Matrícula " + x.mat, "'" + x.lei, "", "", "", x.ll, x.hd, x.uf1, x.uf2, x.obs]] });
+      if (!g || g.erro) throw new Error((g && g.erro) || "não gravou");
+      await retOp("readwrite", o => o.delete(x.id));
+      if (x.ll) chamarApi({ acao: "gravarVarias", ...cred, aba: "LocalizacaoMatricula", linhas: [["'" + x.mat, x.ll, x.quando, cred.usuario, "conta retida – " + x.loc]] }).catch(() => {});
+    }
+    return true;
+  } catch (e) { return false; } finally { window.retSubindo = false; if (btn) sspDestravar(btn); retStatus(); }
+}
+window.addEventListener("online", () => { retSubir(); });
 async function entSalvarLocal(btn) {
-  const mat = (document.getElementById("erl_mat").value || "").replace(/\D/g, ""), loc = document.getElementById("erl_loc").value;
-  const lei = (document.getElementById("erl_lei").value || "").replace(/\D/g, "");
+  if (emPrevia()) { alert("Visualização da gerente: nada é gravado por aqui."); return; }
+  const v = i => String((document.getElementById(i) || {}).value || "").trim(), arq = i => ((document.getElementById(i) || {}).files || [])[0];
+  const mat = v("erl_mat").replace(/\D/g, ""), lei = v("erl_lei").replace(/\D/g, ""), hd = v("erl_hd").toUpperCase().replace(/[^A-Z0-9]/g, "");
   if (!mat) { alert("Digite o número da matrícula."); return; }
-  if (!lei) { alert("Digite a leitura real do hidrômetro."); return; }
-  if (!navigator.geolocation) { alert("Este celular não tem localização."); return; }
-  sspTravar(btn); btn.textContent = "Pegando a localização…";
-  navigator.geolocation.getCurrentPosition(async p => {
-    const ll = p.coords.latitude.toFixed(6) + "," + p.coords.longitude.toFixed(6), agora = new Date().toISOString(), cred = { usuario: window.credenciais.usuario, senha: window.credenciais.senha };
-    try {
-      const r1 = await chamarApi({ acao: "gravarVarias", ...cred, aba: "EntregaRetidas", linhas: [[agora, cred.usuario, nomesDoUsuario(), "retida_local", "r" + Date.now().toString(36), loc, "Matrícula " + mat, "'" + lei, "", "", "", ll]] });
-      if (r1.erro) { alert(r1.erro); sspDestravar(btn); return; }
-      chamarApi({ acao: "gravarVarias", ...cred, aba: "LocalizacaoMatricula", linhas: [["'" + mat, ll, agora, cred.usuario, "conta retida – " + loc]] }).catch(() => {});
-      alert("Salvo: matrícula " + mat + ", leitura " + lei + " e o local.");
-      leitCarregarEntregas();
-    } catch (e) { alert("Não consegui salvar. Verifique a internet (no mapa de rotas funciona sem internet)."); sspDestravar(btn); }
-  }, e => { alert(e.code === 1 ? "A localização está bloqueada para o aplicativo. Toque no cadeado 🔒 ao lado do endereço › Permissões › Localização › Permitir." : "Não consegui a localização. Ligue a localização do celular e tente de novo."); sspDestravar(btn); }, { enableHighAccuracy: true, timeout: 30000, maximumAge: 10000 });
+  if (!hd) { alert("Digite o número do hidrômetro."); return; }
+  if (!arq("erl_f1")) { alert("Tire a foto do número do hidrômetro."); return; }
+  if (!lei) { alert("Digite a leitura do hidrômetro."); return; }
+  if (!arq("erl_f2")) { alert("Tire a foto da leitura."); return; }
+  sspTravar(btn, "Salvando…");
+  try {
+    const pos = await new Promise(ok => { if (!navigator.geolocation) return ok(null); const t = setTimeout(() => ok(null), 12000); navigator.geolocation.getCurrentPosition(p => { clearTimeout(t); ok({ lat: p.coords.latitude, lon: p.coords.longitude }); }, () => { clearTimeout(t); ok(null); }, { enableHighAccuracy: true, timeout: 11000, maximumAge: 10000 }); });
+    const item = { id: "r" + Date.now().toString(36), usuario: window.credenciais.usuario, nome: nomesDoUsuario(), quando: new Date().toISOString(), mat, lei, hd, loc: v("erl_loc"), obs: v("erl_obs"), ll: pos ? pos.lat.toFixed(6) + "," + pos.lon.toFixed(6) : "", f1: await carimbarFoto(arq("erl_f1"), pos), f2: await carimbarFoto(arq("erl_f2"), pos) };
+    await retOp("readwrite", o => o.put(item));
+    ["erl_mat", "erl_hd", "erl_lei", "erl_obs", "erl_f1", "erl_f2"].forEach(i => { const e = document.getElementById(i); if (e) e.value = ""; });
+    sspDestravar(btn); await retStatus();
+    alert("Conta retida salva: matrícula " + mat + ", leitura " + lei + "." + (pos ? "" : "\n\nFicou sem a localização: confira se o GPS está ligado.") + "\n\nAs fotos sobem sozinhas quando tiver internet.");
+    retSubir();
+  } catch (e) { alert("Não consegui salvar: " + e.message + ". Tente de novo."); sspDestravar(btn); }
 }
 async function entEntregueLocal(id, btn) {
   if (await leitGravar("EntregaRetidas", [new Date().toISOString(), window.credenciais.usuario, nomesDoUsuario(), "entregue_local", id, "", "", "", "", "tudo", "", ""], btn)) leitCarregarEntregas();
@@ -15099,7 +15140,7 @@ async function bobAlertaMenu() {
 // ---------- menu do Matheus ----------
 function menuLeiturista() {
   // 20/11: menu enxuto do Matheus. O que saiu do menu continua dentro de "Rotina do mês".
-  return [{ nome: "Rotina do mês", tela: "leitRotina", prioridade: true }, { nome: "Rotas de leitura (mapa)", tela: "leitRotas" }, { nome: "Localização de contas a serem entregues", tela: "leitLocContas" }, { nome: "Datas das leituras", tela: "leitDatas" },
+  return [{ nome: "📷 Conta retida: foto do hidrômetro", tela: "retidaFoto", prioridade: true }, { nome: "Rotina do mês", tela: "leitRotina", prioridade: true }, { nome: "Rotas de leitura (mapa)", tela: "leitRotas" }, { nome: "Localização de contas a serem entregues", tela: "leitLocContas" }, { nome: "Datas das leituras", tela: "leitDatas" },
     { nome: "Contas da prefeitura", tela: "leitPrefeitura" }, { nome: "Bobinas", tela: "bobinas" }, { nome: "Informar vazamento", tela: "pedirSS" }, { nome: "Abastecimento", tela: "abastecimento" },
   ];
 }

@@ -116,3 +116,4 @@ Este painel é alterado a partir de MAIS DE UMA conta do Claude. Por isso:
 - Flúor (29/12, Deyse, pedido do Alan): voltou só no lançamento e no estoque da ETA Mozondó (ETAS_LANCAM_FLUOR, produtosLancar, produtosDaEta). SEM_FLUOR continua true: fora da cobrança, do "Não usei", das outras ETAs e do texto das 8h.
 - Pedido de SS (29/12, Deyse): SS nova (só abrir, ou abrir e encerrar) é só pelo WhatsApp do escritório. As telas antigas de pedir SS mostram AVISO_SS_WHATS; em ssPedido ficou só "encerrar" (SS já gerada). Não recolocar.
 - Corte (29/12, Deyse): a pergunta "Como foi feito o corte" saiu do encerramento.
+- Conta retida (29/12, Deyse): tela `retidaFoto` (leiturista), 1º botão do menu. Nº do hidrômetro, leitura e as 2 fotos são obrigatórios; vão para EntregaRetidas (colunas 13 a 16). Sem sinal, fila no IndexedDB "painelRetidas" (funções ret*). O escritório vê em "Contas retidas a entregar".
