@@ -80,7 +80,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="atualizarAgora()" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 28/12 12h42</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 29/12 9h20</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -3483,12 +3483,80 @@ window.menuNaTela = itens; // a lista exatamente como aparece na tela (abrir(i) 
   app.innerHTML = html;
   window.scrollTo(0,0);
   if (!pilha.length) setTimeout(avisosMostrar, 0);
+  if (!pilha.length && CESTA_LIGADA) setTimeout(cestaMenu, 0); // 29/12 (Deyse)
   if (princ.some(i => CONTAGEM_SS_TELAS[i.tela])) atualizarContagemSS();
   if (itens.some(i => i.tela === "locConfirmadas")) lcContarNovas();
   if (itens.some(i => i.tela === "lnMatricula")) lnContar();
   if (!pilha.length && itens.some(i => i.tela === "despachoDia")) setTimeout(ddContarMenu, 0);
   if (!pilha.length && itens.some(i => i.tela === "semLocal")) setTimeout(ilContarMenu, 0);
 }
+// ===== 29/12 (Deyse): botão vermelho CESTA – SS que não podem perder o prazo, no topo do painel de cada funcionário =====
+// Cesta = coluna U da SSAbertas ("sim", marcada na importação do SCI) + religação (tipo 38, 24h). A gerência vê todas, com o texto pronto para o WhatsApp.
+const CESTA_EQUIPES = [["São Desidério", "luzenildo"], ["Catolândia sede", "isaque"], ["Mozondó, Buriti e povoados", "genildo"], ["Baianópolis", "janiogualberto"], ["Angico", "ramon"]];
+const CESTA_LIGADA = false; // 29/12: liga (true) depois que a regional confirmar quais SS entram no ISRP
+const cestaAbreOutra = () => !CESTA_LIGADA || cestaGerencia(); // com a cesta ligada, abrir outra SS é só da gerência
+const cestaGerencia = () => !!(window.MODO_GERENTE && !emPrevia());
+function cestaArea() {
+  if (cestaGerencia()) return () => true;
+  const id = String(identidadeAtual() || ""), q = ["joaquim", "luzenildo", "francisco", "carlito", "isaque", "isaac", "genildo", "janiogualberto", "ivo", "ramon", "renato"].find(n => id.includes(n));
+  return q ? ddAreaDoUsuario(q) : null;
+}
+const cestaDoEscritorio = t => /^\s*(34|36|55)\b/.test(String(t || "")); // reclamação, processo e condomínio: só a gerência vê
+// religação, vazamento e falta de água: 24 horas desde a geração, mesmo que a Previsão Inicial do SCI seja maior; as demais, prazo do SCI
+function cestaFim(l) {
+  const p = prazoSS(l[1], String(l[3] || ""), String(l[4] || "")), m = String(l[3] || "").match(/(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):(\d{2})/);
+  const h24 = m && /^\s*(38|43|45)\b/.test(String(l[1] || "")) ? new Date(+m[3], m[2] - 1, +m[1] + 1, +m[4], +m[5]) : null;
+  return h24 && (!p || h24 < p.fim) ? h24 : p ? p.fim : null;
+}
+async function cestaCarregar(area) {
+  const cred = { usuario: window.credenciais.usuario, senha: window.credenciais.senha };
+  const [a, e] = await Promise.all([chamarApi({ acao: "listar", ...cred, aba: "SSAbertas" }), chamarApi({ acao: "listar", ...cred, aba: "EncerrarSS" }).catch(() => ({ dados: [] }))]);
+  if (!a || a.erro || !a.dados) return null;
+  const inf = {}; // última linha de cada SS: informada pelo campo ou devolvida pelo escritório
+  ((e && e.dados) || []).slice(1).forEach(l => { const s = sspLimpo(l[2]); if (!s) return; if (String(l[1]) === "__controle__") { if (/^devolvida:/.test(String(l[5] || ""))) delete inf[s]; } else inf[s] = 1; });
+  Object.assign(inf, ddExecLocal());
+  return a.dados.slice(1).filter(l => sspLimpo(l[0]) && !/saiu|encerrad|cancelad|conclu|escrit/i.test(String(l[5] || "")) && (sspLimpo(l[20]) === "sim" || /^\s*38\b/.test(String(l[1] || ""))) && !/interna/i.test(String(l[14] || "")) && area(l) && (cestaGerencia() || !cestaDoEscritorio(l[1])))
+    .map(l => { return { l, ss: sspLimpo(l[0]), tipo: ddTipoCurto(l[15] || l[1]), geral: ddTipoCurto(l[1]), loc: String(l[2] || ""), mat: sspLimpo(l[7]), onde: [l[8], String(l[9] || "").replace(/^\d+\s*-\s*/, "")].map(x => String(x || "").trim()).filter(Boolean).join(" – "), hd: sspLimpo(l[10]), fim: cestaFim(l), digi: ehNoDigiteam(l[5]), feita: !!inf[sspLimpo(l[0])] }; })
+    .sort((x, y) => x.feita - y.feita || (x.fim || 9e15) - (y.fim || 9e15));
+}
+function cestaPrazo(x) {
+  if (!x.fim) return `<div style="font-weight:bold">Prazo não informado no SCI</div>`;
+  const f = x.fim - new Date();
+  return `<div style="background:${f < 0 ? "#7f1d1d" : f < 6 * 36e5 ? "#b91c1c" : "#b45309"};color:#fff;border-radius:8px;padding:8px;margin:6px 0;font-weight:bold">${f < 0 ? "⚠ PRAZO ESTOURADO há " + faltaTexto(f) + " – faça agora e informe" : "⏰ Vence " + quandoVence(x.fim) + " – faltam " + faltaTexto(f)}</div>`;
+}
+function cestaCartao(x) {
+  return `<div class="card" style="margin-bottom:8px;border-left:6px solid #b91c1c"><b style="font-size:18px">SS ${sspEsc(x.ss)}</b><div style="font-weight:600;color:#b91c1c">${sspEsc(x.tipo)}</div>
+    ${x.feita ? `<div style="background:#dcfce7;color:#15803d;border-radius:8px;padding:8px;margin:6px 0;font-weight:bold">✅ Já informada – falta o escritório encerrar no SCI</div>` : cestaPrazo(x)}
+    <div style="font-size:15px">📍 ${sspEsc(x.onde || "Endereço não informado")} · ${sspEsc(x.loc)}${x.mat ? "<br>Matrícula <b>" + sspEsc(x.mat) + "</b>" : ""}${x.hd ? " · Hidrômetro <b>" + sspEsc(x.hd) + "</b>" : ""}</div>
+    ${x.digi ? DIGI_TARJA : !cestaGerencia() && !x.feita ? `<button class="acao" style="background:#b91c1c" onclick="cestaAbrir('${sspEsc(x.ss)}')">Abrir e informar o que foi feito</button>` : ""}</div>`;
+}
+function cestaAbrir(ss) {
+  const k = (window.menuNaTela || []).findIndex(i => i.tela === "despachoDia"); if (k < 0) return;
+  window.ddFiltro = { tipo: "", bairro: "", falta: false, ss }; abrir(k);
+}
+const cestaTexto = lista => "🔴 *URGENTE – estas SS não podem vencer em hipótese alguma*\n\n" + lista.map(x => `*SS ${x.ss}* – ${x.tipo}\n📍 ${[x.onde, x.loc].filter(Boolean).join(" – ")}${x.mat ? "\nMatrícula " + x.mat : ""}${x.hd ? " · HD " + x.hd : ""}\n⏰ ${!x.fim ? "Prazo não informado" : x.fim < new Date() ? "*PRAZO ESTOURADO há " + faltaTexto(x.fim - new Date()) + "* – fazer agora" : "*FALTAM " + faltaTexto(x.fim - new Date()) + "* – vence " + quandoVence(x.fim)}`).join("\n\n") + "\n\nMe responda aqui a que horas vai fazer cada uma. Assim que terminar, informe no painel ou no Digiteam.";
+function cestaWhats(n) { const l = (window.cestaPorEquipe || [])[n]; if (l) window.open("https://wa.me/?text=" + encodeURIComponent(cestaTexto(l)), "_blank", "noopener"); }
+function cestaAlternar() { const c = document.getElementById("cesta_lista"); if (!c) return; window.cestaAberta = c.style.display === "none"; c.style.display = window.cestaAberta ? "block" : "none"; }
+async function cestaMenu() {
+  if (window.ddFiltro) delete window.ddFiltro.ss;
+  const area = cestaArea(), app = document.getElementById("app"); if (!area || !app || pilha.length) return;
+  let box = document.getElementById("cesta_box");
+  if (!box) { box = document.createElement("div"); box.id = "cesta_box"; app.prepend(box); if (window.cestaHtml && window.cestaQuem === identidadeAtual()) box.innerHTML = window.cestaHtml; }
+  const quem = identidadeAtual(); let lista = null; try { lista = await cestaCarregar(area); } catch (e) {}
+  box = document.getElementById("cesta_box"); if (!lista || !box || quem !== identidadeAtual()) return; // sem internet: fica o último que apareceu
+  const falta = lista.filter(x => !x.feita), venc = falta.filter(x => x.fim && x.fim < new Date()), prox = falta.find(x => x.fim && x.fim >= new Date());
+  let corpo = "";
+  if (cestaGerencia()) {
+    const usados = new Set(); window.cestaPorEquipe = [];
+    CESTA_EQUIPES.forEach(([rot, q]) => { const a = ddAreaDoUsuario(q), g = lista.filter(x => !usados.has(x.ss) && a(x.l)); g.forEach(x => usados.add(x.ss)); if (!g.length) return;
+      const campo = g.filter(x => !x.feita && !cestaDoEscritorio(x.l[1])), n = window.cestaPorEquipe.push(campo) - 1;
+      corpo += `<h3 style="margin:12px 0 6px">${rot} (${g.length})</h3>${campo.length ? `<button class="acao" style="background:#15803d" onclick="cestaWhats(${n})">📲 Avisar no WhatsApp (${campo.length})</button>` : ""}` + g.map(cestaCartao).join(""); });
+    const resto = lista.filter(x => !usados.has(x.ss)); if (resto.length) corpo += `<h3 style="margin:12px 0 6px">Sem responsável (${resto.length})</h3>` + resto.map(cestaCartao).join("");
+  } else corpo = lista.map(cestaCartao).join("");
+  box.innerHTML = window.cestaHtml = !lista.length ? "" : `<button class="btn" style="width:100%;background:#b91c1c;color:#fff;border:none;border-radius:14px;padding:18px 10px;margin-bottom:10px;font-size:20px;font-weight:bold" onclick="cestaAlternar()">🔴 CESTA – NÃO PODE VENCER (${falta.length})<div style="font-size:15px;font-weight:normal;margin-top:4px">${venc.length ? venc.length + (venc.length > 1 ? " vencidas" : " vencida") + (prox ? " · " : "") : ""}${prox ? "próxima vence " + quandoVence(prox.fim) : ""}${!falta.length ? "todas informadas" : ""}</div></button><div id="cesta_lista" style="display:${window.cestaAberta ? "block" : "none"}">${corpo}</div>`;
+  window.cestaQuem = quem;
+}
+setInterval(() => { if (window.credenciais && !pilha.length && document.getElementById("cesta_box")) cestaMenu(); }, 300000);
 // 12/12 (Deyse): contagem no botão "SS de hoje" = quantas SS da lista ainda faltam (sem resultado informado;
 // na lista de localização, sem localização + foto). Mostra logo o número guardado e confere com a planilha.
 function ddRotulo(n) {
@@ -6009,11 +6077,12 @@ function ddFiltrosHtml(d, exe, enc) {
     <select class="campo" onchange="window.ddFiltro.tipo=this.value;ddCarregar()"><option value="">Todos os serviços (${d.itens.length})</option>${opt(tipos, f.tipo, true)}</select>
     <select class="campo" onchange="window.ddFiltro.bairro=this.value;ddCarregar()"><option value="">Todos os bairros</option>${opt(bairros, f.bairro)}</select>
     <!-- 03/12: caixinha "só as que faltam" removida; o filtro de serviço/bairro atualiza sozinho -->
-    ${f.tipo || f.bairro ? `<div class="nota" style="margin:4px 0 0">Mostrando ${vis} de ${d.itens.length} · <a href="#" onclick="window.ddFiltro={tipo:'',bairro:'',falta:false};ddCarregar();return false">limpar filtro</a></div>` : ""}
+    ${f.tipo || f.bairro || f.ss ? `<div class="nota" style="margin:4px 0 0">Mostrando ${vis} de ${d.itens.length} · <a href="#" onclick="window.ddFiltro={tipo:'',bairro:'',falta:false};ddCarregar();return false">limpar filtro</a></div>` : ""}
   </div>`;
 }
 function ddPassaFiltro(x, exe) {
   const f = window.ddFiltro || {};
+  if (f.ss && String(x[0]) !== String(f.ss)) return false; // aberta pelo botão vermelho da cesta
   if (f.tipo && ddTipoCurto(x[1]) !== f.tipo) return false;
   if (f.bairro && String(x[3] || "").trim() !== f.bairro) return false;
   return true;
@@ -6502,12 +6571,45 @@ function ddAbrir(btn) {
   ddAcAbrir(w); window.ddAcAberta = w.dataset.ss;
   try { w.scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) {}
 }
+// 29/12 (Deyse): ao encerrar, o funcionário já responde tudo o que o SCI exige (data, horas, leitura, pavimento…), para ninguém perguntar depois
+const EX_HD = [["loc", "Onde fica o hidrômetro", ["Caixa na parede", "Caixa no chão", "Mureta", "Hidrômetro solto"]], ["onde", "O vazamento era", ["Antes do hidrômetro", "Depois do hidrômetro"]], ["sit", "Situação do imóvel", ["Ocupado", "Desocupado", "Em construção", "Terreno"]], ["usu", "Usuário presente", ["Sim", "Não"]]];
+function exCampos(tipo) {
+  const t = String(tipo || "").toUpperCase(), leit = ["leit", "Leitura do hidrômetro", "num"];
+  if (ehCorteSS(t)) return [leit, ["corte", "Como foi feito o corte", ["Cápsula no hidrômetro", "Anilha cega", "Ferrule", "Retirada do ramal", "Outro (escrever na observação)"]]];
+  if (/VAZAMENTO/.test(t) && /RAMAL/.test(t)) return [leit, ...SS2_RAMAL.map(c => [c[0].replace("ss2_", ""), c[1], c[2]]), ["diam", "Diâmetro do ramal em mm", "num", "20"]];
+  if (/VAZAMENTO/.test(t) && /REDE/.test(t)) return [["diam", "Diâmetro da rede em mm (ex.: 110)", "num"]];
+  if (/VAZAMENTO/.test(t) && /HIDROMETRO|HIDRÔMETRO/.test(t)) return [leit, ...EX_HD];
+  if (/RELIG|RESTAB|HIDROMETRO|HIDRÔMETRO|REVIS|REV DA SIT/.test(t)) return [leit];
+  return [];
+}
+function exHtml(p, tipo) {
+  return `<div style="font-weight:bold;margin-top:6px">Dia e hora em que começou:</div><input id="${p}_ini" class="campo" type="datetime-local">
+    <div style="font-weight:bold">Dia e hora em que terminou:</div><input id="${p}_fim" class="campo" type="datetime-local">` + exCampos(tipo).map(([k, rot, o, pad]) => Array.isArray(o)
+    ? `<select id="${p}_${k}" class="campo"><option value="">${rot}…</option>${o.map(x => `<option>${x}</option>`).join("")}</select>`
+    : `<input id="${p}_${k}" class="campo" inputmode="numeric" placeholder="${rot}" value="${pad || ""}">`).join("");
+}
+// devolve o texto para a SS, ou null (já avisou o que falta)
+function exHoras(p) {
+  const v = k => String((document.getElementById(p + "_" + k) || {}).value || ""), i = new Date(v("ini")), f = new Date(v("fim"));
+  if (!v("ini") || !v("fim")) return "dia e hora do início e do fim";
+  if (f <= i) return "a hora do fim, que tem que ser depois do início";
+  if (f > new Date(Date.now() + 5 * 6e4)) return "a hora do fim, que não pode ser no futuro";
+  return "";
+}
+function exLer(p, tipo) {
+  const marca = (k, ruim) => { const e = document.getElementById(p + "_" + k); if (e) e.style.border = ruim ? "2px solid #b00020" : ""; }, v = k => String((document.getElementById(p + "_" + k) || {}).value || "").trim();
+  const falta = [], h = exHoras(p); let pri = ""; marca("ini", !!h); marca("fim", !!h); if (h) { falta.push(h); pri = "ini"; }
+  const campos = exCampos(tipo);
+  campos.forEach(([k, rot, o]) => { const ok = o === "num" ? /^\d+$/.test(v(k)) : !!v(k); marca(k, !ok); if (!ok) { falta.push(rot.toLowerCase()); pri = pri || k; } });
+  if (falta.length) { const e = document.getElementById(p + "_" + pri); if (e) e.scrollIntoView({ behavior: "smooth", block: "center" }); alert("Para encerrar é obrigatório informar: " + falta.join(", ") + "."); return null; }
+  return "Execução: " + v("ini").replace("T", " ") + " às " + v("fim").replace("T", " ") + campos.map(([k, rot]) => " | " + rot.replace(/ \(ex.*/, "") + ": " + v(k)).join("");
+}
 function ddBlocoExec(n, ss, tipo, feito) {
   if (feito && /^⏳/.test(feito)) return `<div style="background:#e8f1fb;color:#0b5394;border-radius:8px;padding:8px;margin-top:6px;font-weight:bold">⏳ Guardado no celular: ${sspEsc(feito.replace(/^⏳ /, ""))}<div style="font-weight:normal;font-size:13px">Será enviado sozinho quando tiver sinal.</div></div>`;
   if (feito) return `<div style="background:#dcfce7;color:#15803d;border-radius:8px;padding:8px;margin-top:6px;font-weight:bold">✅ Informado: ${sspEsc(feito)}</div>`;
   if (/CORTE/i.test(tipo)) return `<div style="background:#f1f5f9;border-radius:8px;padding:8px;margin-top:6px"><b>Resultado do corte:</b>
       <button class="acao" style="background:#b91c1c" onclick="if (ddLocConferida(${n})) document.getElementById('ddk_${n}').style.display='block'">✅ Corte executado</button>
-      <div id="ddk_${n}" style="display:none;margin:6px 0"><input id="dde_${n}" class="campo" inputmode="numeric" placeholder="Leitura do hidrômetro do cliente">
+      <div id="ddk_${n}" style="display:none;margin:6px 0">${exHtml("ddq_" + n, tipo)}<textarea id="dde_${n}" class="campo" rows="2" placeholder="Observação (se precisar)"></textarea>
         <button class="acao" style="background:#b91c1c" onclick="ddExecutar(${n}, 'cortado', this)">Enviar corte executado com a leitura</button></div>
       <button class="acao" style="background:#475569" onclick="document.getElementById('ddp_${n}').style.display='block'">❌ Corte não executado</button>
       <div id="ddp_${n}" style="display:none;margin:6px 0">
@@ -6519,10 +6621,12 @@ function ddBlocoExec(n, ss, tipo, feito) {
           <button class="acao" style="background:#b45309" onclick="ddExecutar(${n}, 'outro', this)">Enviar não executado por outro motivo</button></div></div></div>`;
   const rev = /REV.*CORT|REVISAO DE LIGACAO CORTADA/i.test(tipo);
   return `<div style="background:#f1f5f9;border-radius:8px;padding:8px;margin-top:6px"><b>Resultado do serviço:</b>
-      <textarea id="dde_${n}" class="campo" rows="2" placeholder="Leitura e o que foi feito (ou o motivo, se não executou)"></textarea>
-      <button class="acao" style="background:#15803d" onclick="ddExecutar(${n}, 'exec', this)">✅ Executado</button>
+      <textarea id="dde_${n}" class="campo" rows="2" placeholder="O que foi feito (ou o motivo, se não executou)"></textarea>
+      <button class="acao" style="background:#15803d" onclick="const q = document.getElementById('ddq_${n}'); if (q.style.display === 'none') { q.style.display = 'block'; q.scrollIntoView({ behavior: 'smooth', block: 'center' }); } else ddExecutar(${n}, 'exec', this)">✅ Executado</button>
+      <div id="ddq_${n}" style="display:none;background:#dcfce7;border-radius:8px;padding:8px;margin:6px 0"><b>Dados obrigatórios para encerrar:</b>${exHtml("ddq_" + n, tipo)}
+        <button class="acao" style="background:#15803d" onclick="ddExecutar(${n}, 'exec', this)">Enviar como executado</button></div>
       ${rev ? `<button class="acao" style="background:#0b5394" onclick="ddExecutar(${n}, 'religar', this)">🔁 Não executado – solicitar religação</button>`
-        : `<button class="acao" style="background:#0b5394" onclick="ddExecutar(${n}, 'reabrir', this)">🔁 Não executado – abrir outra SS igual</button>`}
+        : cestaAbreOutra() ? `<button class="acao" style="background:#0b5394" onclick="ddExecutar(${n}, 'reabrir', this)">🔁 Não executado – abrir outra SS igual</button>` : "" /* 29/12 (Deyse): abrir outra SS é decisão da gerência */}
       <button class="acao" style="background:#b45309" onclick="ddExecutar(${n}, 'nao', this)">❌ Não executado</button></div>`;
 }
 // 02/12: antes do resultado, o funcionário tem que conferir a localização (confirmar ou mandar o link certo)
@@ -6543,14 +6647,14 @@ async function ddExecutar(n, res, btn) {
   const [ss, tipo, mat] = d.itens[n], v = String((document.getElementById("dde_" + n) || {}).value || "").trim();
   if (!ddLocConferida(n)) return;
   let obs;
-  if (res === "cortado") { if (!/^\d+$/.test(v)) { alert("Digite a leitura do hidrômetro do cliente (só números)."); return; } obs = "CORTE EXECUTADO – leitura " + v; }
+  if (res === "cortado") { const x = exLer("ddq_" + n, tipo); if (x === null) return; obs = "CORTE EXECUTADO – leitura " + String(document.getElementById("ddq_" + n + "_leit").value).trim() + " – " + x + (v ? " | Obs.: " + v : ""); }
   else if (res === "pago") { if (!cpgTem("ddcp_" + n)) { cpgFalta("ddcp_" + n); return; } obs = "CORTE NÃO EXECUTADO – débito pago"; }
   else if (res === "outro") {
     const mot = String((document.getElementById("ddm_" + n) || {}).value || "").trim();
     if (!mot) { alert("Escreva o motivo de não ter executado."); return; }
     if (cpgFalaPago(mot)) { alert("Se o débito foi pago, use a opção \"Débito pago\" e anexe o comprovante."); return; }
     obs = "CORTE NÃO EXECUTADO – " + mot; }
-  else if (res === "exec") { if (!v) { alert("Escreva a leitura e o que foi feito."); return; } obs = "EXECUTADO – " + v; }
+  else if (res === "exec") { const x = exLer("ddq_" + n, tipo); if (x === null) return; obs = "EXECUTADO – " + x + (v ? " | Obs.: " + v : ""); }
   else if (res === "religar") { if (!v) { alert("Escreva o motivo de não ter executado (ex.: imóvel fechado, cliente ausente)."); return; } obs = "NÃO EXECUTADO – SOLICITA RELIGAÇÃO – " + v; }
   else if (res === "reabrir") { if (!v) { alert("Escreva o motivo de não ter executado."); return; } obs = "NÃO EXECUTADO – ABRIR OUTRA SS IGUAL – " + v; }
   else { if (!v) { alert("Escreva o motivo de não ter executado."); return; } obs = "NÃO EXECUTADO – " + v; }
@@ -7542,6 +7646,11 @@ function ss2Detalhe() {
       <input id="ss2_leit_ramal" class="campo" inputmode="numeric" placeholder="Leitura do hidrômetro">
       <div class="nota">Diâmetro do ramal em mm (o padrão é 20):</div>
       <input id="ss2_diam_ramal" class="campo" type="number" inputmode="numeric" min="1" step="1" value="20"></div>` : ""}
+    ${t === "religacao" ? `<div class="card"><b>Débito (obrigatório)</b>
+      <div class="nota">A religação só é aberta com o comprovante das contas vencidas. Agendamento não vale.</div>
+      <select id="ss2_deb" class="campo" onchange="document.getElementById('ss2_cpg_b').style.display=this.value === 'pago' ? 'block' : 'none'"><option value="">O cliente tem débito?</option><option value="nao">Não tem débito</option><option value="pago">Pagou – vou anexar o comprovante</option></select>
+      <div id="ss2_cpg_b" style="display:none">${cpgCampo("ss2_cpg")}</div></div>` : ""}
+    ${fecha && t === "religacao" ? `<input id="ss2_leit_rel" class="campo" inputmode="numeric" placeholder="Leitura do hidrômetro (obrigatória)">` : ""}
     ${fecha && t === "corte" ? `<input id="ss2_leit_corte" class="campo" inputmode="numeric" placeholder="Leitura do corte">` : ""}
     ${fecha && t === "titularidade" ? `<input id="ss2_cpf" class="campo" placeholder="CPF ou CNPJ do novo titular">` : ""}
     <div class="card"><b>Localização (não é obrigatória)</b>
@@ -7566,7 +7675,13 @@ async function ss2Enviar(btn) {
   if (!ss2V("ss2_mat") && !ss2V("ss2_hd")) { alert("Informe a matrícula ou o número do hidrômetro (no vazamento de rede ou ramal, o mais próximo)."); return; }
   if (modo === "encerrar" && !ss2V("ss2_ss")) { alert("Informe o número da SS que já existe."); return; }
   const fecha = modo !== "abrir";
-  if (fecha && !ss2V("ss2_fim")) { alert("Informe a hora em que o serviço terminou."); return; }
+  if (fecha) { const h = exHoras("ss2"); if (h) { const e = document.getElementById("ss2_ini"); if (e) { e.style.border = "2px solid #b00020"; e.scrollIntoView({ behavior: "smooth", block: "center" }); } alert("Para encerrar é obrigatório informar: " + h + "."); return; } }
+  { const obr = !fecha ? [] : t === "vaz_hd" ? [["ss2_leit", "leitura do hidrômetro"], ["ss2_loc_hd", "onde fica o hidrômetro"], ["ss2_onde_vaz", "onde era o vazamento"], ["ss2_sit", "situação do imóvel"], ["ss2_usuario", "usuário presente"]]
+      : t === "religacao" ? [["ss2_leit_rel", "leitura do hidrômetro"]] : t === "corte" && !cpgFalaPago(ss2V("ss2_obs")) ? [["ss2_leit_corte", "leitura do corte"]] : [];
+    if (t === "religacao") obr.push(["ss2_deb", "se o cliente tem débito"]);
+    const falta = obr.filter(c => { const ok = /leit/.test(c[0]) ? /^\d+$/.test(ss2V(c[0])) : !!ss2V(c[0]); const e = document.getElementById(c[0]); if (e) e.style.border = ok ? "" : "2px solid #b00020"; return !ok; });
+    if (falta.length) { document.getElementById(falta[0][0]).scrollIntoView({ behavior: "smooth", block: "center" }); alert("É obrigatório informar: " + falta.map(c => c[1]).join(", ") + "."); return; }
+    if (t === "religacao" && ss2V("ss2_deb") === "pago" && !cpgTem("ss2_cpg")) { cpgFalta("ss2_cpg"); return; } }
   if (fecha && t === "vaz_rede" && !(Number(ss2V("ss2_diam")) > 0)) { // 27/12 (Deyse): sem o diâmetro o SCI não encerra
     const d = document.getElementById("ss2_diam"); if (d) { d.style.border = "2px solid #b00020"; d.scrollIntoView({ behavior: "smooth", block: "center" }); }
     alert("Informe o diâmetro da rede em milímetros (ex.: 110). No vazamento de rede ele é obrigatório."); return; }
@@ -7581,9 +7696,10 @@ async function ss2Enviar(btn) {
   if (fecha && t === "corte" && cpgFalaPago(ss2V("ss2_obs")) && !fotos.length) { alert("Para informar débito pago é obrigatório anexar o comprovante de pagamento em \"Anexar foto do celular\". Agendamento não vale."); return; }
   if (fecha && t === "vaz_hd" && fotos.length < 2) { alert("No vazamento de hidrômetro as duas fotos são obrigatórias: a fachada do imóvel e o serviço."); return; }
   sspTravar(btn);
-  let urls = "";
+  let urls = "", urlCpg = "";
   try {
     const links = [];
+    if (t === "religacao" && ss2V("ss2_deb") === "pago") { urlCpg = await cpgSubir(ss2V("ss2_ss") || ss2V("ss2_mat") || ss2V("ss2_hd"), await cpgArquivo(document.getElementById("ss2_cpg").files[0])); links.push(urlCpg); }
     for (const arq of fotos) {
       const pos = (await obterPosicao()) || window.ssGps;
       const r = await chamarApi({ acao: "salvarFoto", usuario: window.credenciais.usuario, senha: window.credenciais.senha, base64: await carimbarFoto(arq, pos), tipo: "image/jpeg", nome: arq.name });
@@ -7603,6 +7719,8 @@ async function ss2Enviar(btn) {
    ["ss2_sit", "Situação do imóvel"], ["ss2_usuario", "Usuário presente"], ["ss2_leit_corte", "Leitura do corte"],
    ["ss2_cpf", "CPF/CNPJ do novo titular"]].forEach(c => { if (ss2V(c[0])) partes.push(c[1] + ": " + ss2V(c[0])); });
   SS2_RAMAL.forEach(c => { if (ss2V(c[0])) partes.push(c[1] + ": " + ss2V(c[0])); });
+  if (ss2V("ss2_leit_rel")) partes.push("Leitura do HD: " + ss2V("ss2_leit_rel"));
+  if (t === "religacao") partes.push(urlCpg ? "Débito: pago, comprovante anexado: " + urlCpg : "Débito: não tem débito");
   if (ss2V("ss2_leit_ramal")) partes.push("Leitura do HD: " + ss2V("ss2_leit_ramal"));
   if (ss2V("ss2_diam_ramal")) partes.push("Diâmetro do ramal: " + ss2V("ss2_diam_ramal") + " mm");
   if (ss2V("ss2_diam")) partes.push("Diâmetro da rede: " + ss2V("ss2_diam") + " mm");
@@ -8829,7 +8947,7 @@ function naoExecFormHTML(ss, it) {
       <textarea id="neo_${s}" class="campo" rows="2" placeholder="Motivo de não ter executado (obrigatório)"></textarea>
       ${(x => !x || ehCorteSS(x.tipo || x.tipoCurto))(it || (window.slCache || {})[ss]) ? `<div class="nota">Se o motivo for débito pago, o comprovante é obrigatório.</div>${cpgCampo("nec_" + s)}` : ""}
       <button class="acao" style="background:#0b5394" onclick="naoExecutado('${s}', false, this)">Não executado – encerrar a SS</button>
-      <button class="acao" style="background:#4a90d9" onclick="naoExecutado('${s}', true, this)">Não executado – abrir outra SS nova</button>
+      ${cestaAbreOutra() ? `<button class="acao" style="background:#4a90d9" onclick="naoExecutado('${s}', true, this)">Não executado – abrir outra SS nova</button>` : ""}
     </div>`;
 }
 async function naoExecutado(ss, novaSS, btn) {
@@ -9075,7 +9193,7 @@ const quandoVence = d => d.toLocaleString("pt-BR", { day: "2-digit", month: "2-d
 function alertaPrazoHTML(p, digiteam) {
   if (!p) return "";
   const f = quandoVence(p.fim), falta = p.fim - new Date();
-  if (p.vencida) return `<div style="background:#0b5394;color:#fff;border-radius:6px;padding:6px 8px;margin:4px 0;font-weight:bold">⚠ VENCIDA há ${faltaTexto(falta)} – venceu ${f}.${digiteam ? " Não mandar no Digiteam: deve ser encerrada e aberto outro protocolo." : ""}</div>`;
+  if (p.vencida) return `<div style="background:#0b5394;color:#fff;border-radius:6px;padding:6px 8px;margin:4px 0;font-weight:bold">⚠ VENCIDA há ${faltaTexto(falta)} – venceu ${f}.${digiteam ? (cestaAbreOutra() ? " Não mandar no Digiteam: deve ser encerrada e aberto outro protocolo." : " Faça agora e informe o escritório.") : ""}</div>`;
   if (falta < 24 * 36e5) return `<div style="background:#4a90d9;color:#fff;border-radius:6px;padding:6px 8px;margin:4px 0;font-weight:bold">⏰ Vence ${f} – faltam ${faltaTexto(falta)}</div>`;
   return `<div style="font-size:14px;color:#0b5394;font-weight:600;margin:3px 0">⏳ Vence ${f} – faltam ${faltaTexto(falta)}</div>`;
 }
@@ -9153,7 +9271,7 @@ async function carregarSSLista(filtro) {
     const marcarTodas = tipoSel ? `<label style="display:block;margin:6px 0;font-weight:600"><input type="checkbox" checked onchange="document.querySelectorAll('.sl_sel').forEach(c => c.checked = this.checked)"> Marcar todas as ${lista.length} de ${tipoSel}${bairroSel ? " – " + sspEsc(bairroSel) : ""}</label>` : "";
     box.innerHTML = meusHTML + barraP + barraL + barraT + barraB + avisoCorte + marcarTodas + (lista.length ? lista.map(x => `<div class="card" style="margin-bottom:6px">
         <label>${ehNoDigiteam(x.situacao) ? "" : `<input type="checkbox" class="sl_sel" ${tipoSel ? "checked" : ""} value="${x.ss}" data-tipo="${String(x.tipo).replace(/"/g, "")}" data-loc="${x.loc}" data-nome="${String(x.nome).replace(/"/g, "")}" data-mat="${x.mat}">`} <b>SS ${x.ss}</b> · ${x.tipo}</label><br>${ehNoDigiteam(x.situacao) ? DIGI_TARJA : ""}
-        ${/SUBSTITUI A SS/i.test(x.nome) ? `<div style="background:#4a90d9;color:#fff;border-radius:6px;padding:6px 8px;margin:4px 0;font-weight:bold">⚠ ${String(x.nome).match(/SUBSTITUI A SS[^|]*/i)[0]} – o prazo da antiga foi perdido. Esta nova NÃO PODE perder o prazo.</div>` : ""}
+        ${cestaAbreOutra() && /SUBSTITUI A SS/i.test(x.nome) ? `<div style="background:#4a90d9;color:#fff;border-radius:6px;padding:6px 8px;margin:4px 0;font-weight:bold">⚠ ${String(x.nome).match(/SUBSTITUI A SS[^|]*/i)[0]} – o prazo da antiga foi perdido. Esta nova NÃO PODE perder o prazo.</div>` : ""}
         ${x.esp ? `<div style="font-size:14px;color:#0b5394;font-weight:600">${sspEsc(x.esp)}</div>` : ""}
         ${x.cesta ? CESTA_HTML : ""}${alertaPrazoHTML(prazoSS(x.tipo, x.aberturaTxt, x.venc), true)}
         <span style="font-size:14px">${String(x.nome).replace(/\|?\s*SUBSTITUI A SS[^|]*/i, "")} · matrícula ${x.mat} · ${x.loc}${x.end || x.bairro ? "<br>📍 " + sspEsc([x.end, x.bairro].filter(Boolean).join(" – ")) : ""}${x.hid ? "<br>🔢 Hidrômetro: <b>" + sspEsc(x.hid) + "</b>" : ""}${x.obs ? "<br>📝 <b>Obs.:</b> " + sspEsc(x.obs) : ""}<br>Aberta em ${fmt(x.abertura)}</span>
@@ -14256,7 +14374,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "28/12 12h42";
+const VERSAO_PAINEL = "29/12 9h20";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
