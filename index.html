@@ -80,7 +80,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="atualizarAgora()" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 29/12 18h31</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 30/12 22h58</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -3448,6 +3448,7 @@ function mostrarMenu(itens, titulo) {
   for (const [quemN, telaN, rotN] of [[["luzenildo", "carlito", "francisco", "joaquim", "tiago", "thiago"], "nivelGraf_sd", "Níveis da ETA São Desidério"], [["isaque", "isaac", "genildo", "janiogualberto", "ivo"], "nivelGraf_mozondo", "Níveis da ETA Mozondó"]])
     if (!pilha.length && !(window.MODO_GERENTE && !emPrevia()) && quemN.some(n => identidadeAtual().includes(n))) { const kN = itens.findIndex(i => i.tela === "telemetria"), kO = itens.findIndex(i => i.nome === "Outros"), p = kN >= 0 ? kN + 1 : kO >= 0 ? kO : itens.length; itens = [...itens.slice(0, p), { nome: rotN, tela: telaN }, ...itens.slice(p)]; }
   const soPrincipal = itens; if (!pilha.length && !itens.some(i => i.grupo)) itens = maisNoInicio(itens); // 26/12 (Deyse): os botões de "Outros" aparecem na própria tela inicial
+  if (!pilha.length) itens = tiraBotoes30(itens); // 30/12 (Deyse)
 window.menuNaTela = itens; // a lista exatamente como aparece na tela (abrir(i) usa esta lista)
   const app = document.getElementById("app");
   let html = "";
@@ -13646,6 +13647,20 @@ const MAIS_GRUPOS = [["ETAs e qualidade da água", ["obsEquipe", "quim3", "ponto
   ["Carro, motos e abastecimento", ["usoCarro", "usoMoto", "checklistMoto", "abastecimento"]],
   ["Relatórios e dados", ["resumoGerencia", "cronograma", "medicao", "backup", "baseLocImport", "baseMatriculas"]]];
 const MAIS_NOME = { alertaPrefeitura: "Contas da prefeitura e prazos", metasAdmin: "Metas – lançar", metas: "Metas de todos", mapaPedidos: "Pedidos de SS da equipe" };
+// 30/12 (Deyse): botões que saem da tela de cada pessoa (os pedidos passam a ser pelo WhatsApp). Só escondem: as telas e os registros continuam.
+const T30_PEDIDOS = ["horaExtra", "horaExtraHist", "ferias", "pedidoUNBA", "aquisicao", "conserto", "usoCarro"];
+const T30_EQUIPE = [...T30_PEDIDOS, "ssPedido", "meusPedidos", "pedido2aVia", "segundaVia", "checklistMoto", "epi"];
+const T30_ETA = [...T30_PEDIDOS, "usoMoto", "visitaEta", "manutEta"];
+const T30_DEYSE = ["ssPedido", "excelDemandas", "pedido2aVia"], T30_GRUPOS = ["ETAs e qualidade da água", "SS e demandas", "Equipe", "Pedidos de material e compras", "Carro, motos e abastecimento"];
+const T30_THIAGO = ["telemetria", "nivelGraf_sd", "abastecimento", "mapaCompleto", "almoxarifado", "almoxarifadoCatalogo", "cronograma", "coelba"]; // só estes ficam
+function tiraBotoes30(itens) {
+  const id = String(identidadeAtual() || ""), eh = l => l.some(n => id.includes(n));
+  const filtra = (l, fica) => l.map(i => i.sub ? Object.assign({}, i, { sub: filtra(i.sub, fica) }) : i).filter(i => i.sub ? i.sub.length : fica(i));
+  if (window.MODO_GERENTE && !emPrevia()) return id.includes("deyse") ? filtra(itens, i => !T30_DEYSE.includes(i.tela)).filter(i => /^almoxarifado/.test(i.tela || "") || !T30_GRUPOS.includes(i.mais)) : itens;
+  if (eh(["thiago", "tiago"])) return filtra(itens, i => T30_THIAGO.includes(i.tela));
+  const fora = eh(["genildo"]) ? [...T30_EQUIPE, "pontosColeta", "ocorAbrir", "ocorMinhas"] : eh(["luzenildo", "joaquim", "francisco", "carlito", "isaque", "isaac", "janiogualberto", "ivo"]) ? T30_EQUIPE : eh(["eduardo", "acacio", "janiolima", "igor", "oseias"]) ? T30_ETA : null;
+  return fora ? filtra(itens, i => !fora.includes(i.tela)) : itens;
+}
 function maisNoInicio(itens) {
   const k = itens.findIndex(i => i.nome === "Outros" && i.sub); if (k < 0) return itens; const ger = hGer(), princ = itens.filter((_, i) => i !== k), tela1 = i => i.tela || ((i.sub || [])[0] || {}).tela, ja = new Set(princ.filter(i => !i.sub).map(i => i.tela + "|" + (i.local || ""))), v = [];
   itens[k].sub.flatMap(i => i.nome === "Demandas" || i.nome === "Adicionar informações" ? i.sub : [i]).forEach(i => { const c = i.sub ? i.nome : i.tela + "|" + (i.local || ""); if (ja.has(c)) return; ja.add(c); const g = ger ? MAIS_GRUPOS.findIndex(q => q[1].includes(tela1(i))) : 0; v.push(Object.assign({}, i, { nome: (ger && MAIS_NOME[i.tela]) || i.nome, prioridade: false, grande: false, mais: g < 0 ? "Outras funções" : ger ? MAIS_GRUPOS[g][0] : "Outros", ordem: g < 0 ? 99 : g })); });
@@ -14384,7 +14399,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "29/12 14h40";
+const VERSAO_PAINEL = "30/12 22h58";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
