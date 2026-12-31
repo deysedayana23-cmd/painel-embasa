@@ -80,7 +80,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="atualizarAgora()" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 30/12 23h12</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 31/12 08h05</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -5826,23 +5826,47 @@ async function ddAcertarItens(d) {
     const r = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "SSAbertas" });
     const linhas = ((r && r.dados) || []).slice(1).filter(l => String(l[0] || "").trim());
     if (linhas.length > 50) {
-      const m = {}, abertas = {}, digi = {};
+      const m = {}, abertas = {}, digi = {}, pz = {};
       linhas.forEach(l => { const s = String(l[0]).replace(/^'/, "").trim(), sit = String(l[5] || ""); m[s] = String(l[12] || ""); delete abertas[s]; delete digi[s]; if (!/^saiu|encerrad|cancelad|conclu|escrit/i.test(sit) && !/^\s*57\s*-/.test(String(l[1] || ""))) { /* tipo 57 (análise de consumo) é do escritório, não vai a campo */ abertas[s] = l; if (ehNoDigiteam(sit)) digi[s] = 1; } });
-      window.ddObsSSA = m; window.ddNoDigi = digi;
+      Object.keys(abertas).forEach(s => { pz[s] = ddPzDe(abertas[s]); });
+      window.ddObsSSA = m; window.ddNoDigi = digi; window.ddPz = pz;
       const area = ddAreaDoUsuario(d.quem);
       if (area) {
         const novos = Object.keys(abertas).filter(s => area(abertas[s]) && !d.itens.some(x => String(x[0]) === s)).map(s => { const l = abertas[s];
           return [s, ddTipoPadrao(String(l[1] || "") + (l[15] ? " · " + l[15] : "")), String(l[7] || "").replace(/^'/, ""), String(l[9] || ""), "", String(l[2] || ""), String(l[12] || "")]; });
         d = Object.assign({}, d, { itens: d.itens.map(x => { const t = ddTipoPadrao(x[1]); return t === x[1] ? x : [x[0], t, ...x.slice(2)]; }).filter(x => abertas[String(x[0])] || !/^\d{9,}$/.test(String(x[0]))).concat(novos) });
-        try { localStorage.setItem(chave, JSON.stringify({ itens: d.itens, digi: Object.keys(digi).filter(s => d.itens.some(x => String(x[0]) === s)) })); } catch (e) {}
+        try { localStorage.setItem(chave, JSON.stringify({ itens: d.itens, digi: Object.keys(digi).filter(s => d.itens.some(x => String(x[0]) === s)), pz: Object.fromEntries(d.itens.filter(x => pz[String(x[0])]).map(x => [String(x[0]), pz[String(x[0])]])) })); } catch (e) {}
       }
       return d;
     }
   } catch (e) {}
-  try { const g = JSON.parse(localStorage.getItem(chave) || "null"); if (g && g.itens) { window.ddNoDigi = {}; g.digi.forEach(s => { window.ddNoDigi[s] = 1; }); return Object.assign({}, d, { itens: g.itens }); } } catch (e) {}
+  try { const g = JSON.parse(localStorage.getItem(chave) || "null"); if (g && g.itens) { window.ddNoDigi = {}; g.digi.forEach(s => { window.ddNoDigi[s] = 1; }); window.ddPz = g.pz || {}; return Object.assign({}, d, { itens: g.itens }); } } catch (e) {}
   return d;
 }
 const ddDigi = ss => !!(window.ddNoDigi || {})[String(ss)];
+// 31/12 (Deyse): data de abertura, contagem regressiva do prazo e "URGENTE" quando faltam menos de 24 h ou já venceu.
+// Corte por falta de pagamento mostra a data e o prazo, mas não leva o "URGENTE" (cortes têm calendário próprio).
+const DD_URG_MS = 24 * 36e5;
+function ddPzDe(l) {
+  const z = n => String(n).padStart(2, "0"), br = d => `${z(d.getDate())}/${z(d.getMonth() + 1)}/${d.getFullYear()} ${z(d.getHours())}:${z(d.getMinutes())}`;
+  const ab = dataSS(l[3]), vc = dataSS(l[4]), c = l.slice();
+  if (vc && !vc.getHours() && !vc.getMinutes() && !/\d{2}:\d{2}/.test(String(l[4]))) vc.setHours(23, 59);
+  c[3] = ab ? br(ab) : ""; c[4] = vc ? br(vc) : "";
+  const fim = cestaFim(c);
+  return { ab: ab ? ab.getTime() : 0, fim: fim ? fim.getTime() : 0, corte: ehCorteSS(l[1]) ? 1 : 0 };
+}
+const ddPzVe = ss => (window.ddPz || {})[String(ss)];
+const ddUrgente = ss => { const p = ddPzVe(ss); return !!(p && p.fim && !p.corte && p.fim - Date.now() < DD_URG_MS); };
+const ddFaltaTxt = fim => { const f = fim - Date.now(); return f < 0 ? "⚠ Vencida há " + faltaTexto(f) : "⏳ Faltam " + faltaTexto(f); };
+const ddFaltaCor = fim => fim - Date.now() < DD_URG_MS ? "#b91c1c" : "#475569";
+const ddFaltaSpan = fim => `<span class="ddFalta" data-fim="${fim}" style="font-weight:700;color:${ddFaltaCor(fim)}">${ddFaltaTxt(fim)}</span>`;
+const ddAbTxt = ms => new Date(ms).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", " às");
+function ddPzBloco(ss) {
+  const p = ddPzVe(ss); if (!p || (!p.ab && !p.fim)) return "";
+  const u = ddUrgente(ss);
+  return `<div class="ddPzB" style="background:${u ? "#fee2e2" : "#f1f5f9"};border-radius:8px;padding:8px;margin-top:6px;font-size:15px">${u ? '<b style="color:#b91c1c">🔴 URGENTE</b><br>' : ""}${p.ab ? `📅 Aberta em <b>${ddAbTxt(p.ab)}</b>` : ""}${p.fim ? `${p.ab ? "<br>" : ""}Prazo: <b>${ddAbTxt(p.fim)}</b> · ${ddFaltaSpan(p.fim)}` : ""}</div>`;
+}
+setInterval(() => document.querySelectorAll(".ddFalta").forEach(e => { const f = Number(e.dataset.fim); e.textContent = ddFaltaTxt(f); e.style.color = ddFaltaCor(f); }), 30000);
 async function ddCarregar() {
   const box = document.getElementById("dd_box"); if (!box) return;
   await ddBaixarJson();
@@ -5895,7 +5919,7 @@ async function ddCarregar() {
       <b style="font-size:18px">${n + 1}º · ${ehConta ? "Conta retida a entregar" : "SS " + sspEsc(ss)}</b>
       <div style="font-weight:600;color:#0b5394">${sspEsc(tipo)}</div>
       <div style="font-size:15px">Matrícula <b>${sspEsc(mat)}</b> · ${sspEsc(bairro)}</div>
-      ${digi ? DIGI_TARJA : ""}${ddBlocoObs(x, tipo)}
+      ${exe[ss] ? "" : ddPzBloco(ss)}${digi ? DIGI_TARJA : ""}${ddBlocoObs(x, tipo)}
       ${ddBlocoCliente(mat ? deb[lmNorm(mat)] || deb[mat] : deb[lmNorm(ss)], cli[sspLimpo(String(mat || ""))])}
       ${ehCorteSS(tipo) ? wzcBloco(ss, mat) : ddBlocoTelefone(n, ss)}
       ${mat ? ddBlocoDebito(deb[lmNorm(mat)] || deb[mat], tipo, enc, ss) : ""}
@@ -6077,18 +6101,20 @@ function ddFiltrosHtml(d, exe, enc) {
   // 16/12 (Deyse): no celular a lista de tipos ficava enorme; mostra só o nome curto do serviço (o valor do filtro continua o completo)
   const curto = v => { const e = String(v).split("·").pop().replace(/^\s*\d+\s*-\s*/, "").trim(); const t = (e || String(v)).toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase()); return t.length > 32 ? t.slice(0, 31) + "…" : t; };
   const opt = (lista, sel, enc) => lista.map(([v, q]) => `<option value="${sspEsc(v)}"${v === sel ? " selected" : ""}>${sspEsc(enc ? curto(v) : v)} (${q})</option>`).join("");
-  const vis = d.itens.filter(x => ddPassaFiltro(x, exe)).length;
+  const vis = d.itens.filter(x => ddPassaFiltro(x, exe)).length, nUrg = d.itens.filter(x => ddUrgente(x[0]) && !(exe || {})[x[0]]).length;
   return `<div class="card" style="margin-bottom:8px;background:#f1f5f9">
     <b>Filtrar</b>
     <select class="campo" onchange="window.ddFiltro.tipo=this.value;ddCarregar()"><option value="">Todos os serviços (${d.itens.length})</option>${opt(tipos, f.tipo, true)}</select>
     <select class="campo" onchange="window.ddFiltro.bairro=this.value;ddCarregar()"><option value="">Todos os bairros</option>${opt(bairros, f.bairro)}</select>
     <!-- 03/12: caixinha "só as que faltam" removida; o filtro de serviço/bairro atualiza sozinho -->
-    ${f.tipo || f.bairro || f.ss ? `<div class="nota" style="margin:4px 0 0">Mostrando ${vis} de ${d.itens.length} · <a href="#" onclick="window.ddFiltro={tipo:'',bairro:'',falta:false};ddCarregar();return false">limpar filtro</a></div>` : ""}
+    ${nUrg || f.urg ? `<button class="acao" style="background:${f.urg ? "#7f1d1d" : "#b91c1c"}" onclick="window.ddFiltro.urg=!window.ddFiltro.urg;ddCarregar()">${f.urg ? "Mostrar todas" : "🔴 Ver só as urgentes (" + nUrg + ")"}</button>` : ""}
+    ${f.tipo || f.bairro || f.ss || f.urg ? `<div class="nota" style="margin:4px 0 0">Mostrando ${vis} de ${d.itens.length} · <a href="#" onclick="window.ddFiltro={tipo:'',bairro:'',falta:false};ddCarregar();return false">limpar filtro</a></div>` : ""}
   </div>`;
 }
 function ddPassaFiltro(x, exe) {
   const f = window.ddFiltro || {};
   if (f.ss && String(x[0]) !== String(f.ss)) return false; // aberta pelo botão vermelho da cesta
+  if (f.urg && (!ddUrgente(x[0]) || (exe || {})[x[0]])) return false;
   if (f.tipo && ddTipoCurto(x[1]) !== f.tipo) return false;
   if (f.bairro && String(x[3] || "").trim() !== f.bairro) return false;
   return true;
@@ -6533,16 +6559,19 @@ function ddCompactar(box, enc) {
     const bairro = (ident.split("·")[1] || "").trim();
     const total = (txt.match(/conta\(s\) em aberto · total\s*(R\$\s*[\d.,]+)/) || [])[1] || "";
     const info = enc ? ((txt.match(/Informado:\s*([^\n]{0,70})/) || [])[1] || "").trim() : (/Concluído – localização/.test(txt) ? "localização e fachada enviadas" : "");
-    const ok = !!info, chip = ddAcChip(tipo);
+    const ok = !!info, chip = ddAcChip(tipo), pz = ok ? null : ddPzVe(mt[2]), urg = !ok && ddUrgente(mt[2]);
     const w = document.createElement("div"); w.className = "ddAc"; w.dataset.ss = mt[2];
     w.style.cssText = "margin-bottom:8px;border:1px solid #cbd5e1;border-radius:12px;overflow:hidden;background:#fff";
-    w.innerHTML = `<button type="button" class="ddRow" onclick="ddAbrir(this)" aria-expanded="false" style="display:flex;align-items:center;gap:10px;width:100%;min-height:64px;padding:10px 12px;background:${ok ? "#f0fdf4" : "#fff"};border:none;text-align:left;font:inherit;color:#1e293b;cursor:pointer">
+    if (urg) w.dataset.urg = "1";
+    w.innerHTML = `<button type="button" class="ddRow" onclick="ddAbrir(this)" aria-expanded="false" style="display:flex;align-items:center;gap:10px;width:100%;min-height:64px;padding:10px 12px;background:${ok ? "#f0fdf4" : urg ? "#fef2f2" : "#fff"};border:none;text-align:left;font:inherit;color:#1e293b;cursor:pointer">
       <span style="flex:none;width:32px;height:32px;border-radius:999px;background:${ok ? "#15803d" : "#e0ecf8"};color:${ok ? "#fff" : "#0b5394"};font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center">${ok ? '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>' : mt[1]}</span>
       <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
         <span style="font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${sspEsc(nome || ("Matrícula " + ((ident.match(/\d{6,}/) || [""])[0])))}</span>
-        <span style="font-size:13px;color:${ok ? "#15803d" : "#475569"};${ok ? "font-weight:600;" : ""}white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${sspEsc(ok ? (enc ? "Informada: " : "Concluída: ") + info : (bairro ? bairro + " · " : "") + "SS " + mt[2])}</span>
+        <span style="font-size:13px;color:${ok ? "#15803d" : "#475569"};${ok ? "font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" : ""}">${sspEsc(ok ? (enc ? "Informada: " : "Concluída: ") + info : (bairro ? bairro + " · " : "") + "SS " + mt[2])}</span>
+        ${pz && pz.ab ? `<span style="font-size:13px;color:#475569">📅 Aberta ${ddAbTxt(pz.ab).replace(" às", "")}</span>` : ""}${pz && pz.fim ? `<span style="font-size:13px">${ddFaltaSpan(pz.fim)}</span>` : ""}
       </span>
       <span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+        ${urg ? '<span style="background:#b91c1c;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px">🔴 URGENTE</span>' : ""}
         <span style="background:${chip.bg};color:${chip.cor};font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px">${sspEsc(chip.txt)}</span>
         ${card.dataset.digi ? '<span style="background:#5b21b6;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px">📲 NO DIGITEAM</span>' : ""}
         ${total ? '<span style="font-size:14px;font-weight:700;color:#b91c1c">' + sspEsc(total) + '</span>' : ""}
@@ -14473,7 +14502,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "30/12 23h12";
+const VERSAO_PAINEL = "31/12 08h05";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
