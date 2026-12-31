@@ -80,7 +80,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="atualizarAgora()" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 30/12 22h58</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 30/12 23h12</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -3448,7 +3448,7 @@ function mostrarMenu(itens, titulo) {
   for (const [quemN, telaN, rotN] of [[["luzenildo", "carlito", "francisco", "joaquim", "tiago", "thiago"], "nivelGraf_sd", "Níveis da ETA São Desidério"], [["isaque", "isaac", "genildo", "janiogualberto", "ivo"], "nivelGraf_mozondo", "Níveis da ETA Mozondó"]])
     if (!pilha.length && !(window.MODO_GERENTE && !emPrevia()) && quemN.some(n => identidadeAtual().includes(n))) { const kN = itens.findIndex(i => i.tela === "telemetria"), kO = itens.findIndex(i => i.nome === "Outros"), p = kN >= 0 ? kN + 1 : kO >= 0 ? kO : itens.length; itens = [...itens.slice(0, p), { nome: rotN, tela: telaN }, ...itens.slice(p)]; }
   const soPrincipal = itens; if (!pilha.length && !itens.some(i => i.grupo)) itens = maisNoInicio(itens); // 26/12 (Deyse): os botões de "Outros" aparecem na própria tela inicial
-  if (!pilha.length) itens = tiraBotoes30(itens); // 30/12 (Deyse)
+  if (!pilha.length) itens = inatBotoesMenu(tiraBotoes30(itens)); // 30/12 (Deyse)
 window.menuNaTela = itens; // a lista exatamente como aparece na tela (abrir(i) usa esta lista)
   const app = document.getElementById("app");
   let html = "";
@@ -3484,6 +3484,7 @@ window.menuNaTela = itens; // a lista exatamente como aparece na tela (abrir(i) 
   app.innerHTML = html;
   window.scrollTo(0,0);
   if (!pilha.length) setTimeout(avisosMostrar, 0);
+  if (!pilha.length && itens.some(i => i.tela === "matInativas")) setTimeout(inatRotulos, 0);
   if (!pilha.length && CESTA_LIGADA) setTimeout(cestaMenu, 0); // 29/12 (Deyse)
   if (princ.some(i => CONTAGEM_SS_TELAS[i.tela])) atualizarContagemSS();
   if (itens.some(i => i.tela === "locConfirmadas")) lcContarNovas();
@@ -8928,14 +8929,15 @@ async function pedirInativa(mat, tipo, btn) {
   const x = (window.inatCache || {})[mat]; if (!x || (btn && btn.disabled)) return;
   const cred = { usuario: window.credenciais.usuario, senha: window.credenciais.senha };
   let leitura = "", obs = "", fotos = "";
-  if (tipo === "religacao") {
+  if (tipo !== "2via") {
     leitura = String((document.getElementById("inatl_" + mat) || {}).value || "").trim();
     obs = String((document.getElementById("inato_" + mat) || {}).value || "").trim();
-    if (!leitura) { alert("Informe a leitura do hidrômetro."); return; }
+    if (tipo === "religacao" && !leitura) { alert("Informe a leitura do hidrômetro."); return; }
+    if (tipo !== "religacao" && !((document.getElementById("inatp_" + mat) || {}).files || []).length) { alert("Tire a foto do local."); return; }
   } else if (!confirm("Pedir a 2ª via da matrícula " + mat + " (" + x.nome + ")? O escritório manda o PDF aqui e você recebe um aviso.")) return;
   sspTravar(btn);
   try {
-    const arq = tipo === "religacao" ? ((document.getElementById("inatp_" + mat) || {}).files || [])[0] : null;
+    const arq = tipo !== "2via" ? ((document.getElementById("inatp_" + mat) || {}).files || [])[0] : null;
     if (arq) {
       const pos = await obterPosicao();
       const r = await chamarApi({ acao: "salvarFoto", ...cred, base64: await carimbarFoto(arq, pos), tipo: "image/jpeg", nome: arq.name });
@@ -8945,10 +8947,82 @@ async function pedirInativa(mat, tipo, btn) {
     const res = await chamarApi({ acao: "gravarVarias", ...cred, aba: "PedidoInativa",
       linhas: [[new Date().toISOString(), window.credenciais.usuario, "'" + mat, tipo, x.grupo, x.nome, [x.end, x.bairro].filter(Boolean).join(" – "), leitura, obs, fotos, "pendente", "", ""]] });
     if (res.erro) { alert(res.erro); sspDestravar(btn); return; }
-    alert(tipo === "2via" ? "2ª via pedida. Você recebe um aviso quando o PDF chegar (em \"Meus pedidos\", no alto desta tela)." : "Pedido de religação enviado ao escritório.");
-    carregarInativas();
+    alert(tipo === "2via" ? "2ª via pedida. Você recebe um aviso quando o PDF chegar (em \"Meus pedidos\", no alto desta tela)." : tipo === "religacao" ? "Pedido de religação enviado ao escritório." : "Informação enviada ao escritório.");
+    if (document.getElementById("mi_box")) miCarregar(true); else carregarInativas();
   } catch (e) { alert("Não consegui enviar: " + (e && e.message ? e.message : "erro") + ". Tente de novo."); sspDestravar(btn); }
 }
+// ===== 30/12 (Deyse): MATRÍCULAS INATIVAS e MATRÍCULAS CORTADAS – cada um vê só as da área dele, separadas por bairro =====
+// Dados: abas Inativas (matrícula, endereço, hidrômetro, último corte) e DebitoMatricula (débitos e PDF da 2ª via), atualizadas pela rotina das 6h.
+// Pedidos na aba PedidoInativa: religacao | suprimida | sem_hd | 2via.
+const MI_QUEM = ["ramon", "renato", "isaque", "isaac", "genildo", "luzenildo", "francisco", "joaquim", "carlito", "janiogualberto", "ivo"];
+const MI_TIPO = { religacao: "🔌 Religação", suprimida: "🚫 Ligação suprimida", sem_hd: "⚠ Sem hidrômetro", "2via": "📄 2ª via", religacao_ss: "💧 Religação" };
+function miEu() { const id = String(identidadeAtual() || ""); return (window.MODO_GERENTE && !emPrevia()) ? "" : MI_QUEM.find(n => id.includes(n)) || ""; }
+function miEhMinha(x, q) {
+  const onde = normalizarNome([x.loc, x.setor, x.bairro].join(" ")), loc = normalizarNome(x.loc), bai = /saomarcos|passagemdepedra/.test(onde), sede = /^(hum|um|dois)de/.test(normalizarNome(x.setor)) || ["1", "2"].includes(String(x.setor).trim());
+  if (["luzenildo", "joaquim", "francisco", "carlito"].includes(q)) return loc === "saodesiderio";
+  if (["ramon", "renato"].includes(q)) return loc === "angico";
+  if (["janiogualberto", "ivo"].includes(q)) return loc === "baianopolis" || bai;
+  if (["isaque", "isaac"].includes(q)) return loc === "catolandia" && !bai && sede;
+  if (q === "genildo") return !bai && (loc === "mozondo" || loc === "buriticortado" || (loc === "catolandia" && !sede));
+  return false;
+}
+function inatBotoesMenu(itens) {
+  if (!miEu()) return itens;
+  const g = itens.some(i => i.grupo) ? { grupo: "servicos" } : {}, l = itens.filter(i => i.tela !== "inativas"), n = [{ nome: "Matrículas inativas", tela: "matInativas" }, { nome: "Matrículas cortadas", tela: "matCortadas" }].map(i => Object.assign(i, g));
+  const k = l.findIndex(i => i.tela === "despachoDia"), p = k >= 0 ? k + 1 : g.grupo ? l.length : 0;
+  return [...l.slice(0, p), ...n, ...l.slice(p)];
+}
+async function miDados(novo) {
+  if (!novo && window.miCache && Date.now() - window.miCache.em < 3e5) return window.miCache;
+  const cr = { usuario: window.credenciais.usuario, senha: window.credenciais.senha }, le = a => chamarApi({ acao: "listar", ...cr, aba: a });
+  const [i, p, d, st] = await Promise.all([le("Inativas"), le("PedidoInativa").catch(() => ({ dados: [] })), le("DebitoMatricula").catch(() => ({ dados: [] })), le("ImportSCIStatus").catch(() => ({ dados: [] }))]);
+  if (i.erro) throw new Error(i.erro);
+  const q = miEu(), deb = {}; (d.dados || []).slice(1).forEach(l => { const m = sspLimpo(l[0]); if (/^\d{6,}$/.test(m)) deb[m] = l; });
+  const lista = (i.dados || []).slice(1).map(l => ({ mat: sspLimpo(l[0]), loc: l[1], setor: l[2], nome: l[3], sit: String(l[5] || ""), bairro: l[6], end: l[7], hid: l[8], meses: l[9], valor: l[10], corte: l[11], grupo: l[12] })).filter(x => x.mat && miEhMinha(x, q));
+  const s = (st.dados || []).slice(1).find(x => x[0] === "Inativas");
+  return window.miCache = { em: Date.now(), lista, deb, ped: inatPedidos(p.dados), quando: s ? s[1] : "" };
+}
+const miDo = (c, tela) => { const pend = new Set(c.ped.filter(p => p.tipo === "religacao").map(p => p.mat)); return c.lista.filter(x => /cort/i.test(x.sit) === (tela === "matCortadas") && !pend.has(x.mat)); };
+async function inatRotulos() {
+  try {
+    const c = await miDados(); (window.menuNaTela || []).forEach((it, i) => { if (!["matInativas", "matCortadas"].includes(it.tela)) return;
+      const b = [...document.querySelectorAll("#app button")].find(x => x.getAttribute("onclick") === `abrir(${i})`); if (!b) return;
+      b.innerHTML = `<span>${it.nome} (${miDo(c, it.tela).length})<br><span style="font-size:12px;font-weight:normal">${c.quando ? "Atualizado em " + formatarQuando(c.quando) : "Lista ainda não enviada"}</span></span>`; });
+  } catch (e) {}
+}
+const miTela = (t, titulo) => { window.miT = t; window.miBairro = ""; window.miBusca = ""; setTimeout(miCarregar, 0); return `<h2>${titulo}</h2><div id="mi_box">Carregando...</div>`; };
+Object.assign(TELAS, { matInativas: () => miTela("matInativas", "Matrículas inativas"), matCortadas: () => miTela("matCortadas", "Matrículas cortadas") });
+async function miCarregar(novo) {
+  const box = document.getElementById("mi_box"); if (!box) return; let c;
+  try { c = await miDados(novo); } catch (e) { box.textContent = "Não consegui carregar. Verifique a internet."; return; }
+  const l = miDo(c, window.miT), nb = x => String(x.bairro || "Sem bairro") + (normalizarNome(x.loc) === normalizarNome(x.grupo) ? "" : " – " + x.loc), q = {}; l.forEach(x => { const b = nb(x); q[b] = (q[b] || 0) + 1; });
+  window.inatCache = {}; l.forEach(x => { window.inatCache[x.mat] = x; }); window.miBairros = Object.keys(q).sort((a, b) => a.localeCompare(b));
+  const eu = normalizarNome(window.credenciais.usuario), meus = c.ped.filter(p => normalizarNome(p.quem) === eu).sort((a, b) => String(b.quando).localeCompare(String(a.quando))).slice(0, 15);
+  const topo = `<div class="card" style="margin-bottom:8px"><b>${c.quando ? "Atualizado em " + formatarQuando(c.quando) : "Lista ainda não enviada pelo escritório"}</b><br>${l.length} matrícula(s) da sua área</div>`
+    + (meus.length ? `<details class="card" style="margin-bottom:8px"><summary><b>Meus pedidos (${meus.length})</b></summary>${meus.map(p => `<div style="border-top:1px solid #eee;margin-top:6px;padding-top:6px;font-size:15px"><b>${MI_TIPO[p.tipo] || p.tipo}</b> · ${sspEsc(p.mat)} · ${sspEsc(p.nome)}<br>${p.feito ? "✅ Respondido em " + formatarQuando(p.feito.em) + (/^https?:/.test(p.feito.pdf) ? ` · <a href="${sspEsc(p.feito.pdf)}" target="_blank"><b>Abrir PDF</b></a>` : "") : "⏳ Aguardando o escritório"}</div>`).join("")}</details>` : "")
+    + `<input class="campo" placeholder="Buscar por matrícula, nome, rua ou hidrômetro" value="${sspEsc(window.miBusca)}" onchange="window.miBusca=this.value;miCarregar()">`;
+  const busca = normalizarNome(window.miBusca) || "", num = window.miBusca.replace(/\D/g, "");
+  if (window.miBusca) { const v = l.filter(x => (busca && normalizarNome([x.nome, x.end, x.bairro].join(" ")).includes(busca)) || (num.length > 2 && (x.mat + " " + String(x.hid).replace(/\D/g, "")).includes(num))); box.innerHTML = topo + (v.length ? v.slice(0, 80).map(x => miCartao(x, c)).join("") : "<p>Nenhuma matrícula encontrada.</p>"); return; }
+  box.innerHTML = topo + (l.length ? window.miBairros.map((b, i) => `<details class="card" style="margin-bottom:8px" ontoggle="miAbre(this,${i})"><summary style="font-size:17px"><b>${sspEsc(b)}</b> (${q[b]})</summary><div></div></details>`).join("") : "<p>Nenhuma matrícula nesta lista.</p>");
+  window.miVer = i => l.filter(x => nb(x) === window.miBairros[i]).sort((a, b) => String(a.end).localeCompare(String(b.end))).map(x => miCartao(x, c)).join("");
+}
+function miAbre(d, i) { const b = d.lastElementChild; if (d.open && !b.innerHTML) b.innerHTML = window.miVer(i); }
+function miCartao(x, c) {
+  const m = sspEsc(x.mat), d = c.deb[x.mat], pdf = d && /^https?:/.test(String(d[11] || "")) ? String(d[11]) : "", ja = c.ped.filter(p => p.mat === x.mat && p.tipo !== "2via" && !p.feito), bt = (t, r) => `<button class="acao" style="flex:1 1 45%;margin:0;background:#0b5394" onclick="miForm('${m}','${t}')">${r}</button>`;
+  const temDeb = x.meses && String(x.meses) !== "0", ref = d && String(d[6] || "").trim();
+  return `<div style="border-top:1px solid #ddd;margin-top:10px;padding-top:10px"><div style="font-size:17px;font-weight:bold">${sspEsc(x.nome)}</div><div>📍 ${sspEsc(x.end)}</div>
+    <div>Matrícula <b>${m}</b> · Hidrômetro <b>${x.hid ? sspEsc(x.hid) : "não consta"}</b></div><div>Água cortada em <b>${x.corte ? sspEsc(x.corte) : "data não consta"}</b></div>
+    <div><b>Débito:</b> ${temDeb ? sspEsc(x.meses) + " mês(es) · " + sspEsc(x.valor) : ref ? sspEsc(d[2]) : "não consta"}</div>${ref ? `<details><summary>Ver as contas</summary><div style="font-size:14px">${ref.split(" · ").map(sspEsc).join("<br>")}<br><span class="nota">Conferido em ${formatarQuando(d[5])}</span></div></details>` : ""}
+    ${ja.length ? `<div style="background:#dcfce7;border-radius:8px;padding:6px 8px;margin-top:6px"><b>Já informado:</b> ${ja.map(p => MI_TIPO[p.tipo] || p.tipo).join(", ")}</div>` : ""}
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${bt("religacao", "🔌 Está ligada – religação")}${bt("suprimida", "🚫 Ligação suprimida")}${bt("sem_hd", "⚠ Sem hidrômetro")}${pdf ? `<a class="acao" style="flex:1 1 45%;margin:0;background:#15803d;color:#fff;text-align:center;text-decoration:none;box-sizing:border-box" href="${sspEsc(pdf)}" target="_blank">📄 Abrir 2ª via</a>` : `<button class="acao" style="flex:1 1 45%;margin:0;background:#0b5394" onclick="pedirInativa('${m}','2via',this)">📄 Pedir 2ª via</button>`}</div>
+    <div id="mif_${m}"></div></div>`;
+}
+function miForm(m, t) {
+  document.getElementById("mif_" + m).innerHTML = `<div style="margin-top:8px;background:#e8f1fb;border-radius:8px;padding:8px"><b>${MI_TIPO[t]}</b>${t === "religacao" ? `<input id="inatl_${m}" class="campo" inputmode="numeric" placeholder="Leitura do hidrômetro (obrigatória)">` : ""}
+    <textarea id="inato_${m}" class="campo" rows="2" placeholder="Observação"></textarea><div style="font-size:14px">Foto${t === "religacao" ? " (opcional)" : " (obrigatória)"}: <input type="file" id="inatp_${m}" accept="image/*" capture="environment"></div>
+    <button class="acao" style="background:#0b5394" onclick="pedirInativa('${m}','${t}',this)">Enviar ao escritório</button></div>`;
+}
+
 // ---- Não executado: o campo informa o motivo; o escritório encerra a SS (ou cancela e abre outra) ----
 function naoExecFormHTML(ss, it) {
   const s = sspEsc(ss); if (it) (window.naoExecCache = window.naoExecCache || {})[ss] = it;
@@ -9021,7 +9095,7 @@ function inatPedidosHTML(lista) {
   window.inatPedCache = {}; lista.forEach((p, i) => { window.inatPedCache[i] = p; });
   return `<div style="background:#0b5394;color:#fff;border-radius:10px;padding:12px;font-size:17px;font-weight:bold;margin-bottom:8px">Religação e 2ª via – pedidos do campo (${lista.length})</div>` +
     lista.map((p, i) => `<div class="card" style="margin-bottom:10px;border-left:6px solid ${p.tipo === "2via" ? "#0b5394" : "#0b5394"}">
-      <div style="font-size:18px;font-weight:bold;color:${p.tipo === "2via" ? "#0b5394" : "#0b5394"}">${p.tipo === "2via" ? "📄 2ª via para entregar ao cliente" : p.tipo === "religacao_ss" ? "💧 Água religada em campo – encerrar a SS " + sspEsc(p.ssOrigem) + " como não executada e gerar a religação" : "🔌 Religação feita em campo – abrir e encerrar no SCI"}</div>
+      <div style="font-size:18px;font-weight:bold;color:${p.tipo === "2via" ? "#0b5394" : "#0b5394"}">${p.tipo === "2via" ? "📄 2ª via para entregar ao cliente" : p.tipo === "religacao_ss" ? "💧 Água religada em campo – encerrar a SS " + sspEsc(p.ssOrigem) + " como não executada e gerar a religação" : p.tipo === "suprimida" ? "🚫 Campo informou: ligação suprimida" : p.tipo === "sem_hd" ? "⚠ Campo informou: sem hidrômetro" : "🔌 Religação feita em campo – abrir e encerrar no SCI"}</div>
       ${p.mat ? `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0"><span style="font-size:22px;font-weight:bold;letter-spacing:1px;background:#e8f1fb;border:2px solid #4a90d9;border-radius:8px;padding:4px 10px">Matrícula ${sspEsc(p.mat)}</span><button onclick="navigator.clipboard.writeText('${sspEsc(p.mat)}').then(() => { this.textContent = '✔ Copiada'; }).catch(() => alert('Matrícula: ${sspEsc(p.mat)}'))" style="padding:8px 12px;border-radius:8px;border:2px solid #0b5394;background:#fff;color:#0b5394;font-weight:bold">📋 Copiar</button></div>`
         : `<div style="background:#0b5394;color:#fff;border-radius:8px;padding:6px 10px;margin:6px 0;font-weight:bold">⚠ Matrícula não informada pelo campo – peça ao agente antes de gerar</div>`}
       <div style="font-size:16px;font-weight:600">${sspEsc(p.nome)}</div>
@@ -14399,7 +14473,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "30/12 22h58";
+const VERSAO_PAINEL = "30/12 23h12";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
