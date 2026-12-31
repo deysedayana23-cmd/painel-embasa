@@ -80,7 +80,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="atualizarAgora()" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 31/12 16h12</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 31/12 19h14</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -6644,6 +6644,7 @@ function p2vCartao(l) {
       + '<a class="acao" style="display:block;text-align:center;margin-top:8px;text-decoration:none;color:#fff" href="https://wa.me/' + (tel ? '55' + tel : '') + '?text=' + encodeURIComponent(txt) + '" target="_blank" rel="noopener">Avisar o cliente pelo WhatsApp</a></div>';
   }
   if (sit === "Não encontrada") return '<div class="card" style="border-left:6px solid #b45309">' + cab + '<div style="margin-top:6px;font-weight:bold;color:#b45309">⚠️ Não encontrada no SCI. Confira o número e peça de novo.</div>' + (mensagem ? '<div class="nota">' + sspEsc(mensagem) + '</div>' : '') + '</div>';
+  if (sit === "Cancelada") return '<div class="card" style="border-left:6px solid #94a3b8">' + cab + '<div style="margin-top:6px;font-weight:bold;color:#475569">Pedido antigo, encerrado na virada do ano. Se ainda precisar da 2ª via, peça no WhatsApp do escritório.</div></div>'; // 31/12 (Deyse)
   const px = p2vProximo(p2vMs(quando)), atrasou = px && Date.now() > px.ms + 60 * 60e3;
   if (sit === "Erro") return '<div class="card" style="border-left:6px solid #b45309">' + cab + '<div style="margin-top:6px;font-weight:bold;color:#b45309">⚠️ Ainda não deu para gerar. Vai de novo no próximo horário.</div>' + (mensagem ? '<div class="nota">' + sspEsc(mensagem) + '</div>' : '') + '</div>';
   return '<div class="card" style="border-left:6px solid #94a3b8">' + cab + '<div style="margin-top:6px;font-weight:bold;color:#475569">⏳ Aguardando: ' + (atrasou ? 'sai no próximo horário' : 'fica pronta ' + p2vQuando(px)) + '</div></div>';
@@ -13589,6 +13590,7 @@ const HIST_CARTAO = {
   Leituras: ["Leituras dos macros", l => l[2], l => [l[4] !== "" && l[4] !== undefined && l[4] !== null && "Consumo " + l[4]], l => l[3]]
 };
 function histCartoes(aba, dados) {
+  dados = (dados || []).map((l, i) => i && pedAnoFechado(aba, l) ? Object.assign(l.slice(), { 5: "encerrado na virada do ano" }) : l);
   const c = HIST_CARTAO[aba], t = l => new Date(l[0]).getTime() || 0; vis = {}, junta = ["EPI", "Ferramentas", "PedidoMaterial"].includes(aba); window.hcD = { aba, l: dados.slice(1).filter(l => l.some(x => x !== "")).sort((a, b) => t(b) - t(a)).filter(l => { if (!junta) return true; const k = l.slice(1, 6).join("|").toLowerCase(), v = vis[k]; if (v && v.t - t(l) <= 18e4) { v.t = t(l); v.l.vezes = (v.l.vezes || 1) + 1; return false; } vis[k] = { t: t(l), l }; return true; }), quem: "", sit: "", n: 40 };
   document.getElementById("app").innerHTML = histVoltar + `<h2>${c[0]}</h2><div id="hc_filtros"></div><div id="hc_box"></div>`; histCartoesMostrar();
 }
@@ -14236,10 +14238,13 @@ async function chamarApiGrava(corpo) {
   return x.indo;
 }
 // pedido igual que ainda está pendente: pergunta antes de pedir outra vez
+// 31/12 (Deyse): pedidos de ferramenta e de material de 2026 encerrados na virada do ano (a planilha guarda tudo; só deixam de ficar pendentes)
+const PED_ANO_FECHADO = "2026-12-30T03:00:00Z";
+const pedAnoFechado = (aba, l) => ["Ferramentas", "PedidoMaterial"].includes(aba) && /pend/i.test(String(l[5] || "")) && String(l[0] || "") < PED_ANO_FECHADO;
 async function pedidoJaFeito(aba, linhas) {
   try {
     const n = v => normalizarNome(String(v || "")), r = await chamarApiDireto({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba }), eu = n(window.credenciais.usuario);
-    const ja = linhas.map(l => (r.dados || []).slice(1).filter(x => n(x[1]) === eu && n(x[2]) === n(l[2]) && n(x[3]) === n(l[3]) && /pend/i.test(x[5])).pop()).filter(Boolean); if (!ja.length) return false;
+    const ja = linhas.map(l => (r.dados || []).slice(1).filter(x => n(x[1]) === eu && n(x[2]) === n(l[2]) && n(x[3]) === n(l[3]) && /pend/i.test(x[5]) && !pedAnoFechado(aba, x)).pop()).filter(Boolean); if (!ja.length) return false;
     return !confirm("Você já pediu e está pendente:\n" + ja.map(x => "• " + x[2] + " (" + histDia(x[0]).split("-").reverse().slice(0, 2).join("/") + ")").join("\n") + "\n\nQuer pedir de novo mesmo assim?");
   } catch (e) { return false; }
 }
@@ -14618,7 +14623,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "31/12 16h12";
+const VERSAO_PAINEL = "31/12 19h14";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
