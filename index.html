@@ -80,7 +80,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="atualizarAgora()" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 31/12 08h05</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 31/12 11h10</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -6047,7 +6047,14 @@ async function ddEnviarExecFila() {
 window.addEventListener("online", () => setTimeout(() => { ddEnviarTelFila(); ddEnviarExecFila().then(() => { if (document.getElementById("dd_box")) ddCarregar(); }); }, 4000));
 setInterval(() => { if (ddExecFila().length && navigator.onLine !== false) ddEnviarExecFila(); }, 60000);
 function ddExecLocal() { try { return JSON.parse(localStorage.getItem(DD_EXEC) || "{}"); } catch (e) { return {}; } }
+// 31/12: o aviso "não execute" vale para todos os celulares, então vem da planilha (TelefoneCliente, coluna I = WZC_TXT)
+async function wzcLerServidor() {
+  if (window.wzcSrv && Date.now() - (window.wzcSrvEm || 0) < 300000) return;
+  try { const r = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "TelefoneCliente" });
+    if (!r || !r.dados) return; const m = {}; r.dados.forEach(l => { if (String(l[8] || "") === WZC_TXT) m[sspLimpo(l[3])] = String(l[4] || ""); }); window.wzcSrv = m; window.wzcSrvEm = Date.now(); } catch (e) {}
+}
 async function ddDadosEncerrar(d) {
+  const wzcP = wzcLerServidor();
   const cred = { usuario: window.credenciais.usuario, senha: window.credenciais.senha };
   const exe = ddExecLocal(), deb = {};
   try {
@@ -6059,6 +6066,7 @@ async function ddDadosEncerrar(d) {
     const r = await chamarApi({ acao: "listar", ...cred, aba: "EncerrarSS" }), ss = new Set(d.itens.map(x => String(x[0])));
     ((r && r.dados) || []).forEach(l => { const s = String(l[2] || "").replace(/^'/, ""); if (ss.has(s) && !exe[s]) exe[s] = String(l[5] || "informado").replace(/ – matrícula .*$/, ""); });
   } catch (e) {}
+  await wzcP;
   return { deb, exe };
 }
 // 16/12 (Deyse): SS que veio com o código do SERVIÇO no lugar do tipo (ex.: "20 - CORTE", "20 - CORTE P/FALTA DE PAGT.") vira o tipo padrão,
@@ -6134,10 +6142,11 @@ function ddBlocoTelefone(n, ss) {
 const WZC_TXT = "WhatsApp para cobrança pelo escritório";
 const wzcTelTxt = t => { const m = String(t).match(/^\((\d\d)\) (\d+)-(\d{4})$/); return m ? m[0] : String(t); };
 function wzcDentro(ss, mat) {
-  const t = ddTelLocal()[ss], fila = ddTelFila().some(l => String(l[3]) === "'" + ss);
-  if (t) return `<div style="font-weight:bold;color:#15803d">${fila ? "⏳ Guardado no celular; vai sozinho quando tiver sinal" : "✅ WhatsApp do cliente enviado"}: ${sspEsc(wzcTelTxt(t))}</div><div style="font-size:14px">O escritório de São Desidério faz a cobrança. <a href="#" onclick="wzcTrocar(this);return false">Corrigir o número</a></div>`;
+  const t = ddTelLocal()[ss] || (window.wzcSrv || {})[ss], fila = ddTelFila().some(l => String(l[3]) === "'" + ss);
+  // 31/12 (Deyse): WhatsApp enviado = o corte não vai ser executado; quem cobra é o escritório.
+  if (t) return `<div class="wzcNao" style="background:#b91c1c;color:#fff;border-radius:8px;padding:10px;font-size:17px;font-weight:bold;margin-bottom:6px">🚫 NÃO EXECUTE ESTE CORTE. O escritório vai cobrar o cliente pelo WhatsApp.</div><div style="font-weight:bold;color:#15803d">${fila ? "⏳ Guardado no celular; vai sozinho quando tiver sinal" : "✅ WhatsApp do cliente enviado"}: ${sspEsc(wzcTelTxt(t))}</div><div style="font-size:14px">O escritório de São Desidério faz a cobrança. <a href="#" onclick="wzcTrocar(this);return false">Corrigir o número</a></div>`;
   return `<button class="acao" style="background:#0f766e;margin:0" aria-expanded="false" onclick="wzcAbrir(this)">📱 Mandar o WhatsApp do cliente</button>
-    <div class="wzc_f" style="display:none;margin-top:8px"><div style="font-size:15px;line-height:1.4;margin-bottom:8px">Prezado colaborador, se você tem o WhatsApp atualizado do cliente, mande aqui. O próprio escritório de São Desidério faz a cobrança direto com ele, e você não precisa mais enviar.</div>
+    <div class="wzc_f" style="display:none;margin-top:8px"><div style="font-size:15px;line-height:1.4;margin-bottom:8px">Prezado colaborador, se você tem o WhatsApp atualizado do cliente, mande aqui. O próprio escritório de São Desidério faz a cobrança direto com ele, e <b>você não executa este corte</b>.</div>
       <button class="acao" style="background:#0b5394" onclick="wzcAgenda(this)">📇 Escolher na minha lista de contatos</button>
       <div class="wzc_c" role="status" style="font-size:15px;line-height:1.4"></div>
       <div style="font-weight:bold;margin:8px 0 2px">Ou digite o número:</div>
@@ -6147,7 +6156,7 @@ function wzcDentro(ss, mat) {
 }
 const wzcBloco = (ss, mat) => !ss ? "" : `<div class="wzc" data-ss="${sspEsc(sspLimpo(ss))}" data-mat="${sspEsc(sspLimpo(mat || ""))}" style="background:#ecfdf5;border:1px solid #99d5c9;border-radius:8px;padding:8px;margin:8px 0">${wzcDentro(sspLimpo(ss), mat)}</div>`;
 function wzcAbrir(b) { const f = b.parentNode.querySelector(".wzc_f"), ab = f.style.display === "none"; f.style.display = ab ? "block" : "none"; b.setAttribute("aria-expanded", String(ab)); }
-function wzcTrocar(a) { const c = a.closest(".wzc"), m = ddTelLocal(); delete m[c.dataset.ss]; localStorage.setItem(DD_TEL, JSON.stringify(m)); c.innerHTML = wzcDentro(c.dataset.ss, c.dataset.mat); wzcAbrir(c.querySelector("button")); }
+function wzcTrocar(a) { const c = a.closest(".wzc"), m = ddTelLocal(); delete m[c.dataset.ss]; if (window.wzcSrv) delete window.wzcSrv[c.dataset.ss]; localStorage.setItem(DD_TEL, JSON.stringify(m)); c.innerHTML = wzcDentro(c.dataset.ss, c.dataset.mat); wzcAbrir(c.querySelector("button")); }
 // 28/12 (Deyse): escolher da lista de contatos OU digitar. A lista só abre em navegador que tem o seletor (Chrome no Android); no iPhone, ensina o preenchimento do próprio teclado.
 async function wzcAgenda(b) {
   const c = b.closest(".wzc"), av = c.querySelector(".wzc_c"), n = c.querySelector(".wzc_n"), er = c.querySelector(".wzc_e"); er.textContent = ""; av.textContent = "";
@@ -6207,15 +6216,56 @@ function ddBlocoCliente(l, b) {
   const telLink = tel ? `<div><span style="color:#555">Telefone:</span> <a href="tel:${sspEsc(String(tel).replace(/\D/g, ""))}"><b>${sspEsc(String(tel))}</b></a></div>` : "";
   return `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px;margin-top:6px;font-size:15px;line-height:1.4">${li("Cliente", nome)}${li("Endereço", end)}${li("Hidrômetro", hid)}${telLink}</div>`;
 }
+// 31/12 (Deyse): débito volta a aparecer em todas as telas de corte e revisão de corte: referência, vencimento, valor e dias em atraso
+// (contados no dia da consulta, e não no dia em que a rotina gravou). Sem dado na planilha, a tela avisa.
+function debRefs(l) {
+  const h = new Date(); h.setHours(0, 0, 0, 0);
+  return String((l || [])[6] || "").split("·").map(x => x.trim()).filter(Boolean).map(r => {
+    const v = r.match(/venc\.?\s*(\d\d)\/(\d\d)\/(\d{4})/), i = r.lastIndexOf("R$");
+    const o = { ref: (r.match(/\d\d\/\d{4}/) || [r.split(":")[0]])[0], venc: v ? v[1] + "/" + v[2] + "/" + v[3] : "", val: i >= 0 ? r.slice(i).replace(/\(.*$/, "").trim() : "", dias: null, cru: r };
+    if (v) o.dias = Math.round((h - new Date(+v[3], v[2] - 1, +v[1])) / 864e5);
+    o.aVencer = o.dias === null ? /a vencer/i.test(r) : o.dias <= 0;
+    return o;
+  });
+}
+function debQuando(t) {
+  t = String(t || ""); const m = t.match(/^(\d{4})-(\d\d)-(\d\d)/);
+  return m ? m[3] + "/" + m[2] + "/" + m[1] : t.slice(0, 10);
+}
 function ddBlocoDebito(l, tipo, enc, ss) {
   // 07/12 (Deyse): débito só aparece em SS de corte e de revisão de corte.
   if (tipo && !/CORT/i.test(String(tipo))) return "";
-  if (!l || l[1] === undefined || l[1] === "") return enc && /CORTE/i.test(tipo) ? `<div class="nota" style="margin-top:6px">Débito: sem informação no painel – confira no SCI/Digiteam.</div>` : "";
-  const g = k => { const i = ["matricula", "contas", "valor_total", "dias_mais_antiga", "referencias", "atualizado_em"].indexOf(k); return l[i] !== undefined ? l[i] : ""; };
-  const n = Number(g("contas")) || 0;
-  const refs = String(l[6] || "").split("·").map(s => s.trim()).filter(Boolean);
-  const lista = refs.length ? `<table style="font-size:15px;margin-top:4px">${refs.map(r => { const [ref, val] = r.split(/:\s*/); return `<tr><td style="padding-right:14px">Ref. <b>${sspEsc(ref)}</b></td><td><b>${sspEsc(val || "")}</b></td></tr>`; }).join("")}</table>` : `<div style="font-size:13px">Referências: ${sspEsc(g("referencias"))}</div>`;
-  return `<div style="background:${n ? "#fee2e2" : "#dcfce7"};border-radius:8px;padding:8px;margin-top:6px;font-size:15px"><b>💰 Débito:</b> ${n ? `${n} conta(s) em aberto · total <b>${sspEsc(g("valor_total"))}</b>${lista}<div style="font-size:12px;color:#555">Posição do SCI de ${sspEsc(g("atualizado_em"))}</div>${dd2aViaBotao(l, n, tipo, ss)}` : "nenhuma conta em aberto (posição de " + sspEsc(g("atualizado_em")) + ")"}</div>`;
+  if (!l || l[1] === undefined || l[1] === "") return `<div style="background:#fff7ed;border-radius:8px;padding:8px;margin-top:6px;font-size:15px"><b>💰 Débito:</b> ainda sem os dados desta matrícula no painel. Peça ao escritório antes de executar.</div>`;
+  const n = Number(l[1]) || 0, q = debQuando(l[5]);
+  if (!n) return `<div style="background:#dcfce7;border-radius:8px;padding:8px;margin-top:6px;font-size:15px"><b>💰 Débito:</b> nenhuma conta em aberto (posição de ${sspEsc(q)})</div>`;
+  const R = debRefs(l), atr = R.filter(r => !r.aVencer), num = v => Number(String(v).replace(/[^\d,]/g, "").replace(",", ".")) || 0;
+  const brl = x => "R$ " + x.toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const td = "padding:5px 6px;border-top:1px solid #fca5a5;";
+  const sit = r => r.dias === null ? (r.aVencer ? "a vencer" : "–") : r.dias > 0 ? `<b style="color:#b91c1c">${r.dias} dia${r.dias > 1 ? "s" : ""}</b>` : r.dias === 0 ? "vence hoje" : "a vencer";
+  const lista = R.length ? `<table class="debTab" style="width:100%;border-collapse:collapse;font-size:14px;margin-top:6px"><thead><tr style="text-align:left;color:#555"><th style="padding:2px 6px">Ref.</th><th style="padding:2px 6px">Vencimento</th><th style="padding:2px 6px;text-align:right">Valor</th><th style="padding:2px 6px;text-align:right">Atraso</th></tr></thead><tbody>${R.map(r => `<tr><td style="${td}"><b>${sspEsc(r.ref)}</b></td><td style="${td}">${sspEsc(r.venc || "–")}</td><td style="${td}text-align:right;white-space:nowrap"><b>${sspEsc(r.val)}</b></td><td style="${td}text-align:right;white-space:nowrap">${sit(r)}</td></tr>`).join("")}</tbody></table>`
+    : `<div style="font-size:14px">Referências: ${sspEsc(l[4] || "")}</div>`;
+  const resumo = R.length ? `<div style="margin-top:6px">${atr.length ? `<b>Em atraso: ${atr.length} conta${atr.length > 1 ? "s" : ""}, ${sspEsc(brl(atr.reduce((t, r) => t + num(r.val), 0)))}</b>` : "Nenhuma conta vencida"}</div>` : "";
+  const l2 = l.slice(); if (R.length) l2[6] = R.map(r => r.cru.replace(/\s*\(a vencer\)/i, "") + (r.aVencer ? " (a vencer)" : "")).join(" · ");
+  return `<div style="background:#fee2e2;border-radius:8px;padding:8px;margin-top:6px;font-size:15px"><b>💰 Débito:</b> ${n} conta(s) em aberto · total <b>${sspEsc(l[2])}</b>${resumo}${lista}<div style="font-size:12px;color:#555;margin-top:4px">Posição do SCI de ${sspEsc(q)}</div>${dd2aViaBotao(l2, n, tipo, ss)}</div>`;
+}
+// Telas que não passam pela "SS de hoje" (lista de SS, cesta, SS pendentes): o lugar do débito é preenchido depois que a planilha responde.
+function debLugar(ss, mat, tipo) {
+  mat = sspLimpo(mat || ""); tipo = String(tipo || "");
+  if (!mat || /RELIG|RESTAB/i.test(tipo) || !ehCorteOuRevisao(tipo)) return "";
+  if (!/CORT/i.test(tipo)) tipo += " · REVISAO DE LIGACAO CORTADA";
+  clearTimeout(window.__debT); window.__debT = setTimeout(debPreencher, 150);
+  return `<div class="debB" data-ss="${sspEsc(sspLimpo(ss || ""))}" data-mat="${sspEsc(mat)}" data-tipo="${sspEsc(tipo)}"><div class="nota" style="margin-top:6px">💰 Buscando o débito...</div></div>`;
+}
+async function debPreencher() {
+  const alvo = () => [...document.querySelectorAll(".debB:not([data-ok])")]; if (!alvo().length) return;
+  let deb = {}, falhou = false;
+  try { deb = (await ddDadosEncerrar({ itens: [] })).deb; } catch (e) {}
+  if (!Object.keys(deb).length) { falhou = true; try { deb = (JSON.parse(localStorage.getItem("ddDados") || "{}").deb) || {}; } catch (e) {} }
+  document.querySelectorAll(".wzc").forEach(x => { const f = x.querySelector(".wzc_f"); if ((window.wzcSrv || {})[x.dataset.ss] && !x.querySelector(".wzcNao") && !(f && f.style.display !== "none")) x.innerHTML = wzcDentro(x.dataset.ss, x.dataset.mat); });
+  alvo().forEach(d => {
+    d.dataset.ok = "1"; const l = deb[lmNorm(d.dataset.mat)];
+    d.innerHTML = !l && falhou ? `<div class="nota" style="margin-top:6px">💰 Débito: sem internet agora. Abra de novo quando tiver sinal.</div>` : ddBlocoDebito(l, d.dataset.tipo, true, d.dataset.ss);
+  });
 }
 // 14/12 (Deyse): botão da 2ª via (PDF do SCI salvo no Drive; link na coluna L da aba DebitoMatricula).
 // O funcionário toca, o WhatsApp abre com a mensagem (referências, vencimentos, total em atraso) e o link direto do PDF.
@@ -6573,6 +6623,7 @@ function ddCompactar(box, enc) {
       <span style="flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px">
         ${urg ? '<span style="background:#b91c1c;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px">🔴 URGENTE</span>' : ""}
         <span style="background:${chip.bg};color:${chip.cor};font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px">${sspEsc(chip.txt)}</span>
+        ${card.querySelector(".wzcNao") ? '<span style="background:#b91c1c;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px">🚫 NÃO CORTAR</span>' : ""}
         ${card.dataset.digi ? '<span style="background:#5b21b6;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px">📲 NO DIGITEAM</span>' : ""}
         ${total ? '<span style="font-size:14px;font-weight:700;color:#b91c1c">' + sspEsc(total) + '</span>' : ""}
       </span>
@@ -7253,7 +7304,7 @@ async function igCarregar() {
         <span style="font-size:15px">${sspEsc(x.end)} · ${sspEsc(x.bairro)}</span><br>
         <span style="font-size:14px">Hidrômetro no SCI: <b>${sspEsc(x.hd || "—")}</b> · Aberta em ${sspEsc(x.ab)}${x.dias !== null ? ` · <b style="color:${atras ? "#b00020" : "#15803d"}">${x.dias} dia(s)</b>` : ""}</span>
         ${x.obs.replace(/^Setor [^·]+·?\s*/, "") ? `<div class="nota" style="font-size:14px">${sspEsc(x.obs.replace(/^Setor [^·]+·?\s*/, ""))}</div>` : ""}
-        ${igFicha(x)}${corte ? wzcBloco(x.ss, x.mat) : ""}
+        ${igFicha(x)}${debLugar(x.ss, x.mat, x.tipo)}${corte ? wzcBloco(x.ss, x.mat) : ""}
         <button class="acao" style="background:#15803d" onclick="igAbrir('${x.ss}')">${corte ? "✂ Atender o corte" : igEhLigNova(x.tipo) ? "📍 Atender a ligação nova" : "🛠 Atender esta SS"}</button></div>`; }).join("")).join("");
 }
 // ficha igual à das SS de São Desidério: dados do cliente (BaseMatriculas), foto da fachada e Google Maps
@@ -7280,6 +7331,7 @@ function igAbrir(ss) {
     <div style="font-size:16px">Matrícula ${sspEsc(x.mat)} · ${sspEsc(x.end)}</div>
     <div class="nota">Hidrômetro no SCI: ${sspEsc(x.hd || "—")}</div>
     ${igFicha(x)}
+    ${debLugar(x.ss, x.mat, x.tipo)}
     ${corte ? wzcBloco(x.ss, x.mat) : ""}
     ${lig ? `<div class="card" style="border-left:6px solid #0b5394">Ligação nova: mande a localização e a foto da fachada. O Thiago coloca o número da matrícula depois.</div>` : ""}
     <div class="card" style="margin-top:10px"><b style="font-size:17px">1. Localização (obrigatória)</b>
@@ -9388,6 +9440,7 @@ async function carregarSSLista(filtro) {
         ${x.esp ? `<div style="font-size:14px;color:#0b5394;font-weight:600">${sspEsc(x.esp)}</div>` : ""}
         ${x.cesta ? CESTA_HTML : ""}${alertaPrazoHTML(prazoSS(x.tipo, x.aberturaTxt, x.venc), true)}
         <span style="font-size:14px">${String(x.nome).replace(/\|?\s*SUBSTITUI A SS[^|]*/i, "")} · matrícula ${x.mat} · ${x.loc}${x.end || x.bairro ? "<br>📍 " + sspEsc([x.end, x.bairro].filter(Boolean).join(" – ")) : ""}${x.hid ? "<br>🔢 Hidrômetro: <b>" + sspEsc(x.hid) + "</b>" : ""}${x.obs ? "<br>📝 <b>Obs.:</b> " + sspEsc(x.obs) : ""}<br>Aberta em ${fmt(x.abertura)}</span>
+        ${debLugar(x.ss, x.mat, x.tipo + " · " + (x.esp || ""))}
         ${(window.MODO_GERENTE && !emPrevia()) ? `<br><button class="acao" onclick="marcarExecutada('${x.ss}', '${String(x.tipo).replace(/'/g, "")}', '${String(x.loc).replace(/'/g, "")}')">OK, executada</button>`
           : ehNoDigiteam(x.situacao) ? (ehCorteSS(x.tipo) ? wzcBloco(x.ss, x.mat) : "") : (ehCorteSS(x.tipo) ? wzcBloco(x.ss, x.mat) : "") + naoExecFormHTML(x.ss) + (ehCorteOuRevisao(x.tipo, x.esp) ? religSSFormHTML(x.ss) : "")}
       </div>`).join("") : "<p>Nenhuma SS nesta lista.</p>") +
@@ -11725,7 +11778,7 @@ async function carregarSSPend(chave) {
       const debLoc = SSP_LOCAIS[it._chave || chave] || "";
       const debPdf = ehCorteSS(it.tipoCurto || it.tipo) && debLoc ? (window.sspDebPdfs || []).filter(q => sspMesmoLocal(q.loc, debLoc)).sort((a, b) => String(b.quando).localeCompare(String(a.quando)))[0] : null;
       const matDeb = sspLimpo(((it.campos || []).find(c => c[0] === "Matrícula") || [])[1]);
-      const ficha = sspFicha(it.campos) + (debPdf ? `<a href="${sspEsc(debPdf.url)}" target="_blank" style="display:block;text-align:center;text-decoration:none;background:#4a90d9;color:#fff;border-radius:8px;padding:10px;margin:6px 0;font-weight:bold">📄 Ver débitos${matDeb ? " da matrícula " + sspEsc(matDeb) : ""} (PDF de ${formatarQuando(debPdf.quando)})</a>` : "") + (it.ss && !it.executada && ehCorteSS(it.tipoCurto || it.tipo) ? wzcBloco(it.ss, matDeb) : "");
+      const ficha = sspFicha(it.campos) + (debPdf ? `<a href="${sspEsc(debPdf.url)}" target="_blank" style="display:block;text-align:center;text-decoration:none;background:#4a90d9;color:#fff;border-radius:8px;padding:10px;margin:6px 0;font-weight:bold">📄 Ver débitos${matDeb ? " da matrícula " + sspEsc(matDeb) : ""} (PDF de ${formatarQuando(debPdf.quando)})</a>` : "") + (it.ss && !it.executada ? debLugar(it.ss, matDeb, (it.tipoCurto || "") + " " + (it.tipo || "")) : "") + (it.ss && !it.executada && ehCorteSS(it.tipoCurto || it.tipo) ? wzcBloco(it.ss, matDeb) : "");
       const fotosHTML = it.fotos.length ? `<div style="font-size:14px;margin-top:4px">Fotos: ${it.fotos.map((u, k) => `<a href="${sspEsc(u)}" target="_blank">foto ${k + 1}</a>`).join(" · ")}</div>` : "";
       const exige = sspFotoExigida(it.tipo);
       const corteDigi = !SSP_CORTE_NO_CAMPO.includes(it._chave || chave) && ehCorteSS(it.tipoCurto || it.tipo); // corte em São Desidério: exclusivo pelo Digiteam
@@ -14502,7 +14555,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "31/12 08h05";
+const VERSAO_PAINEL = "31/12 11h10";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
