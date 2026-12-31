@@ -80,7 +80,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="atualizarAgora()" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 31/12 19h14</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 31/12 19h58</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -6052,7 +6052,8 @@ function ddExecLocal() { try { return JSON.parse(localStorage.getItem(DD_EXEC) |
 async function wzcLerServidor(novo) {
   if (!novo && window.wzcSrv && Date.now() - (window.wzcSrvEm || 0) < 300000) return;
   try { const r = await chamarApi({ acao: "listar", usuario: window.credenciais.usuario, senha: window.credenciais.senha, aba: "TelefoneCliente" });
-    if (!r || !r.dados) return; const m = {}, q = {}; r.dados.forEach(l => { if (String(l[8] || "") === WZC_TXT) { m[sspLimpo(l[3])] = String(l[4] || ""); q[sspLimpo(l[3])] = String(l[1] || ""); } }); window.wzcSrv = m; window.wzcQuem = q; window.wzcSrvEm = Date.now(); } catch (e) {}
+    if (!r || !r.dados) return; const m = {}, q = {}; r.dados.forEach(l => { if (String(l[8] || "") === WZC_TXT) { m[sspLimpo(l[3])] = String(l[4] || ""); q[sspLimpo(l[3])] = String(l[1] || ""); } }); const w = {}; r.dados.slice(1).forEach(l => { const k = sspLimpo(l[2]), t = String(l[4] || "").replace(/^'/, ""); if (/^\d{7,10}$/.test(k) && t.replace(/\D/g, "").length >= 10) w[k] = t; }); // 31/12 (Deyse): telefone já mandado vale para os próximos cortes da mesma matrícula
+    window.wzcMat = w; window.wzcSrv = m; window.wzcQuem = q; window.wzcSrvEm = Date.now(); } catch (e) {}
 }
 async function ddDadosEncerrar(d) {
   const wzcP = wzcLerServidor();
@@ -6147,6 +6148,7 @@ function wzcDentro(ss, mat) {
   // 31/12 (Deyse): telefone que outro colega já mandou trava o botão para todos.
   const deOutro = !ddTelLocal()[ss] && (window.wzcSrv || {})[ss] && normalizarNome((window.wzcQuem || {})[ss]) !== normalizarNome(window.credenciais && window.credenciais.usuario);
   if (deOutro) return `<div class="wzcOk" style="background:#15803d;color:#fff;border-radius:8px;padding:10px;font-size:16px;font-weight:bold">✅ Um colaborador já passou o telefone deste cliente. Não precisamos mais dessa informação.</div>${czVale() ? "" : '<div class="wzcNao" style="background:#b91c1c;color:#fff;border-radius:8px;padding:10px;font-size:17px;font-weight:bold;margin-top:6px">🚫 NÃO EXECUTE ESTE CORTE. O escritório vai cobrar o cliente pelo WhatsApp.</div>'}`;
+  if (!t && (window.wzcMat || {})[sspLimpo(mat || "")]) return `<div class="wzcOk" style="background:#15803d;color:#fff;border-radius:8px;padding:10px;font-size:16px;font-weight:bold">✅ O escritório já tem o WhatsApp deste cliente. Não precisa mandar de novo.</div>`;
   if (t && czVale()) return `<div style="font-weight:bold;color:#15803d;font-size:16px">${fila ? "⏳ Guardado no celular; vai sozinho quando tiver sinal" : "✅ Telefone enviado"}: ${sspEsc(wzcTelTxt(t))}</div><div style="font-size:14px">O escritório avisa o cliente. <a href="#" onclick="wzcTrocar(this);return false">Corrigir o número</a></div>`;
   // 31/12 (Deyse): WhatsApp enviado = o corte não vai ser executado; quem cobra é o escritório.
   if (t) return `<div class="wzcNao" style="background:#b91c1c;color:#fff;border-radius:8px;padding:10px;font-size:17px;font-weight:bold;margin-bottom:6px">🚫 NÃO EXECUTE ESTE CORTE. O escritório vai cobrar o cliente pelo WhatsApp.</div><div style="font-weight:bold;color:#15803d">${fila ? "⏳ Guardado no celular; vai sozinho quando tiver sinal" : "✅ WhatsApp do cliente enviado"}: ${sspEsc(wzcTelTxt(t))}</div><div style="font-size:14px">O escritório de São Desidério faz a cobrança. <a href="#" onclick="wzcTrocar(this);return false">Corrigir o número</a></div>`;
@@ -6195,7 +6197,7 @@ async function czDados(novo) {
   if (quem !== identidadeAtual()) throw new Error("trocou de pessoa");
   return window.czCache = { em: Date.now(), quem, lista, quando: em.length ? em[0] : "" };
 }
-const czTem = x => !!(ddTelLocal()[x.ss] || (window.wzcSrv || {})[x.ss]);
+const czTem = x => !!(ddTelLocal()[x.ss] || (window.wzcSrv || {})[x.ss] || (window.wzcMat || {})[sspLimpo(x.mat || "")]);
 async function czRotulo() {
   try { const c = await czDados(), i = (window.menuNaTela || []).findIndex(x => x.tela === "cortesZap"), b = [...document.querySelectorAll("#app button")].find(x => x.getAttribute("onclick") === `abrir(${i})`); if (i < 0 || !b) return;
     const f = c.lista.filter(x => !czTem(x)).length;
@@ -14623,7 +14625,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "31/12 19h14";
+const VERSAO_PAINEL = "31/12 19h58";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
