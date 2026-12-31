@@ -80,7 +80,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="atualizarAgora()" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 31/12 16h09</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 31/12 16h12</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -3770,7 +3770,7 @@ async function atualizarContagemSS() {
       const r = await chamarApi({ acao: "listar", ...cred, aba: "AbastecimentoAutorizacao" });
       if (r.erro) return 0;
       const l = r.dados.slice(1), dec = {}; l.filter(x => x[3] === "decisao").forEach(x => { dec[x[4]] = 1; });
-      let total = l.filter(x => ["pedido", "divergencia"].includes(x[3]) && !dec[x[4]]).length;
+      let total = l.filter(x => x[3] === "divergencia" && !dec[x[4]]).length;
       try { // saldo baixo nas contas do posto de Baianópolis: cada uma conta 1 até a gerente marcar "Já pedi o crédito"
         const ra = await chamarApi({ acao: "listar", ...cred, aba: "Abastecimento" });
         const linhas = (ra.dados || []).slice(1).filter(x => /^\d{4}-/.test(String(x[0]))), ult = {};
@@ -8728,7 +8728,8 @@ function abaMeuDia() { return ABA_QUARTA.some(n => identidadeAtual().includes(n)
 function abaMeuDiaTxt() { if (ABA_QUALQUER_DIA.some(n => identidadeAtual().includes(n))) return "qualquer dia da semana"; return abaMeuDia() === 3 ? "quarta-feira" : "segunda-feira"; }
 // 30/11: Ivo e Jânio Gualberto (Baianópolis) abastecem em qualquer dia da semana
 const ABA_QUALQUER_DIA = ["ivo", "gualberto", "janio"];
-function abaDiaLiberado() { if (ABA_QUALQUER_DIA.some(n => identidadeAtual().includes(n))) return true; const h = new Date(), iso = h.getFullYear() + "-" + String(h.getMonth() + 1).padStart(2, "0") + "-" + String(h.getDate()).padStart(2, "0"); return h.getDay() === abaMeuDia() || ABA_DIAS_EXTRA.includes(iso); }
+// 31/12 (Deyse): abastecimento liberado em qualquer dia, sem pedido de autorização. Os pedidos antigos deixam de aparecer e de contar.
+function abaDiaLiberado() { return true; }
 async function carregarAbastecimento() {
   const box = document.getElementById("aba_tela"); if (!box) return;
   const cred = { usuario: window.credenciais.usuario, senha: window.credenciais.senha };
@@ -8759,7 +8760,7 @@ async function carregarAbastecimento() {
   // autorizações
   const decis = {}; aut.filter(l => l[3] === "decisao").forEach(l => { decis[l[4]] = l; });
   const pedidos = aut.filter(l => l[3] === "pedido").map(l => ({ l, d: decis[l[4]] }));
-  const pendGer = ger ? pedidos.filter(p => !p.d) : [];
+  const pendGer = []; // 31/12 (Deyse): não há mais pedido de autorização
   const divs = aut.filter(l => l[3] === "divergencia" && !decis[l[4]]);
   const divHTML = ger && divs.length ? `<h3>Divergências de saldo</h3>` + divs.map(l => `<div class="card" style="margin-bottom:8px;border-left:6px solid #b45309">
       <b>${sspEsc(sspNome(l[1]))}</b> · ${sspEsc(l[5])}<div class="nota">${sspEsc(l[6])} · ${formatarQuando(l[0])}</div>
@@ -8781,7 +8782,7 @@ async function carregarAbastecimento() {
   const usada = minha && minha.d && dados.some(l => souEu(l[1]) && String(l[0]) > String(minha.d[0]) && l[3] !== ABA_RECARGA);
   window.abaAutorizado = !!(minha && minha.d && minha.d[7] === "autorizado" && !usada);
   const liberado = ger || abaDiaLiberado() || window.abaAutorizado;
-  let regra = `<div class="aviso" style="background:#e8f1fb;border-left-color:#0b5394"><b>Abastecimento: toda ${abaMeuDiaTxt()} pela manhã${abaMeuDia() === 3 ? " (Tiago leva o cartão à loja de atendimento de Catolândia)" : ", completando o tanque"}.</b> Em outro dia, só com autorização da gerência.</div>`;
+  let regra = `<div class="aviso" style="background:#e8f1fb;border-left-color:#0b5394"><b>Abastecimento liberado em qualquer dia, sem precisar de autorização.</b> Complete o tanque e registre aqui.</div>`;
   if (!liberado) regra += minha && !minha.d ? `<div class="card" style="border-left:6px solid #b45309">⏳ Seu pedido de autorização (${sspEsc(minha.l[5])}) está aguardando a gerência.</div>`
     : `${minha && minha.d && minha.d[7] === "negado" && !usada ? `<div class="card" style="border-left:6px solid #b00020">❌ Seu último pedido não foi autorizado.</div>` : ""}
       <div class="card"><b>Precisa abastecer hoje?</b><select class="campo" id="aut_veic"><option value="">O que vai abastecer…</option>${abaVeiculosDaPessoa().map(v => `<option>${sspEsc(v.nome)}</option>`).join("")}</select>
@@ -14617,7 +14618,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "31/12 16h09";
+const VERSAO_PAINEL = "31/12 16h12";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
@@ -15392,7 +15393,7 @@ async function checkGravar(linha, btn) { sspTravar(btn);
 function checkHist(d, filtro) { return `<details class="card"><summary><b>Histórico</b></summary>${d.filter(filtro).slice(-30).reverse().map(l => `<div style="padding:6px 0;border-bottom:1px solid #eee"><b>${sspEsc(l[4])}</b> · ${sspEsc(sspNome(l[1]))} · ${formatarQuando(l[0])}${l[5] ? " · KM " + sspEsc(l[5]) : ""}
   <div class="nota">${l[3] === "carro_saida" ? "Saída" + (l[8] ? " · " + sspEsc(l[8]) : "") : l[3] === "carro_volta" ? "Volta" : "Checklist semanal"} · ${l[6] ? "⚠ " + sspEsc(l[6]) : "tudo OK"}${l[7] ? " · " + sspEsc(l[7]) : ""}</div></div>`).join("") || "Nenhum ainda."}</details>`; }
 // ---------- moto ----------
-Object.assign(TELAS, { checklistMoto: () => { setTimeout(checkCarregarMoto, 0); return `<h2>Checklist da moto</h2><div class="nota">Toda segunda-feira, junto com o abastecimento.</div><div id="cm_box">Carregando...</div>`; } });
+Object.assign(TELAS, { checklistMoto: () => { setTimeout(checkCarregarMoto, 0); return `<h2>Checklist da moto</h2><div class="nota">Toda segunda-feira.</div><div id="cm_box">Carregando...</div>`; } });
 async function checkCarregarMoto() {
   const box = document.getElementById("cm_box"); if (!box) return;
   const d = await checkListar(), ger = abaGer(), mm = minhaMoto();
