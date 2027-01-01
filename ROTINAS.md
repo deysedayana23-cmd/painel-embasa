@@ -16,7 +16,7 @@ Só consulta o SCI e grava no painel. Não abre, não encerra e não altera SS.
    Colunas: as de `SCI_COLUNAS` no index.html. Gravar com `sciEnviarLinhas(unidade, linhas, rótulo)` na aba do painel (modo gerente), cada unidade no nome dela.
    A lista tem de ser COMPLETA: a SS que não vier sai do painel. Total diferente do SCI ou lista vazia = não gravar e avisar.
    SS de Buriti Cortado que esteja na unidade São Desidério ou Baianópolis: incluir também no envio de Catolândia, que vai por último.
-   Isso alimenta o botão de cortes (todos) e o "SS de hoje" (só Carlito, Genildo, Ramon e Renato).
+   Isso alimenta o botão de cortes (todos), o "SS de hoje" (só Carlito, Genildo, Ramon e Renato) e o "SS em aberto" da Deyse (todas as SS das 4 unidades).
 2. **Inativas e cortadas.** SCI, tela AVAN (Consulta Avançada de Matrículas), situação da água Inativa e Cortada não revisada, todas as localidades,
    colunas de `INAT_COLUNAS`. Gravar com `sciEnviarLinhas("Inativas", linhas, rótulo)`. Conferir o total antes.
 3. **Débitos dos cortes.** Para cada SS de corte por falta de pagamento e de revisão de corte em aberto, ler os débitos no SCI (CLI/DCLI) e

@@ -80,7 +80,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="atualizarAgora()" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 01/01 03h09</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 01/01 03h15</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -3448,7 +3448,7 @@ function mostrarMenu(itens, titulo) {
   for (const [quemN, telaN, rotN] of [[["luzenildo", "carlito", "francisco", "joaquim", "tiago", "thiago"], "nivelGraf_sd", "Níveis da ETA São Desidério"], [["isaque", "isaac", "genildo", "janiogualberto", "ivo"], "nivelGraf_mozondo", "Níveis da ETA Mozondó"]])
     if (!pilha.length && !(window.MODO_GERENTE && !emPrevia()) && quemN.some(n => identidadeAtual().includes(n))) { const kN = itens.findIndex(i => i.tela === "telemetria"), kO = itens.findIndex(i => i.nome === "Outros"), p = kN >= 0 ? kN + 1 : kO >= 0 ? kO : itens.length; itens = [...itens.slice(0, p), { nome: rotN, tela: telaN }, ...itens.slice(p)]; }
   const soPrincipal = itens; if (!pilha.length && !itens.some(i => i.grupo)) itens = maisNoInicio(itens); // 26/12 (Deyse): os botões de "Outros" aparecem na própria tela inicial
-  if (!pilha.length) itens = czMenu(inatBotoesMenu(tiraBotoes30(soQuatroSS(itens)))); // 30/12, 31/12 e 01/01 (Deyse)
+  if (!pilha.length) itens = saMenu(czMenu(inatBotoesMenu(tiraBotoes30(soQuatroSS(itens))))); // 30/12, 31/12 e 01/01 (Deyse)
 window.menuNaTela = itens; // a lista exatamente como aparece na tela (abrir(i) usa esta lista)
   const app = document.getElementById("app");
   let html = "";
@@ -6080,13 +6080,16 @@ function ddTipoPadrao(t) {
   if (/^134\s*-\s*REV LIG CORT/i.test(s)) return "40 - REV DA SIT DO ABASTEC DE AGUA · 2 - REVISAO DE LIGACAO CORTADA";
   return s;
 }
+// 01/01/2027 (Deyse): até domingo, 03/01, quem recebe os serviços de São Desidério é o Carlito (os outros de folga): entram também religação e falta de água. Depois volta sozinho.
+const PLANTAO_CARLITO_ATE = "2027-01-03";
+const plantaoCarlito = () => new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10) <= PLANTAO_CARLITO_ATE;
 // 16/12: área de cada funcionário na lista "SS de hoje" (SSAbertas: loc = col C, setor = col V)
 function ddAreaDoUsuario(quem) {
   const q = String(quem || ""), loc = l => String(l[2] || ""), setor = l => parseInt(String(l[21] || ""), 10);
   if (["joaquim", "luzenildo", "francisco"].includes(q)) return l => /Desid/i.test(loc(l));
   // 21/12 (Deyse): Carlito com "SS de hoje" própria – serviços do Francisco (ligação nova, transferência de HD,
   // levantamento/rebaixamento de ramal) + qualquer vazamento (ramal, rede e hidrômetro), só de São Desidério
-  if (q === "carlito") return l => /Desid/i.test(loc(l)) && /LIGACAO NOVA|TRANSFERENCIA DE HIDROMETRO|LEVANTAMENTO|REBAIXAMENTO|VAZAMENTO|CORTE POR FALTA DE PAG/i.test(String(l[1] || "") + " " + String(l[15] || "")); // 31/12 (Deyse): Carlito também vê os cortes, para mandar o WhatsApp do cliente
+  if (q === "carlito") return l => /Desid/i.test(loc(l)) && (/LIGACAO NOVA|TRANSFERENCIA DE HIDROMETRO|LEVANTAMENTO|REBAIXAMENTO|VAZAMENTO|CORTE POR FALTA DE PAG/i.test(String(l[1] || "") + " " + String(l[15] || "")) || (plantaoCarlito() && /^\s*(38|45)\b|RELIGACAO|RESTABELEC|FALTA DE AGUA/i.test(String(l[1] || "") + " " + String(l[15] || "")))); // 31/12 (Deyse): Carlito também vê os cortes, para mandar o WhatsApp do cliente
   if (q === "isaque" || q === "isaac") return l => /Catol/i.test(loc(l)) && [1, 2].includes(setor(l));
   if (["ivo", "janiogualberto"].includes(q)) return l => /Baian/i.test(loc(l)) || (/Catol/i.test(loc(l)) && [14, 16].includes(setor(l)));
   if (q === "genildo") return l => /Mozond|Buriti/i.test(loc(l)) || (/Catol/i.test(loc(l)) && ![1, 2, 14, 16].includes(setor(l)));
@@ -6226,6 +6229,81 @@ async function czCarregar(novo) {
       ${Object.keys(conta).length > 1 ? `<select class="campo" aria-label="Bairro" onchange="window.czBairro=this.value;czCarregar()"><option value="">Todos os bairros (${c.lista.length})</option>${Object.keys(conta).sort((a, b) => a.localeCompare(b, "pt-BR")).map(k => `<option value="${sspEsc(k)}"${k === window.czBairro ? " selected" : ""}>${sspEsc(k || "Sem bairro")} (${conta[k]})</option>`).join("")}</select>` : ""}</div>
     ${v.length ? falta.map(cartao).join("") : `<div class="card">Nenhum corte em aberto na sua área.</div>`}
     ${tem.length ? `<details class="card"><summary><b>Já com telefone (${tem.length})</b></summary><div style="margin-top:8px">${tem.map(cartao).join("")}</div></details>` : ""}`;
+}
+// ===== 01/01/2027 (Deyse): "SS em aberto" – todas as SS abertas das 4 unidades, só para ela consultar os dados. Não encerra nem altera nada. =====
+// Dados: SSAbertas (importação do SCI, rotina das 6h). Inclui as que estão no Digiteam, as do escritório e as que já têm retorno da equipe.
+const SA_PASSO = 40, saEu = () => !!(window.MODO_GERENTE && !emPrevia() && String(identidadeAtual() || "").includes("deyse"));
+const saFiltro = () => window.saF || (window.saF = { busca: "", loc: "", tipo: "", sit: "", n: SA_PASSO });
+function saMenu(itens) {
+  if (!saEu()) return itens;
+  setTimeout(saRotulo, 0);
+  return [{ nome: "📋 SS em aberto", tela: "ssAbertasTodas", grande: true }, ...itens];
+}
+async function saDados(novo) {
+  if (!novo && window.saCache && Date.now() - window.saCache.em < 12e4) return window.saCache;
+  const cr = { usuario: window.credenciais.usuario, senha: window.credenciais.senha }, le = a => chamarApi({ acao: "listar", ...cr, aba: a }), vazio = () => ({ dados: [] });
+  const [s, d, e, st] = await Promise.all([le("SSAbertas"), le("DebitoMatricula").catch(vazio), le("EncerrarSS").catch(vazio), le("ImportSCIStatus").catch(vazio), wzcLerServidor(true)]);
+  if (!s || s.erro || !s.dados) throw new Error((s && s.erro) || "sem dados");
+  const ult = {}, ret = {}, deb = {};
+  s.dados.slice(1).forEach(l => { const n = sspLimpo(l[0]); if (n) ult[n] = l; }); // vale a última linha de cada SS
+  ((e && e.dados) || []).slice(1).forEach(l => { const n = sspLimpo(l[2]); if (!n) return; if (String(l[1]) === "__controle__") { if (/^devolvida:/.test(String(l[5] || ""))) delete ret[n]; } else ret[n] = l; });
+  ((d && d.dados) || []).slice(1).forEach(l => { const m = lmNorm(l[0]); if (m) deb[m] = l; });
+  const sem = t => String(t || "").replace(/^'/, "").replace(/^\s*\d+\s*-\s*/, "").trim();
+  const lista = Object.keys(ult).filter(n => !/saiu|encerrad|cancelad|conclu/i.test(String(ult[n][5] || ""))).map(n => {
+    const l = ult[n], pz = ddPzDe(l);
+    return { ss: n, l, pz, tipo: sem(l[15]) || sem(l[1]) || "Sem tipo", geral: sem(l[1]), loc: sspLimpo(l[2]) || "Sem localidade", mat: sspLimpo(l[7]), nome: String(l[6] || "").replace(/\|.*$/, "").trim() || sspLimpo(l[18]),
+      rua: sem(l[8]), bairro: sem(l[9]), hid: sspLimpo(l[10]), tel: sspLimpo(l[11]), obs: sspLimpo(l[12]), setor: sspLimpo(l[21]), digi: ehNoDigiteam(l[5]), ret: ret[n], deb: deb[lmNorm(l[7])] };
+  }).sort((a, b) => (a.pz.fim || 9e15) - (b.pz.fim || 9e15));
+  const imp = {}; ((st && st.dados) || []).slice(1).forEach(x => { const g = String(x[0]).trim(); if (SCI_GRUPOS_BOTAO.includes(g)) imp[g] = String(x[5] || x[1]); });
+  return window.saCache = { em: Date.now(), lista, imp };
+}
+async function saRotulo() {
+  try { const c = await saDados(), i = (window.menuNaTela || []).findIndex(x => x.tela === "ssAbertasTodas"), b = [...document.querySelectorAll("#app button")].find(x => x.getAttribute("onclick") === `abrir(${i})`); if (i < 0 || !b) return;
+    const q = Object.values(c.imp).sort()[0];
+    b.innerHTML = `<span>📋 SS em aberto (${c.lista.length})${q ? `<br><span style="font-size:12px;font-weight:normal">Atualizado em ${formatarQuando(q)}</span>` : ""}</span>`;
+  } catch (e) {}
+}
+Object.assign(TELAS, { ssAbertasTodas: () => { window.saF = null; setTimeout(() => saCarregar(true), 0); return `<h2>SS em aberto</h2><div id="sa_box">Carregando...</div>`; } });
+const SA_SIT = { vencida: ["Vencidas", x => x.pz.fim && x.pz.fim < Date.now()], hoje: ["Vencem em 24 horas", x => x.pz.fim && x.pz.fim >= Date.now() && x.pz.fim - Date.now() < DD_URG_MS], digi: ["No Digiteam", x => x.digi], ret: ["Com retorno da equipe", x => !!x.ret] };
+function saPassa(x, f, menos) {
+  if (menos !== "loc" && f.loc && x.loc !== f.loc) return false;
+  if (menos !== "tipo" && f.tipo && x.tipo !== f.tipo) return false;
+  if (menos !== "sit" && f.sit && !SA_SIT[f.sit][1](x)) return false;
+  if (!f.busca) return true;
+  const t = normalizarNome(f.busca) || "", num = f.busca.replace(/\D/g, "");
+  return (t && normalizarNome([x.nome, x.rua, x.bairro, x.tipo, x.hid].join(" ")).includes(t)) || (num.length > 3 && num.length === f.busca.replace(/\s/g, "").length && (x.ss + " " + x.mat + " " + String(x.tel).replace(/\D/g, "")).includes(num));
+}
+async function saCarregar(novo) {
+  let c; try { c = await saDados(novo); } catch (e) { const b = document.getElementById("sa_box"); if (b) b.innerHTML = `<div class="aviso">Não consegui abrir a lista. Verifique a internet.</div><button class="acao" onclick="saCarregar(true)">Tentar de novo</button>`; return; }
+  const box = document.getElementById("sa_box"); if (!box) return;
+  box.innerHTML = `<div class="card" style="margin-bottom:8px"><b>Atualizado pelo SCI</b><div style="font-size:14px;line-height:1.5">${SCI_GRUPOS_BOTAO.map(g => `${sspEsc(g)}: ${c.imp[g] ? formatarQuando(c.imp[g]) : "sem data"}`).join("<br>")}</div></div>
+    <div class="card" style="margin-bottom:8px;background:#f1f5f9"><input class="campo" type="search" aria-label="Buscar" placeholder="SS, matrícula, nome, rua ou hidrômetro" style="font-size:17px" oninput="saFiltro().busca=this.value.trim();saFiltro().n=SA_PASSO;saListar()"><div id="sa_sel"></div></div>
+    <div id="sa_lista"></div>`;
+  saListar();
+}
+function saMuda(k, v) { const f = saFiltro(); f[k] = v; f.n = SA_PASSO; saListar(); }
+function saListar() {
+  const c = window.saCache, el = document.getElementById("sa_lista"), sel = document.getElementById("sa_sel"); if (!c || !el || !sel) return;
+  const f = saFiltro(), v = c.lista.filter(x => saPassa(x, f));
+  const op = (k, todos) => { const m = {}, l = c.lista.filter(x => saPassa(x, f, k)); l.forEach(x => { m[x[k]] = (m[x[k]] || 0) + 1; }); if (f[k] && !m[f[k]]) m[f[k]] = 0;
+    return `<select class="campo" aria-label="${todos}" onchange="saMuda('${k}',this.value)"><option value="">${todos} (${l.length})</option>${Object.keys(m).sort((a, b) => a.localeCompare(b, "pt-BR")).map(x => `<option value="${sspEsc(x)}"${x === f[k] ? " selected" : ""}>${sspEsc(x)} (${m[x]})</option>`).join("")}</select>`; };
+  const ls = c.lista.filter(x => saPassa(x, f, "sit"));
+  sel.innerHTML = op("loc", "Todas as localidades") + op("tipo", "Todos os serviços") + `<select class="campo" aria-label="Situação" onchange="saMuda('sit',this.value)"><option value="">Todas as situações (${ls.length})</option>${Object.keys(SA_SIT).map(k => `<option value="${k}"${k === f.sit ? " selected" : ""}>${SA_SIT[k][0]} (${ls.filter(SA_SIT[k][1]).length})</option>`).join("")}</select>`;
+  const linha = x => `<details class="card saC" data-ss="${sspEsc(x.ss)}" style="margin-bottom:8px;border-left:6px solid ${x.pz.fim && x.pz.fim - Date.now() < DD_URG_MS ? "#b91c1c" : "#0b5394"}" ontoggle="saAbrir(this)"><summary style="cursor:pointer;font-size:16px;line-height:1.45"><b>${sspEsc(x.tipo)}</b><br><span style="font-size:15px">SS ${sspEsc(x.ss)}${x.nome ? " · " + sspEsc(x.nome) : ""}<br>📍 ${sspEsc([x.rua, x.bairro, x.loc].filter(Boolean).join(", "))}${x.pz.fim ? "<br>" + ddFaltaSpan(x.pz.fim) : ""}${x.digi ? ' · <b style="color:#5b21b6">📲 no Digiteam</b>' : ""}${x.ret ? ' · <b style="color:#15803d">✅ com retorno</b>' : ""}</span></summary><div></div></details>`;
+  el.innerHTML = `<div style="margin:4px 0 8px;font-size:16px"><b>${v.length}</b> de ${c.lista.length} SS</div>${v.slice(0, f.n).map(linha).join("") || '<div class="card">Nenhuma SS com esse filtro.</div>'}${v.length > f.n ? `<button class="acao" style="background:#0b5394" onclick="saFiltro().n+=SA_PASSO;saListar()">Mostrar mais (${v.length - f.n})</button>` : ""}`;
+}
+async function saAbrir(d) {
+  const b = d.lastElementChild; if (!d.open || b.innerHTML) return;
+  const x = ((window.saCache || {}).lista || []).find(y => y.ss === d.dataset.ss); if (!x) return;
+  const li = (r, t) => t ? `<div><span style="color:#555">${r}:</span> <b>${sspEsc(t)}</b></div>` : "", link = t => sspEsc(t).replace(/https?:\/\/[^\s<"']+/g, u => `<a href="${u}" target="_blank" rel="noopener">📷 ver foto</a>`);
+  const nomeDe = q => { try { return sspNome(q); } catch (e) { return q; } }, tz = (window.wzcMat || {})[x.mat], corte = ehCorteOuRevisao([x.geral, x.tipo].join(" · "));
+  b.innerHTML = `<div style="font-size:15px;line-height:1.55;margin-top:8px;border-top:1px solid #ddd;padding-top:8px">${li("Serviço", x.geral === x.tipo ? "" : x.geral)}${li("Cliente", x.nome)}${li("Matrícula", x.mat)}${li("Hidrômetro", x.hid)}${li("Telefone", x.tel)}${tz && String(tz).replace(/\D/g, "") !== String(x.tel).replace(/\D/g, "") ? li("WhatsApp informado", tz) : ""}${li("Rua", x.rua)}${li("Bairro", x.bairro)}${li("Setor", x.setor)}${li("Localidade", x.loc)}${x.pz.ab ? li("Aberta em", ddAbTxt(x.pz.ab)) : ""}${x.pz.fim ? li("Prazo", ddAbTxt(x.pz.fim)) : ""}${li("Situação no SCI", sspLimpo(x.l[5]))}${li("Estado", sspLimpo(x.l[16]))}${li("Canal", sspLimpo(x.l[14]))}${li("Solicitante", sspLimpo(x.l[18]))}</div>
+    ${x.obs ? `<div style="background:#fef9c3;border-radius:8px;padding:8px;margin-top:6px;font-size:15px;white-space:pre-wrap"><b>📝 Observação:</b> ${link(x.obs)}</div>` : ""}
+    ${x.ret ? `<div style="background:#dcfce7;border-radius:8px;padding:8px;margin-top:6px;font-size:15px"><b>✅ Retorno de ${sspEsc(nomeDe(x.ret[1]))}</b> em ${formatarQuando(x.ret[0])}<br>${link(String(x.ret[5] || ""))}</div>` : ""}
+    ${corte ? ddBlocoDebito(x.deb, "CORTE", false, x.ss, true) : ""}<div class="saMapa"></div>`;
+  if (!x.mat) return;
+  try { const base = window.saBase || (window.saBase = await carregarBaseLocalizacao()), g = base[lmNorm(x.mat)] || base[x.mat], m = String((g && (g.gps || g.link || g)) || "").match(/-?\d{1,2}\.\d+\s*,\s*-?\d{1,2}\.\d+/);
+    if (m) b.querySelector(".saMapa").innerHTML = `<a class="acao" style="display:block;background:#0b5394;color:#fff;text-align:center;text-decoration:none;box-sizing:border-box" href="https://www.google.com/maps?q=${m[0].replace(/\s/g, "")}" target="_blank" rel="noopener">📍 Ver no mapa</a>`; } catch (e) {}
 }
 // 28/12 (Deyse): escolher da lista de contatos OU digitar. A lista só abre em navegador que tem o seletor (Chrome no Android); no iPhone, ensina o preenchimento do próprio teclado.
 async function wzcAgenda(b) {
@@ -14642,7 +14720,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "01/01 03h09";
+const VERSAO_PAINEL = "01/01 03h15";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
