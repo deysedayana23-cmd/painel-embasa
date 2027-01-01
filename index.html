@@ -80,7 +80,7 @@
 <div id="avisoAtualizacao" style="display:none;background:#0b5394;color:#fff;padding:12px 16px;font-weight:bold;font-size:15px"><span>Há uma atualização do painel.</span> <button onclick="atualizarAgora()" style="margin-left:6px;background:#fff;color:#0b5394;border:none;border-radius:6px;padding:6px 10px;font-weight:bold">Atualizar agora</button></div>
 <header>
   <h1>Painel EMBASA</h1>
-  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 31/12 19h58</div>
+  <div id="versaoTexto" style="font-size:12px;opacity:.85">Versão 01/01 03h09</div>
   <div id="avisoSCI" style="display:none;font-size:13px;font-weight:bold;background:#fef3c7;color:#1d2330;border-radius:6px;padding:4px 8px;margin:4px 0"></div>
   <select id="perfil" onchange="trocarPerfil()"></select>
   <button onclick="telaTrocarSenha()" style="display:none;margin-top:8px;background:#fff;color:#0b5394;border:none;border-radius:8px;padding:8px 12px;font-weight:600">Trocar minha senha</button>
@@ -3430,7 +3430,7 @@ function mostrarMenu(itens, titulo) {
     itens = resto.length ? [...princ, { nome: "Outros", sub: resto.filter((x, k, a) => a.findIndex(y => y.nome === x.nome) === k) }] : princ;
   }
 // 14/12 (Deyse): 2ª via de conta de qualquer matrícula (pedido no painel; fica pronta às 9h, 13h e 18h)
-  if (!pilha.length && !itens.some(i => i.tela === "pedido2aVia" || (i.sub && i.sub.some(j => j.tela === "pedido2aVia")))) { const k2v = itens.findIndex(i => i.nome === "Outros"); const b2v = { nome: "📄 2ª via de conta", tela: "pedido2aVia" }; itens = k2v >= 0 ? [...itens.slice(0, k2v), b2v, ...itens.slice(k2v)] : [...itens, b2v]; }
+  if (!pilha.length && window.MODO_GERENTE && !emPrevia() && !itens.some(i => i.tela === "pedido2aVia" || (i.sub && i.sub.some(j => j.tela === "pedido2aVia")))) { const k2v = itens.findIndex(i => i.nome === "Outros"); const b2v = { nome: "📄 2ª via de conta", tela: "pedido2aVia" }; itens = k2v >= 0 ? [...itens.slice(0, k2v), b2v, ...itens.slice(k2v)] : [...itens, b2v]; }
   // 14/12 (Deyse): botões que a equipe não usa mais saem do painel de todos os funcionários (no modo gerente da Deyse ficam)
   if (!(window.MODO_GERENTE && !emPrevia())) {
     const leit14 = typeof ehLeiturista === "function" && ehLeiturista();
@@ -3448,7 +3448,7 @@ function mostrarMenu(itens, titulo) {
   for (const [quemN, telaN, rotN] of [[["luzenildo", "carlito", "francisco", "joaquim", "tiago", "thiago"], "nivelGraf_sd", "Níveis da ETA São Desidério"], [["isaque", "isaac", "genildo", "janiogualberto", "ivo"], "nivelGraf_mozondo", "Níveis da ETA Mozondó"]])
     if (!pilha.length && !(window.MODO_GERENTE && !emPrevia()) && quemN.some(n => identidadeAtual().includes(n))) { const kN = itens.findIndex(i => i.tela === "telemetria"), kO = itens.findIndex(i => i.nome === "Outros"), p = kN >= 0 ? kN + 1 : kO >= 0 ? kO : itens.length; itens = [...itens.slice(0, p), { nome: rotN, tela: telaN }, ...itens.slice(p)]; }
   const soPrincipal = itens; if (!pilha.length && !itens.some(i => i.grupo)) itens = maisNoInicio(itens); // 26/12 (Deyse): os botões de "Outros" aparecem na própria tela inicial
-  if (!pilha.length) itens = czMenu(inatBotoesMenu(tiraBotoes30(itens))); // 30/12 e 31/12 (Deyse)
+  if (!pilha.length) itens = czMenu(inatBotoesMenu(tiraBotoes30(soQuatroSS(itens)))); // 30/12, 31/12 e 01/01 (Deyse)
 window.menuNaTela = itens; // a lista exatamente como aparece na tela (abrir(i) usa esta lista)
   const app = document.getElementById("app");
   let html = "";
@@ -3500,6 +3500,7 @@ const cestaAbreOutra = () => !CESTA_LIGADA || cestaGerencia(); // com a cesta li
 const cestaGerencia = () => !!(window.MODO_GERENTE && !emPrevia());
 function cestaArea() {
   if (cestaGerencia()) return () => true;
+  if (!ssNoPainel()) return null; // 01/01 (Deyse): quem trabalha pelo Digiteam não vê SS pendente no painel
   const id = String(identidadeAtual() || ""), q = ["joaquim", "luzenildo", "francisco", "carlito", "isaque", "isaac", "genildo", "janiogualberto", "ivo", "ramon", "renato"].find(n => id.includes(n));
   return q ? ddAreaDoUsuario(q) : null;
 }
@@ -6165,7 +6166,8 @@ const wzcBloco = (ss, mat) => !ss ? "" : `<div class="wzc" data-ss="${sspEsc(ssp
 function wzcAbrir(b) { const f = b.parentNode.querySelector(".wzc_f"), ab = f.style.display === "none"; f.style.display = ab ? "block" : "none"; b.setAttribute("aria-expanded", String(ab)); }
 function wzcTrocar(a) { const c = a.closest(".wzc"), m = ddTelLocal(); delete m[c.dataset.ss]; if (window.wzcSrv) delete window.wzcSrv[c.dataset.ss]; localStorage.setItem(DD_TEL, JSON.stringify(m)); c.innerHTML = wzcDentro(c.dataset.ss, c.dataset.mat); wzcAbrir(c.querySelector("button")); }
 // ===== 31/12 (Deyse): até segunda-feira, 04/01/2027, não há corte. O corte sai da "SS de hoje" e fica só nesta tela: dados do cliente, débitos e o campo do WhatsApp. =====
-// Depois da data tudo volta sozinho ao normal. Para usar de novo em outro período, mudar CZ_ATE (primeiro dia com corte).
+// 01/01/2027 (Deyse): a tela ficou permanente e para todos; CZ_ATE só decide se o corte aparece na "SS de hoje" e os textos.
+// Depois da data o corte volta à "SS de hoje". Para usar de novo em outro período, mudar CZ_ATE (primeiro dia com corte).
 const CZ_ATE = "2027-01-04";
 const czVale = () => new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10) < CZ_ATE;
 const czEhCorte = t => ehCorteSS(t) && /FALTA DE PAG/i.test(String(t || ""));
@@ -6173,12 +6175,17 @@ function czArea() {
   const id = String(identidadeAtual() || "");
   if (window.MODO_GERENTE && !emPrevia()) return id.includes("deyse") ? ddAreaDoUsuario("luzenildo") : null; // a Deyse mora em São Desidério e conhece os clientes
   const q = ["luzenildo", "joaquim", "francisco", "carlito", "isaque", "isaac", "genildo", "janiogualberto", "ivo", "ramon", "renato"].find(n => id.includes(n));
-  return q ? ddAreaDoUsuario(q) : null;
+  if (q) return ddAreaDoUsuario(q);
+  // 01/01/2027 (Deyse): todos têm o botão de cortes, cada um com a localidade onde trabalha
+  const na = l => id.includes("janiolima") || l.some(n => id.includes(n)), loc = r => l => r.test(String(l[2] || ""));
+  if (["alan", "murilo", "juvenson", "valdesandro"].some(n => id.includes(n))) return loc(/Mozond|Buriti/i);
+  if (["mateus", "matheus"].some(n => id.includes(n))) return loc(/Desid|Baian/i);
+  return na(["thiago", "tiago", "igor", "oseias", "eduardo", "acacio"]) ? loc(/Desid/i) : null;
 }
 function czMenu(itens) {
-  if (!czVale() || !czArea()) return itens;
+  if (!czArea()) return itens;
   setTimeout(czRotulo, 0);
-  return [Object.assign({ nome: "📱 Cortes: mandar o WhatsApp do cliente", tela: "cortesZap", grande: true }, itens.some(i => i.grupo) ? { grupo: "servicos" } : {}), ...itens];
+  return [Object.assign({ nome: "📱 Cortes: débitos e WhatsApp do cliente", tela: "cortesZap", grande: true }, itens.some(i => i.grupo) ? { grupo: "servicos" } : {}), ...itens];
 }
 async function czDados(novo) {
   const quem = identidadeAtual();
@@ -6201,10 +6208,10 @@ const czTem = x => !!(ddTelLocal()[x.ss] || (window.wzcSrv || {})[x.ss] || (wind
 async function czRotulo() {
   try { const c = await czDados(), i = (window.menuNaTela || []).findIndex(x => x.tela === "cortesZap"), b = [...document.querySelectorAll("#app button")].find(x => x.getAttribute("onclick") === `abrir(${i})`); if (i < 0 || !b) return;
     const f = c.lista.filter(x => !czTem(x)).length;
-    b.innerHTML = `<span>📱 Cortes: mandar o WhatsApp do cliente<br><span style="font-size:15px">${c.lista.length} em aberto · faltam ${f}</span>${c.quando ? `<br><span style="font-size:12px;font-weight:normal">Atualizado em ${formatarQuando(c.quando)}</span>` : ""}</span>`;
+    b.innerHTML = `<span>📱 Cortes: débitos e WhatsApp do cliente<br><span style="font-size:15px">${c.lista.length} em aberto · faltam ${f}</span>${c.quando ? `<br><span style="font-size:12px;font-weight:normal">Atualizado em ${formatarQuando(c.quando)}</span>` : ""}</span>`;
   } catch (e) {}
 }
-Object.assign(TELAS, { cortesZap: () => { window.czBairro = ""; setTimeout(() => czCarregar(true), 0); return `<h2>Cortes: mandar o WhatsApp do cliente</h2><div id="cz_box">Carregando...</div>`; } });
+Object.assign(TELAS, { cortesZap: () => { window.czBairro = ""; setTimeout(() => czCarregar(true), 0); return `<h2>Cortes: débitos e WhatsApp do cliente</h2><div id="cz_box">Carregando...</div>`; } });
 async function czCarregar(novo) {
   let c; try { c = await czDados(novo); } catch (e) { const b = document.getElementById("cz_box"); if (b) b.innerHTML = `<div class="aviso">Não consegui abrir a lista. Verifique a internet.</div><button class="acao" onclick="czCarregar(true)">Tentar de novo</button>`; return; }
   const box = document.getElementById("cz_box"); if (!box) return;
@@ -6214,7 +6221,7 @@ async function czCarregar(novo) {
   const cartao = x => `<div class="card czC" style="margin-bottom:10px;border-left:6px solid ${czTem(x) ? "#15803d" : "#0f766e"}"><b style="font-size:18px">SS ${sspEsc(x.ss)}</b><div style="font-weight:600;color:#0b5394">Corte por falta de pagamento</div>
     <div style="font-size:15px;line-height:1.5;margin-top:4px">${li("Cliente", x.nome)}${li("Rua", x.rua)}${li("Bairro", x.bairro)}${li("Matrícula", x.mat)}${li("Hidrômetro", x.hid)}</div>
     ${ddBlocoDebito(x.deb, "CORTE POR FALTA DE PAGAMENTO", false, x.ss, true)}${wzcBloco(x.ss, x.mat)}</div>`;
-  box.innerHTML = `<div class="aviso" style="background:#ecfdf5;border-left-color:#0f766e;font-size:16px">Até domingo não há corte. Se você tem o WhatsApp do cliente, mande aqui: o escritório avisa do corte previsto para <b>segunda-feira, 04/01</b>, e manda a segunda via da conta.</div>
+  box.innerHTML = `<div class="aviso" style="background:#ecfdf5;border-left-color:#0f766e;font-size:16px">${czVale() ? "Até domingo não há corte; os cortes voltam na <b>segunda-feira, 04/01</b>. " : ""}Se você tem o WhatsApp do cliente, mande aqui. A <b>2ª via da conta</b> agora sai só pelo <b>WhatsApp da EMBASA</b>: o escritório envia direto ao cliente.</div>
     <div class="card" style="margin-bottom:8px;font-size:17px"><b>Faltam ${falta.length}</b> de ${v.length}${tem.length ? ` · ${tem.length} já com telefone` : ""}${c.quando ? `<div style="font-size:13px;color:#555;margin-top:4px">Lista atualizada em ${formatarQuando(c.quando)}</div>` : ""}
       ${Object.keys(conta).length > 1 ? `<select class="campo" aria-label="Bairro" onchange="window.czBairro=this.value;czCarregar()"><option value="">Todos os bairros (${c.lista.length})</option>${Object.keys(conta).sort((a, b) => a.localeCompare(b, "pt-BR")).map(k => `<option value="${sspEsc(k)}"${k === window.czBairro ? " selected" : ""}>${sspEsc(k || "Sem bairro")} (${conta[k]})</option>`).join("")}</select>` : ""}</div>
     ${v.length ? falta.map(cartao).join("") : `<div class="card">Nenhum corte em aberto na sua área.</div>`}
@@ -6338,6 +6345,7 @@ function dd2aViaLinkDireto(url) {
   return id ? "https://drive.google.com/uc?export=download&id=" + id : String(url || "");
 }
 function dd2aViaBotao(l, n, tipo, ss) {
+  if (!(window.MODO_GERENTE && !emPrevia())) return ""; // 01/01/2027 (Deyse): a 2ª via sai só pelo WhatsApp da EMBASA
   const via = String((l || [])[11] || "").trim();
   if (!n || !/^https:\/\/drive\.google\.com\//.test(via)) return "";
   const mat = String(l[0] || "").replace(/^'/, ""), val = String(l[2] || ""), refs = String(l[6] || ""), nome = String(l[7] || "");
@@ -9161,7 +9169,7 @@ function miCartao(x, c) {
     <div>Matrícula <b>${m}</b> · Hidrômetro <b>${x.hid ? sspEsc(x.hid) : "não consta"}</b></div><div>Água cortada em <b>${x.corte ? sspEsc(x.corte) : "data não consta"}</b></div>
     <div><b>Débito:</b> ${temDeb ? sspEsc(x.meses) + " mês(es) · " + sspEsc(x.valor) : ref ? sspEsc(d[2]) : "não consta"}</div>${ref ? `<details><summary>Ver as contas</summary><div style="font-size:14px">${ref.split(" · ").map(sspEsc).join("<br>")}<br><span class="nota">Conferido em ${formatarQuando(d[5])}</span></div></details>` : ""}
     ${ja.length ? `<div style="background:#dcfce7;border-radius:8px;padding:6px 8px;margin-top:6px"><b>Já informado:</b> ${ja.map(p => MI_TIPO[p.tipo] || p.tipo).join(", ")}</div>` : ""}
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${bt("religacao", "🔌 Está ligada – religação")}${bt("suprimida", "🚫 Ligação suprimida")}${bt("sem_hd", "⚠ Sem hidrômetro")}${pdf ? `<a class="acao" style="flex:1 1 45%;margin:0;background:#15803d;color:#fff;text-align:center;text-decoration:none;box-sizing:border-box" href="${sspEsc(pdf)}" target="_blank">📄 Abrir 2ª via</a>` : `<button class="acao" style="flex:1 1 45%;margin:0;background:#0b5394" onclick="pedirInativa('${m}','2via',this)">📄 Pedir 2ª via</button>`}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${bt("religacao", "🔌 Está ligada – religação")}${bt("suprimida", "🚫 Ligação suprimida")}${bt("sem_hd", "⚠ Sem hidrômetro")}${!(window.MODO_GERENTE && !emPrevia()) ? "" : pdf ? `<a class="acao" style="flex:1 1 45%;margin:0;background:#15803d;color:#fff;text-align:center;text-decoration:none;box-sizing:border-box" href="${sspEsc(pdf)}" target="_blank">📄 Abrir 2ª via</a>` : `<button class="acao" style="flex:1 1 45%;margin:0;background:#0b5394" onclick="pedirInativa('${m}','2via',this)">📄 Pedir 2ª via</button>`}</div>
     <div id="mif_${m}"></div></div>`;
 }
 function miForm(m, t) {
@@ -13876,6 +13884,15 @@ const T30_EQUIPE = [...T30_PEDIDOS, "ssPedido", "meusPedidos", "pedido2aVia", "s
 const T30_ETA = [...T30_PEDIDOS, "usoMoto", "visitaEta", "manutEta"];
 const T30_DEYSE = ["ssPedido", "excelDemandas", "pedido2aVia"], T30_GRUPOS = ["ETAs e qualidade da água", "SS e demandas", "Equipe", "Pedidos de material e compras", "Carro, motos e abastecimento"];
 const T30_THIAGO = ["telemetria", "nivelGraf_sd", "abastecimento", "mapaCompleto", "almoxarifado", "almoxarifadoCatalogo", "cronograma", "coelba"]; // só estes ficam
+// 01/01/2027 (Deyse): SS pendente no painel só para Carlito, Renato, Ramon e Genildo. Os demais recebem e encerram pelo Digiteam.
+const SS_PAINEL = ["carlito", "renato", "ramon", "genildo"];
+const ssNoPainel = () => (window.MODO_GERENTE && !emPrevia()) || SS_PAINEL.some(n => String(identidadeAtual() || "").includes(n));
+function soQuatroSS(itens) {
+  if (ssNoPainel()) return itens;
+  const tira = i => i.tela === "despachoDia" || /^ssPend/.test(i.tela || "");
+  const filtra = l => l.map(i => i.sub ? Object.assign({}, i, { sub: filtra(i.sub) }) : i).filter(i => i.sub ? i.sub.length : !tira(i));
+  return filtra(itens);
+}
 function tiraBotoes30(itens) {
   const id = String(identidadeAtual() || ""), eh = l => l.some(n => id.includes(n));
   const filtra = (l, fica) => l.map(i => i.sub ? Object.assign({}, i, { sub: filtra(i.sub, fica) }) : i).filter(i => i.sub ? i.sub.length : fica(i));
@@ -14625,7 +14642,7 @@ function cdWhats() {
 }
 
 // Versão do painel: mude junto com o texto do topo a cada publicação
-const VERSAO_PAINEL = "31/12 19h58";
+const VERSAO_PAINEL = "01/01 03h09";
 async function verificarVersao() {
   const msg = document.getElementById("versaoMsg");
   msg.textContent = "Verificando...";
